@@ -1,0 +1,612 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Dashboard - PENIBON</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#0b1020;color:white}
+header{background:#151d35;padding:20px;text-align:center}
+header h1{color:#48d6c5;margin:0}
+.container{max-width:900px;margin:auto;padding:18px}
+.card{background:#151d35;border:1px solid #293653;padding:20px;border-radius:14px;margin-bottom:18px}
+h2{color:#48d6c5;margin-top:0}
+h3{color:#e2e9f8}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+.stat{background:#202c49;padding:17px;border-radius:12px}
+.amount{color:#48d6c5;font-size:23px;font-weight:bold}
+p{line-height:1.5}
+button,.action{display:block;width:100%;padding:13px;border:0;border-radius:9px;margin-top:10px;font-size:15px;font-weight:bold;cursor:pointer;background:#48d6c5;color:#07131c;text-align:center;text-decoration:none}
+button:disabled{opacity:.6;cursor:wait}
+.secondary{background:#293653;color:white}
+.logout{background:#a83245;color:white}
+.email,.small{color:#aab6ce}
+.email{overflow-wrap:anywhere}
+.small{font-size:13px}
+input,textarea{width:100%;padding:13px;border-radius:8px;border:1px solid #405274;background:#0b1630;color:white;margin:7px 0 14px;font-size:15px}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-weight:bold}
+.profile{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.avatar{width:105px;height:105px;border-radius:50%;object-fit:cover;border:3px solid #48d6c5;background:#293653}
+.profile-name{font-size:23px;font-weight:bold}
+.profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;margin-top:22px}
+.profile-stats div{background:#202c49;padding:13px 5px;border-radius:10px}
+.profile-stats strong{display:block;color:#48d6c5;font-size:22px}
+.profile-stats span{font-size:12px;color:#bdcbe0}
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+nav a{display:block;background:#202c49;padding:13px 8px;text-align:center;border-radius:9px;color:#48d6c5;text-decoration:none}
+#editProfile{display:none}
+#message{color:#48d6c5}
+#dashboard{display:none}
+
+.notification-link{
+position:relative;
+}
+
+.notification-badge{
+display:inline-flex;
+align-items:center;
+justify-content:center;
+min-width:21px;
+height:21px;
+padding:0 6px;
+margin-left:5px;
+border-radius:20px;
+background:#e63955;
+color:white;
+font-size:12px;
+font-weight:bold;
+vertical-align:middle;
+}
+
+.notification-badge:empty{
+display:none;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>PENIBON</h1>
+<p>Your entertainment. Your community. Your world.</p>
+</header>
+
+<div id="loading" class="container">
+<p>Loading your PENIBON account...</p>
+</div>
+
+<div class="container" id="dashboard">
+
+<div class="card">
+<h2>👤 My Profile</h2>
+
+<div class="profile">
+<img id="profilePicture"
+class="avatar"
+src="https://placehold.co/200x200/293653/ffffff?text=PROFILE"
+alt="Profile picture">
+
+<div>
+<div class="profile-name" id="profileName">User</div>
+<p class="email" id="userEmail"></p>
+<p class="small">Your personal PENIBON profile</p>
+</div>
+</div>
+
+<div class="profile-stats">
+<div><strong>0</strong><span>Posts</span></div>
+<div><strong id="followersCount">0</strong><span>Followers</span></div>
+<div><strong id="followingCount">0</strong><span>Following</span></div>
+</div>
+
+<h3>About Me</h3>
+<p id="bioDisplay">Welcome to my PENIBON profile!</p>
+
+<button id="editButton">Edit My Profile</button>
+</div>
+
+<div class="card" id="editProfile">
+<h2>Edit My Profile ✏️</h2>
+
+<label>Profile Picture</label>
+<input type="file" id="photoInput" accept="image/*">
+
+<label>Display Name</label>
+<input type="text" id="nameInput" placeholder="Enter your name">
+
+<label>About Me / Bio</label>
+<textarea id="bioInput" maxlength="250"
+placeholder="Tell people about yourself..."></textarea>
+
+<button id="saveProfile">Save Profile</button>
+<button class="secondary" id="cancelEdit">Cancel</button>
+<p id="message"></p>
+</div>
+
+<div class="card">
+<h2>My Wallet 💰</h2>
+<div class="grid">
+<div class="stat">
+<h3>Welcome Bonus</h3>
+<div class="amount">KSh 0</div>
+<p class="small">KSh 150 bonus after phone and identity verification when the programme is funded.</p>
+</div>
+<div class="stat">
+<h3>Creator Earnings</h3>
+<div class="amount">KSh 0</div>
+<p class="small">Your confirmed creator earnings.</p>
+</div>
+<div class="stat">
+<h3>Available Balance</h3>
+<div class="amount">KSh 0</div>
+<p class="small">Your available balance.</p>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h2>Creator Account 🎬</h2>
+<div class="grid">
+<div class="stat">
+<h3>My Videos</h3>
+<div class="amount">0</div>
+</div>
+<div class="stat">
+<h3>My Followers</h3>
+<div class="amount" id="creatorFollowers">0</div>
+</div>
+<div class="stat">
+<h3>Minimum Withdrawal</h3>
+<div class="amount">KSh 650</div>
+</div>
+</div>
+<p class="small">Creator earnings and withdrawals will be connected when the payment system is developed.</p>
+<a class="action" href="./creator.html">Open Creator Studio</a>
+</div>
+
+<div class="card">
+<h2>Referral Programme 🎁</h2>
+<div class="stat">
+<h3>Successful Referral Reward</h3>
+<div class="amount">KSh 20</div>
+<p class="small">For each genuine new user who registers and completes phone and identity verification, subject to programme terms and funding.</p>
+</div>
+<p class="small">Referral tracking and reward history are coming soon.</p>
+</div>
+
+<div class="card">
+<h2>Explore PENIBON 🌍</h2>
+<nav>
+<a href="./index.html">🏠 Home</a>
+<a href="./videos.html">🎬 Videos</a>
+<a href="./games.html">🎮 Games</a>
+<a href="./discover.html">✨ Discover</a>
+<a href="./people.html">👥 Find People</a>
+<a href="./creator.html">📹 Creator Studio</a>
+<a href="./connections.html">🤝 My Connections</a>
+<a href="./notifications.html" class="notification-link">
+🔔 Notifications
+<span id="notificationBadge" class="notification-badge"></span>
+</a>
+</nav>
+</div>
+
+<div class="card">
+<button class="logout" id="logoutButton">Logout</button>
+</div>
+
+</div>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+import {
+getAuth,
+onAuthStateChanged,
+updateProfile,
+signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+import {
+getFirestore,
+doc,
+getDoc,
+setDoc,
+serverTimestamp,
+collection,
+query,
+where,
+getDocs,
+onSnapshot
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfig = {
+apiKey: "AIzaSyBjN2BDH1ol2ziowFQegJRnyZINCZhijHU",
+authDomain: "penibon-b9f0f.firebaseapp.com",
+projectId: "penibon-b9f0f",
+storageBucket: "penibon-b9f0f.firebasestorage.app",
+messagingSenderId: "770060676311",
+appId: "1:770060676311:web:7b8ef4506e64465d1e1492"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let currentUser = null;
+let selectedPhoto = null;
+let savedBio = "";
+let unsubscribeNotifications = null;
+
+const $ = id => document.getElementById(id);
+
+function userDocument(){
+return doc(db,"users",currentUser.uid);
+}
+
+function publicProfileDocument(){
+return doc(db,"publicProfiles",currentUser.uid);
+}
+
+function photoKey(){
+return "penibon_photo_" + currentUser.uid;
+}
+
+function displayProfile(){
+
+$("profileName").textContent =
+currentUser.displayName || "PENIBON User";
+
+$("userEmail").textContent =
+currentUser.email || "";
+
+$("bioDisplay").textContent =
+savedBio || "Welcome to my PENIBON profile!";
+
+$("profilePicture").src =
+localStorage.getItem(photoKey()) ||
+currentUser.photoURL ||
+"https://placehold.co/200x200/293653/ffffff?text=PROFILE";
+
+$("nameInput").value =
+currentUser.displayName || "";
+
+$("bioInput").value = savedBio;
+}
+
+async function syncPublicProfile(){
+
+const publicRef = publicProfileDocument();
+const publicSnapshot = await getDoc(publicRef);
+
+const publicData = {
+displayName: currentUser.displayName || "PENIBON User",
+bio: savedBio || "",
+photoURL: currentUser.photoURL || "",
+updatedAt: serverTimestamp()
+};
+
+if(!publicSnapshot.exists()){
+publicData.createdAt = serverTimestamp();
+}
+
+await setDoc(publicRef,publicData,{merge:true});
+}
+
+async function loadFollowCounts(){
+
+const followersQuery = query(
+collection(db,"follows"),
+where("followingId","==",currentUser.uid)
+);
+
+const followingQuery = query(
+collection(db,"follows"),
+where("followerId","==",currentUser.uid)
+);
+
+const [followersSnapshot,followingSnapshot] =
+await Promise.all([
+getDocs(followersQuery),
+getDocs(followingQuery)
+]);
+
+const followers = followersSnapshot.size;
+const following = followingSnapshot.size;
+
+$("followersCount").textContent = followers;
+$("followingCount").textContent = following;
+$("creatorFollowers").textContent = followers;
+}
+
+function startNotificationBadge(user){
+
+if(unsubscribeNotifications){
+unsubscribeNotifications();
+unsubscribeNotifications = null;
+}
+
+const badge = $("notificationBadge");
+badge.textContent = "";
+
+const notificationsQuery = query(
+collection(db,"notifications"),
+where("recipientId","==",user.uid)
+);
+
+unsubscribeNotifications = onSnapshot(
+notificationsQuery,
+
+snapshot=>{
+
+const unreadCount = snapshot.docs.filter(
+item => item.data().read === false
+).length;
+
+badge.textContent =
+unreadCount > 0
+? (unreadCount > 99 ? "99+" : unreadCount)
+: "";
+
+},
+
+error=>{
+
+console.error("Notification badge error:",error);
+
+badge.textContent = "";
+
+}
+
+);
+
+}
+
+async function loadProfile(){
+
+const profileRef = userDocument();
+const profileSnapshot = await getDoc(profileRef);
+
+if(profileSnapshot.exists()){
+
+const data = profileSnapshot.data();
+
+savedBio = data.bio || "";
+
+if(data.displayName &&
+data.displayName !== currentUser.displayName){
+
+await updateProfile(currentUser,{
+displayName:data.displayName
+});
+
+}
+
+}else{
+
+savedBio = "";
+
+await setDoc(profileRef,{
+displayName:currentUser.displayName || "PENIBON User",
+email:currentUser.email || "",
+bio:"",
+photoURL:currentUser.photoURL || "",
+createdAt:serverTimestamp()
+});
+
+}
+
+currentUser = auth.currentUser;
+
+await syncPublicProfile();
+await loadFollowCounts();
+
+displayProfile();
+}
+
+onAuthStateChanged(auth,async user=>{
+
+if(!user){
+
+if(unsubscribeNotifications){
+unsubscribeNotifications();
+unsubscribeNotifications = null;
+}
+
+window.location.replace("account.html");
+return;
+
+}
+
+currentUser = user;
+
+$("loading").style.display = "block";
+$("dashboard").style.display = "none";
+
+try{
+
+await loadProfile();
+
+startNotificationBadge(user);
+
+$("loading").style.display = "none";
+$("dashboard").style.display = "block";
+
+}catch(error){
+
+$("loading").innerHTML =
+"<p>Could not load your profile: " +
+error.message +
+"</p><p>Please check your internet connection and Firestore rules.</p>";
+
+}
+
+});
+
+$("editButton").addEventListener("click",()=>{
+$("editProfile").style.display = "block";
+$("message").textContent = "";
+$("editProfile").scrollIntoView({behavior:"smooth"});
+});
+
+$("cancelEdit").addEventListener("click",()=>{
+$("editProfile").style.display = "none";
+selectedPhoto = null;
+$("photoInput").value = "";
+displayProfile();
+});
+
+$("photoInput").addEventListener("change",event=>{
+
+const file = event.target.files[0];
+
+if(!file)return;
+
+if(!file.type.startsWith("image/")){
+alert("Please choose an image.");
+return;
+}
+
+if(file.size > 5 * 1024 * 1024){
+alert("Please choose an image smaller than 5 MB.");
+return;
+}
+
+const reader = new FileReader();
+
+reader.onload = ()=>{
+
+const image = new Image();
+
+image.onload = ()=>{
+
+const canvas = document.createElement("canvas");
+const max = 400;
+
+let width = image.width;
+let height = image.height;
+
+if(width > height){
+if(width > max){
+height = height * max / width;
+width = max;
+}
+}else{
+if(height > max){
+width = width * max / height;
+height = max;
+}
+}
+
+canvas.width = width;
+canvas.height = height;
+
+const ctx = canvas.getContext("2d");
+ctx.drawImage(image,0,0,width,height);
+
+selectedPhoto = canvas.toDataURL("image/jpeg",0.75);
+$("profilePicture").src = selectedPhoto;
+
+};
+
+image.src = reader.result;
+
+};
+
+reader.readAsDataURL(file);
+
+});
+
+$("saveProfile").addEventListener("click",async()=>{
+
+if(!currentUser){
+alert("Please sign in again.");
+return;
+}
+
+const name = $("nameInput").value.trim();
+const bio = $("bioInput").value.trim();
+
+if(!name){
+alert("Please enter your display name.");
+return;
+}
+
+$("saveProfile").disabled = true;
+$("message").textContent = "Saving your profile...";
+
+try{
+
+await updateProfile(currentUser,{
+displayName:name
+});
+
+await setDoc(userDocument(),{
+displayName:name,
+email:currentUser.email || "",
+bio:bio,
+photoURL:currentUser.photoURL || "",
+updatedAt:serverTimestamp()
+},{merge:true});
+
+savedBio = bio;
+currentUser = auth.currentUser;
+
+if(selectedPhoto){
+localStorage.setItem(photoKey(),selectedPhoto);
+}
+
+await syncPublicProfile();
+await loadFollowCounts();
+
+displayProfile();
+
+$("message").textContent =
+"Your PENIBON profile has been saved successfully! ❤️";
+
+$("editProfile").style.display = "none";
+
+selectedPhoto = null;
+$("photoInput").value = "";
+
+}catch(error){
+
+$("message").textContent =
+"Could not save: " + error.message;
+
+}
+
+$("saveProfile").disabled = false;
+
+});
+
+$("logoutButton").addEventListener("click",async()=>{
+
+try{
+
+if(unsubscribeNotifications){
+unsubscribeNotifications();
+unsubscribeNotifications = null;
+}
+
+await signOut(auth);
+window.location.replace("account.html");
+
+}catch(error){
+
+alert("Logout failed: " + error.message);
+
+}
+
+});
+
+</script>
+
+</body>
+</html>
