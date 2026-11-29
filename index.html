@@ -1,0 +1,297 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#151d35">
+<meta name="description" content="PENIBON - Your entertainment. Your community. Your world.">
+
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+
+<title>PENIBON - Watch, Play, Discover</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#080d25;
+  color:white;
+}
+
+#site{display:none}
+
+header{
+  background:#111b35;
+  padding:18px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:15px;
+}
+
+.logo{
+  font-size:27px;
+  font-weight:bold;
+  color:#42d6ff;
+}
+
+nav{
+  display:flex;
+  gap:15px;
+  flex-wrap:wrap;
+}
+
+nav a{
+  color:white;
+  text-decoration:none;
+  font-weight:bold;
+  font-size:14px;
+}
+
+nav a:hover{color:#42d6ff}
+
+.hero{
+  text-align:center;
+  padding:75px 20px;
+  background:linear-gradient(135deg,#10254c,#124c70);
+}
+
+.hero h1{
+  font-size:38px;
+  margin:0 0 15px;
+}
+
+.hero p{
+  font-size:18px;
+  color:#d2e7ff;
+}
+
+button{cursor:pointer}
+
+.hero button{
+  background:#12a9df;
+  border:0;
+  color:white;
+  padding:14px 25px;
+  border-radius:8px;
+  font-size:16px;
+  font-weight:bold;
+  margin-top:15px;
+}
+
+section{padding:35px 20px}
+
+.section-title{
+  text-align:center;
+  font-size:27px;
+}
+
+.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:20px;
+  max-width:1000px;
+  margin:25px auto;
+}
+
+.card{
+  background:#14213e;
+  padding:25px;
+  border-radius:14px;
+  text-align:center;
+}
+
+.card h3{color:#42d6ff}
+
+.card p{
+  color:#c5d2e7;
+  line-height:1.5;
+}
+
+.card a{
+  display:inline-block;
+  background:#168bd2;
+  padding:11px 18px;
+  border-radius:7px;
+  color:white;
+  text-decoration:none;
+  margin-top:10px;
+}
+
+footer{
+  text-align:center;
+  padding:25px;
+  background:#111b35;
+  color:#b7c8df;
+}
+
+#loading{
+  text-align:center;
+  padding:60px 20px;
+  color:#42d6ff;
+}
+
+#logoutButton{
+  padding:10px 20px;
+  border:0;
+  border-radius:7px;
+  background:#168bd2;
+  color:white;
+  font-weight:bold;
+}
+
+@media(max-width:600px){
+  header{justify-content:center}
+  nav{justify-content:center}
+  .hero h1{font-size:30px}
+}
+</style>
+</head>
+
+<body>
+
+<div id="loading">Checking your PENIBON account...</div>
+
+<div id="site">
+
+<header>
+  <div class="logo">PENIBON</div>
+
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="profile.html">My Profile</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="videos.html">Videos</a>
+    <a href="games.html">Games</a>
+    <a href="discover.html">Discover</a>
+    <a href="creator.html">Creator Studio</a>
+  </nav>
+</header>
+
+<div class="hero">
+  <h1>Welcome to PENIBON</h1>
+  <p>WATCH • PLAY • DISCOVER</p>
+  <p>Your entertainment. Your community. Your world.</p>
+
+  <button onclick="location.href='videos.html'">
+    Explore PENIBON
+  </button>
+</div>
+
+<section>
+  <h2 class="section-title">Explore PENIBON</h2>
+
+  <div class="cards">
+
+    <div class="card">
+      <h3>My Profile 👤</h3>
+      <p>View and manage your personal PENIBON profile.</p>
+      <a href="profile.html">Open My Profile</a>
+    </div>
+
+    <div class="card">
+      <h3>My Dashboard</h3>
+      <p>View your account dashboard, wallet and creator information.</p>
+      <a href="dashboard.html">Open Dashboard</a>
+    </div>
+
+    <div class="card">
+      <h3>Videos</h3>
+      <p>Watch entertaining videos and discover exciting content.</p>
+      <a href="videos.html">Explore Videos</a>
+    </div>
+
+    <div class="card">
+      <h3>Games & Challenges</h3>
+      <p>Play games, test your skills and enjoy exciting challenges.</p>
+      <a href="games.html">Play Games</a>
+    </div>
+
+    <div class="card">
+      <h3>Discover</h3>
+      <p>Explore love, entertainment, technology and inspiration.</p>
+      <a href="discover.html">Discover More</a>
+    </div>
+
+    <div class="card">
+      <h3>Creator Studio</h3>
+      <p>Prepare your videos and explore your creator journey.</p>
+      <a href="creator.html">Open Creator Studio</a>
+    </div>
+
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 PENIBON. All rights reserved.</p>
+  <p>Your entertainment. Your community. Your world.</p>
+  <button id="logoutButton">Logout</button>
+</footer>
+
+</div>
+
+<script type="module">
+
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+import {
+  getAuth,
+  onAuthStateChanged,
+  signOut
+} from
+"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBjN2BDH1ol2ziowFQegJRnyZINCZhijHU",
+  authDomain: "penibon-b9f0f.firebaseapp.com",
+  projectId: "penibon-b9f0f",
+  storageBucket: "penibon-b9f0f.firebasestorage.app",
+  messagingSenderId: "770060676311",
+  appId: "1:770060676311:web:7b8ef4506e64465d1e1492"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    document.getElementById("loading").style.display = "none";
+    document.getElementById("site").style.display = "block";
+  } else {
+    window.location.replace("account.html");
+  }
+});
+
+document.getElementById("logoutButton").addEventListener("click", async () => {
+  try {
+    await signOut(auth);
+    window.location.replace("account.html");
+  } catch (error) {
+    alert("Unable to log out. Please try again.");
+  }
+});
+
+// PENIBON SERVICE WORKER REGISTRATION
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(() => {
+        console.log("PENIBON service worker registered");
+      })
+      .catch((error) => {
+        console.error("Service worker registration failed:", error);
+      });
+  });
+}
+
+</script>
+
+</body>
+</html>
