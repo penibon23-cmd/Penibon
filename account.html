@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -209,9 +210,7 @@ input {
 
     <h3>🎁 Welcome to PENIBON!</h3>
 
-    <p>
-      You've been invited to join PENIBON.
-    </p>
+    <p>You've been invited to join PENIBON.</p>
 
     <p>
       Your invitation is from:
@@ -271,11 +270,7 @@ input {
       autocomplete="current-password"
     >
 
-    <button
-      class="action"
-      id="submitButton"
-      type="submit"
-    >
+    <button class="action" id="submitButton" type="submit">
       Login
     </button>
 
@@ -389,6 +384,16 @@ const db = getFirestore(app);
 
 
 /* =====================================
+   EMAIL VERIFICATION RETURN SETTINGS
+===================================== */
+
+const emailVerificationSettings = {
+  url: "https://penibon23-cmd.github.io/Penibon/account.html?verified=1",
+  handleCodeInApp: false
+};
+
+
+/* =====================================
    HTML ELEMENTS
 ===================================== */
 
@@ -442,6 +447,10 @@ const referralId = new URLSearchParams(
 
 const invitationBox =
   document.getElementById("invitationBox");
+
+const verificationReturn =
+  new URLSearchParams(window.location.search)
+    .get("verified") === "1";
 
 
 /* =====================================
@@ -585,8 +594,10 @@ function showAccountScreen() {
 
   verificationPanel.classList.add("hidden");
 
-  if (referralId) {
+  if (referralId && !verificationReturn) {
     invitationBox.classList.remove("hidden");
+  } else {
+    invitationBox.classList.add("hidden");
   }
 
 }
@@ -596,15 +607,44 @@ function showAccountScreen() {
    AUTHENTICATION LISTENER
 ===================================== */
 
-onAuthStateChanged(auth, (user) => {
+onAuthStateChanged(auth, async (user) => {
 
   if (creatingAccount) {
     return;
   }
 
+  /*
+    When a member returns from the email link,
+    show Login/Register instead of the homepage.
+  */
+
+  if (verificationReturn) {
+
+    if (user && user.emailVerified) {
+
+      try {
+        await signOut(auth);
+      } catch (error) {
+        console.error("Sign out after email verification:", error);
+      }
+
+    }
+
+    showAccountScreen();
+    setMode("login");
+
+    showMessage(
+      "Your email verification link has been completed. Please log in to PENIBON. 🩵"
+    );
+
+    return;
+  }
+
   if (!user) {
+
     showAccountScreen();
     return;
+
   }
 
   if (user.emailVerified) {
@@ -641,9 +681,7 @@ accountForm.addEventListener("submit", async (event) => {
 
   try {
 
-    /* =================================
-       REGISTER NEW ACCOUNT
-    ================================= */
+    /* REGISTER NEW ACCOUNT */
 
     if (mode === "register") {
 
@@ -663,14 +701,11 @@ accountForm.addEventListener("submit", async (event) => {
 
       const newUser = result.user;
 
-      /* SAVE DISPLAY NAME */
-
       await updateProfile(newUser, {
         displayName: fullName
       });
 
-
-      /* USER INFORMATION */
+      /* SAVE USER INFORMATION */
 
       const userData = {
         displayName: fullName,
@@ -680,10 +715,7 @@ accountForm.addEventListener("submit", async (event) => {
         createdAt: serverTimestamp()
       };
 
-
-      /* =================================
-         CHECK AND SAVE REFERRAL
-      ================================= */
+      /* CHECK AND SAVE REFERRAL */
 
       let validReferrer = false;
 
@@ -720,10 +752,7 @@ accountForm.addEventListener("submit", async (event) => {
 
       }
 
-
-      /* =================================
-         CREATE USER DOCUMENT
-      ================================= */
+      /* CREATE USER DOCUMENT */
 
       await setDoc(
         doc(db, "users", newUser.uid),
@@ -731,10 +760,7 @@ accountForm.addEventListener("submit", async (event) => {
         { merge: true }
       );
 
-
-      /* =================================
-         CREATE SEPARATE REFERRAL RECORD
-      ================================= */
+      /* CREATE REFERRAL RECORD */
 
       if (validReferrer) {
 
@@ -766,12 +792,12 @@ accountForm.addEventListener("submit", async (event) => {
 
       }
 
+      /* SEND VERIFICATION EMAIL WITH RETURN LINK */
 
-      /* =================================
-         SEND EMAIL VERIFICATION
-      ================================= */
-
-      await sendEmailVerification(newUser);
+      await sendEmailVerification(
+        newUser,
+        emailVerificationSettings
+      );
 
       showVerificationScreen(newUser);
 
@@ -784,9 +810,7 @@ accountForm.addEventListener("submit", async (event) => {
     }
 
 
-    /* =================================
-       LOGIN EXISTING ACCOUNT
-    ================================= */
+    /* LOGIN EXISTING ACCOUNT */
 
     const result = await signInWithEmailAndPassword(
       auth,
@@ -812,7 +836,10 @@ accountForm.addEventListener("submit", async (event) => {
 
       try {
 
-        await sendEmailVerification(auth.currentUser);
+        await sendEmailVerification(
+          auth.currentUser,
+          emailVerificationSettings
+        );
 
         showVerificationMessage(
           "Your email is not verified yet. We have sent you a verification email. Please check your inbox."
@@ -874,6 +901,13 @@ accountForm.addEventListener("submit", async (event) => {
       errorText =
         "The email service has reached its current limit. Please try again later.";
 
+    } else if (
+      error.code === "auth/unauthorized-continue-uri"
+    ) {
+
+      errorText =
+        "The PENIBON website domain is not authorized in Firebase Authentication.";
+
     } else if (error.message) {
 
       errorText = error.message;
@@ -919,7 +953,10 @@ resendVerificationButton.addEventListener(
 
     try {
 
-      await sendEmailVerification(user);
+      await sendEmailVerification(
+        user,
+        emailVerificationSettings
+      );
 
       showVerificationMessage(
         "Verification email sent successfully. Check your inbox and spam folder."
@@ -933,6 +970,14 @@ resendVerificationButton.addEventListener(
 
         showVerificationMessage(
           "Too many requests. Please wait before trying again."
+        );
+
+      } else if (
+        error.code === "auth/unauthorized-continue-uri"
+      ) {
+
+        showVerificationMessage(
+          "The PENIBON website domain is not authorized in Firebase Authentication."
         );
 
       } else {
@@ -1090,7 +1135,9 @@ document.getElementById("forgotButton").addEventListener(
    CHECK FOR REFERRAL LINK
 ===================================== */
 
-loadInvitation();
+if (!verificationReturn) {
+  loadInvitation();
+}
 
 </script>
 
