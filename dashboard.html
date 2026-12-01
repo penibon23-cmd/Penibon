@@ -172,7 +172,12 @@ placeholder="Tell people about yourself..."></textarea>
 
 <div class="stat">
 <h3>My Videos</h3>
-<div class="amount">0</div>
+<div class="amount" id="myVideosCount">0</div>
+</div>
+
+<div class="stat">
+<h3>Total Views</h3>
+<div class="amount" id="creatorTotalViews">0</div>
 </div>
 
 <div class="stat">
@@ -361,6 +366,48 @@ $("followingCount").textContent = following;
 $("creatorFollowers").textContent = followers;
 }
 
+/* LOAD CREATOR VIDEO AND VIEW COUNTS */
+
+async function loadCreatorStats(){
+
+$("myVideosCount").textContent = "...";
+$("creatorTotalViews").textContent = "...";
+
+try{
+
+const myVideosQuery = query(
+collection(db,"videos"),
+where("creatorId","==",currentUser.uid)
+);
+
+const myViewsQuery = query(
+collection(db,"videoViews"),
+where("creatorId","==",currentUser.uid)
+);
+
+const [videosSnapshot,viewsSnapshot] =
+await Promise.all([
+getDocs(myVideosQuery),
+getDocs(myViewsQuery)
+]);
+
+$("myVideosCount").textContent =
+videosSnapshot.size;
+
+$("creatorTotalViews").textContent =
+viewsSnapshot.size;
+
+}catch(error){
+
+console.error("Creator statistics error:",error);
+
+$("myVideosCount").textContent = "Unavailable";
+$("creatorTotalViews").textContent = "Unavailable";
+
+}
+
+}
+
 function startNotificationBadge(user){
 
 if(unsubscribeNotifications){
@@ -441,6 +488,7 @@ currentUser = auth.currentUser;
 
 await syncPublicProfile();
 await loadFollowCounts();
+await loadCreatorStats();
 
 displayProfile();
 }
