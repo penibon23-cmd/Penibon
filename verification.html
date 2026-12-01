@@ -43,9 +43,7 @@ body{
   margin:8px 0 25px;
 }
 
-h2{
-  text-align:center;
-}
+h2{text-align:center}
 
 p{
   color:#c6d5e8;
@@ -82,13 +80,7 @@ button{
   font-weight:bold;
 }
 
-button:disabled{
-  opacity:.6;
-}
-
-.secondary{
-  background:#263858;
-}
+button:disabled{opacity:.6}
 
 .status{
   padding:15px;
@@ -112,9 +104,7 @@ button:disabled{
   margin-top:20px;
 }
 
-.hidden{
-  display:none;
-}
+.hidden{display:none}
 </style>
 </head>
 
@@ -168,10 +158,6 @@ button:disabled{
     </div>
 
     <p id="message"></p>
-
-    <button class="secondary" id="dashboardButton" type="button">
-      Back to PENIBON
-    </button>
 
   </div>
 
@@ -280,7 +266,6 @@ async function loadRequest(){
 
     showStatus(data.status);
 
-    // Existing requests cannot be overwritten by members.
     phoneInput.disabled = true;
     submitButton.disabled = true;
 
@@ -423,12 +408,6 @@ form.addEventListener("submit", async(event)=>{
 
   }
 
-});
-
-
-document.getElementById("dashboardButton").addEventListener(
-"click",()=>{
-  window.location.href = "dashboard.html";
 });
 
 
