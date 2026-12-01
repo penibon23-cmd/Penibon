@@ -142,6 +142,7 @@ placeholder="Tell people about yourself..."></textarea>
 
 <div class="card">
 <h2>My Wallet 💰</h2>
+
 <div class="grid">
 
 <div class="stat">
@@ -206,13 +207,45 @@ Keep creating, keep growing, and keep shining with PENIBON! 🩵
 <a class="action" href="./creator.html">Open Creator Studio</a>
 </div>
 
+<!-- REFERRAL PROGRAMME -->
+
 <div class="card">
 <h2>Referral Programme 🎁</h2>
 
+<div class="grid">
+
 <div class="stat">
+<h3>Total Referrals</h3>
+<div class="amount" id="totalReferrals">0</div>
+<p class="small">People who registered using your link.</p>
+</div>
+
+<div class="stat">
+<h3>Pending Verification</h3>
+<div class="amount" id="pendingReferrals">0</div>
+<p class="small">Registered users awaiting verification.</p>
+</div>
+
+<div class="stat">
+<h3>Verified Referrals</h3>
+<div class="amount" id="verifiedReferrals">0</div>
+<p class="small">Users who complete the required checks.</p>
+</div>
+
+<div class="stat">
+<h3>Referral Earnings</h3>
+<div class="amount" id="referralEarnings">KSh 0</div>
+<p class="small">Rewards eligible after verification and programme funding.</p>
+</div>
+
+</div>
+
+<div class="stat" style="margin-top:14px">
 <h3>Successful Referral Reward</h3>
 <div class="amount">KSh 20</div>
-<p class="small">For each genuine new user who registers and completes phone and identity verification, subject to programme terms and funding.</p>
+<p class="small">
+For each genuine new user who registers and completes phone and identity verification, subject to programme terms and funding.
+</p>
 </div>
 
 <div class="stat" style="margin-top:14px">
@@ -235,9 +268,12 @@ aria-label="Your personal referral link">
 </button>
 
 <p id="referralMessage" class="small"></p>
+<p id="referralStatsMessage" class="small"></p>
 </div>
 
-<p class="small">Referral verification and reward history will be connected in the next stage.</p>
+<p class="small">
+Referral registrations are counted from Firebase. Verification and actual reward payments will be connected in a later stage.
+</p>
 </div>
 
 <div class="card">
@@ -376,6 +412,58 @@ window.open(whatsappURL,"_blank");
 
 });
 
+/* LOAD REFERRAL STATISTICS */
+
+async function loadReferralStats(){
+
+$("totalReferrals").textContent = "...";
+$("pendingReferrals").textContent = "...";
+$("verifiedReferrals").textContent = "...";
+$("referralEarnings").textContent = "...";
+
+try{
+
+const referralsQuery = query(
+collection(db,"referrals"),
+where("referrerId","==",currentUser.uid)
+);
+
+const referralsSnapshot = await getDocs(referralsQuery);
+
+const total = referralsSnapshot.size;
+
+// Verification has not yet been implemented.
+// A registration is not automatically a verified referral.
+
+const verified = 0;
+const pending = total;
+const earnings = 0;
+
+$("totalReferrals").textContent = total;
+$("pendingReferrals").textContent = pending;
+$("verifiedReferrals").textContent = verified;
+$("referralEarnings").textContent =
+"KSh " + earnings;
+
+$("referralStatsMessage").textContent =
+"Your referral statistics have been updated successfully. 🩵";
+
+}catch(error){
+
+console.error("Referral statistics error:",error);
+
+$("totalReferrals").textContent = "Unavailable";
+$("pendingReferrals").textContent = "Unavailable";
+$("verifiedReferrals").textContent = "0";
+$("referralEarnings").textContent = "KSh 0";
+
+$("referralStatsMessage").textContent =
+"Could not load referral statistics. Please check your internet connection and Firestore rules.";
+
+}
+
+}
+
 function displayProfile(){
 
 $("profileName").textContent =
@@ -396,6 +484,7 @@ $("nameInput").value =
 currentUser.displayName || "";
 
 $("bioInput").value = savedBio;
+
 }
 
 async function syncPublicProfile(){
@@ -415,6 +504,7 @@ publicData.createdAt = serverTimestamp();
 }
 
 await setDoc(publicRef,publicData,{merge:true});
+
 }
 
 async function loadFollowCounts(){
@@ -441,6 +531,7 @@ const following = followingSnapshot.size;
 $("followersCount").textContent = followers;
 $("followingCount").textContent = following;
 $("creatorFollowers").textContent = followers;
+
 }
 
 /* LOAD CREATOR VIDEO AND VIEW COUNTS */
@@ -568,6 +659,8 @@ await loadFollowCounts();
 await loadCreatorStats();
 
 createReferralLink();
+await loadReferralStats();
+
 displayProfile();
 
 }
@@ -601,6 +694,8 @@ $("loading").style.display = "none";
 $("dashboard").style.display = "block";
 
 }catch(error){
+
+console.error("Dashboard loading error:",error);
 
 $("loading").innerHTML =
 "<p>Could not load your profile: " +
