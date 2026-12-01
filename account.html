@@ -117,6 +117,7 @@ input{
   border-radius:8px;
   font-size:16px;
   font-weight:bold;
+  cursor:pointer;
 }
 
 .action:disabled{
@@ -162,14 +163,10 @@ input{
   <div class="logo">PENIBON</div>
   <div class="tagline">WATCH • PLAY • DISCOVER</div>
 
-  <!-- REFERRAL INVITATION -->
   <div class="invitation" id="invitationBox">
-
     <h3>🎁 Welcome to PENIBON!</h3>
 
-    <p>
-      You've been invited to join PENIBON.
-    </p>
+    <p>You've been invited to join PENIBON.</p>
 
     <p>
       Your invitation is from:
@@ -183,12 +180,16 @@ input{
       Create your account using this invitation.
       Your referral will be recorded when you register.
     </p>
-
   </div>
 
   <div class="tabs">
-    <button id="loginTab" class="active">Login</button>
-    <button id="registerTab">Register</button>
+    <button id="loginTab" class="active" type="button">
+      Login
+    </button>
+
+    <button id="registerTab" type="button">
+      Register
+    </button>
   </div>
 
   <h2 id="heading">Welcome Back</h2>
@@ -265,6 +266,9 @@ import {
 } from
 "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
+
+/* FIREBASE CONFIGURATION */
+
 const firebaseConfig = {
   apiKey: "AIzaSyBjN2BDH1ol2ziowFQegJRnyZINCZhijHU",
   authDomain: "penibon-b9f0f.firebaseapp.com",
@@ -278,6 +282,9 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
+
+/* PAGE ELEMENTS */
+
 const loginTab = document.getElementById("loginTab");
 const registerTab = document.getElementById("registerTab");
 const heading = document.getElementById("heading");
@@ -288,60 +295,25 @@ const submitButton = document.getElementById("submitButton");
 const message = document.getElementById("message");
 const forgotArea = document.getElementById("forgotArea");
 const accountForm = document.getElementById("accountForm");
+const invitationBox = document.getElementById("invitationBox");
+
+
+/* REFERRAL INFORMATION */
+
+const params = new URLSearchParams(window.location.search);
+
+const referralId = (params.get("ref") || "").trim();
 
 let mode = "login";
 let creatingAccount = false;
 
-const referralId = new URLSearchParams(
-  window.location.search
-).get("ref");
 
-const invitationBox = document.getElementById("invitationBox");
-
-/* DISPLAY REFERRAL INVITATION */
-
-async function loadInvitation(){
-
-  if(!referralId || !referralId.trim()){
-    return;
-  }
-
-  invitationBox.style.display = "block";
-
-  // A referral link should open the registration tab.
-  setMode("register");
-
-  document.getElementById("inviterName").textContent =
-    "A PENIBON member";
-
-  try{
-
-    const inviterDocument = await getDoc(
-      doc(db,"publicProfiles",referralId.trim())
-    );
-
-    if(inviterDocument.exists()){
-
-      const inviterData = inviterDocument.data();
-
-      document.getElementById("inviterName").textContent =
-        inviterData.displayName || "A PENIBON member";
-
-    }
-
-  }catch(error){
-
-    console.log("Could not load inviter name:",error);
-
-  }
-
-}
-
-/* GENERAL MESSAGE */
+/* MESSAGE */
 
 function showMessage(text){
   message.textContent = text;
 }
+
 
 /* LOGIN AND REGISTER TABS */
 
@@ -390,6 +362,46 @@ registerTab.addEventListener("click",()=>{
   setMode("register");
 });
 
+
+/* DISPLAY REFERRAL INVITATION */
+
+async function loadInvitation(){
+
+  if(!referralId){
+    return;
+  }
+
+  invitationBox.style.display = "block";
+
+  setMode("register");
+
+  document.getElementById("inviterName").textContent =
+    "A PENIBON member";
+
+  try{
+
+    const inviterDocument = await getDoc(
+      doc(db,"publicProfiles",referralId)
+    );
+
+    if(inviterDocument.exists()){
+
+      const inviterData = inviterDocument.data();
+
+      document.getElementById("inviterName").textContent =
+        inviterData.displayName || "A PENIBON member";
+
+    }
+
+  }catch(error){
+
+    console.log("Could not load inviter name:",error);
+
+  }
+
+}
+
+
 /* AUTHENTICATION LISTENER */
 
 onAuthStateChanged(auth,(user)=>{
@@ -402,11 +414,36 @@ onAuthStateChanged(auth,(user)=>{
 
 });
 
+
+/* CREATE REFERRAL RECORD */
+
+async function saveReferral(newUserId,referrerId){
+
+  if(!referrerId || referrerId === newUserId){
+    return;
+  }
+
+  await setDoc(
+    doc(db,"referrals",newUserId),
+    {
+      referrerId:referrerId,
+      referredUserId:newUserId,
+      createdAt:serverTimestamp()
+    }
+  );
+
+}
+
+
 /* REGISTRATION AND LOGIN */
 
 accountForm.addEventListener("submit",async(event)=>{
 
   event.preventDefault();
+
+  if(submitButton.disabled){
+    return;
+  }
 
   const email = emailInput.value.trim();
   const password = passwordInput.value;
@@ -427,12 +464,20 @@ accountForm.addEventListener("submit",async(event)=>{
       creatingAccount = true;
 
       const result = await createUserWithEmailAndPassword(
-        auth,email,password
+        auth,
+        email,
+        password
       );
 
       await updateProfile(result.user,{
         displayName:fullName
       });
+
+      const newUserId = result.user.uid;
+
+      const validReferral =
+        referralId &&
+        referralId !== newUserId;
 
       const userData = {
         displayName:fullName,
@@ -442,23 +487,41 @@ accountForm.addEventListener("submit",async(event)=>{
         createdAt:serverTimestamp()
       };
 
-      // SAVE REFERRAL ID
-      if(
-        referralId &&
-        referralId.trim() &&
-        referralId.trim() !== result.user.uid
-      ){
+      if(validReferral){
 
-        userData.referredBy = referralId.trim();
+        userData.referredBy = referralId;
 
       }
 
-      // CREATE USER DOCUMENT
+      /* SAVE PRIVATE USER DOCUMENT */
+
       await setDoc(
-        doc(db,"users",result.user.uid),
+        doc(db,"users",newUserId),
         userData,
         {merge:true}
       );
+
+      /* SAVE REFERRAL RECORD SEPARATELY */
+
+      if(validReferral){
+
+        try{
+
+          await saveReferral(newUserId,referralId);
+
+          console.log("Referral record saved successfully.");
+
+        }catch(referralError){
+
+          console.error(
+            "Referral tracking could not be saved:",
+            referralError
+          );
+
+          // Account registration is still successful.
+        }
+
+      }
 
       showMessage(
         "Account created successfully! Welcome to PENIBON 🩵"
@@ -469,7 +532,9 @@ accountForm.addEventListener("submit",async(event)=>{
     }else{
 
       await signInWithEmailAndPassword(
-        auth,email,password
+        auth,
+        email,
+        password
       );
 
       showMessage(
@@ -482,6 +547,8 @@ accountForm.addEventListener("submit",async(event)=>{
 
   }catch(error){
 
+    console.error(error);
+
     let errorText = error.message;
 
     if(error.code === "auth/email-already-in-use"){
@@ -492,6 +559,8 @@ accountForm.addEventListener("submit",async(event)=>{
       errorText = "Please use a stronger password.";
     }else if(error.code === "auth/invalid-email"){
       errorText = "Please enter a valid email address.";
+    }else if(error.code === "permission-denied"){
+      errorText = "Firebase permission denied. Please check Firestore rules.";
     }
 
     showMessage(errorText);
@@ -504,6 +573,7 @@ accountForm.addEventListener("submit",async(event)=>{
   }
 
 });
+
 
 /* PASSWORD RESET */
 
@@ -527,6 +597,8 @@ document.getElementById("forgotButton").addEventListener(
 
   }catch(error){
 
+    console.error(error);
+
     showMessage(
       "Unable to send reset email. Check your email address."
     );
@@ -534,6 +606,7 @@ document.getElementById("forgotButton").addEventListener(
   }
 
 });
+
 
 /* CHECK FOR REFERRAL LINK */
 
