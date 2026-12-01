@@ -1,0 +1,314 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PENIBON | Admin Verification</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  padding:20px;
+  font-family:Arial,sans-serif;
+  background:#07111f;
+  color:#fff;
+}
+
+.container{
+  max-width:850px;
+  margin:auto;
+}
+
+header{
+  padding:22px;
+  border:1px solid #18364b;
+  border-radius:18px;
+  background:#0d1c2c;
+  margin-bottom:20px;
+}
+
+h1{color:#42e8c5;margin:0 0 8px}
+.subtitle{color:#a9bdcc;font-size:14px}
+
+.panel{
+  background:#0d1c2c;
+  border:1px solid #18364b;
+  border-radius:16px;
+  padding:18px;
+  margin-bottom:16px;
+}
+
+button{
+  border:0;
+  border-radius:10px;
+  padding:12px 16px;
+  font-weight:bold;
+  cursor:pointer;
+  margin:5px 5px 5px 0;
+}
+
+.refresh{background:#42d6ff;color:#07111f}
+.approve{background:#42e8c5;color:#07111f}
+.reject{background:#ff647c;color:#fff}
+
+button:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+.status{
+  color:#42e8c5;
+  font-weight:bold;
+}
+
+.muted{color:#a9bdcc;font-size:13px}
+.request{
+  border:1px solid #25465b;
+  border-radius:13px;
+  padding:15px;
+  margin-top:13px;
+  background:#102337;
+  overflow-wrap:anywhere;
+}
+
+.request p{line-height:1.6}
+.notice{
+  color:#ffd27a;
+  background:#302719;
+  padding:12px;
+  border-radius:10px;
+  line-height:1.5;
+}
+
+.error{color:#ff8294}
+a{color:#42d6ff}
+.hidden{display:none}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <h1>PENIBON Admin</h1>
+  <div class="subtitle">Member Verification Dashboard</div>
+</header>
+
+<div class="panel">
+  <p id="accountStatus">Checking admin account...</p>
+  <p class="muted" id="adminEmail"></p>
+  <button class="refresh" id="refreshBtn" disabled>
+    Refresh Requests
+  </button>
+</div>
+
+<div class="panel">
+  <h2>Verification Requests</h2>
+  <p class="muted">
+    Review member-submitted phone verification requests.
+  </p>
+  <div id="message">Please wait...</div>
+  <div id="requests"></div>
+</div>
+
+<div class="panel">
+  <div class="notice">
+    Important: A phone number submitted by a member is not
+    proof that the member owns that number or has passed
+    identity verification. Only approve requests after the
+    required checks have genuinely been completed.
+  </div>
+</div>
+
+<p class="muted">
+  <a href="./dashboard.html">Back to PENIBON Dashboard</a>
+  ·
+  <a href="./account.html">Account</a>
+</p>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBjN2BDH1ol2ziowFQegJRnyZINCZhijHU",
+  authDomain: "penibon-b9f0f.firebaseapp.com",
+  projectId: "penibon-b9f0f",
+  storageBucket: "penibon-b9f0f.firebasestorage.app",
+  messagingSenderId: "770060676311",
+  appId: "1:770060676311:web:7b8ef4506e64465d1e1492"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+const ADMIN_UID = "gqv9QYEqhKSpKgXYaBLXLyYUgqq2";
+
+const accountStatus = document.getElementById("accountStatus");
+const adminEmail = document.getElementById("adminEmail");
+const message = document.getElementById("message");
+const requestsBox = document.getElementById("requests");
+const refreshBtn = document.getElementById("refreshBtn");
+
+let currentAdmin = null;
+
+function showMessage(text, isError=false){
+  message.textContent = text;
+  message.className = isError ? "error" : "muted";
+}
+
+function makeText(tag, text, className=""){
+  const element = document.createElement(tag);
+  element.textContent = text;
+  if(className) element.className = className;
+  return element;
+}
+
+function formatDate(timestamp){
+  if(!timestamp || !timestamp.toDate) return "Not available";
+  return timestamp.toDate().toLocaleString();
+}
+
+async function loadRequests(){
+  if(!currentAdmin) return;
+
+  refreshBtn.disabled = true;
+  requestsBox.replaceChildren();
+  showMessage("Loading requests...");
+
+  try{
+    const snapshot = await db.collection("verificationRequests")
+      .where("status", "==", "pending")
+      .get();
+
+    if(snapshot.empty){
+      showMessage("There are no pending verification requests.");
+      return;
+    }
+
+    const docs = snapshot.docs.sort((a,b)=>{
+      const aTime = a.data().createdAt?.toMillis?.() || 0;
+      const bTime = b.data().createdAt?.toMillis?.() || 0;
+      return aTime - bTime;
+    });
+
+    showMessage("Pending requests: " + docs.length);
+
+    docs.forEach(doc=>{
+      const data = doc.data();
+
+      const card = document.createElement("div");
+      card.className = "request";
+
+      card.appendChild(makeText("h3", "Member verification request"));
+      card.appendChild(makeText("p", "Member UID: " + (data.userId || doc.id)));
+      card.appendChild(makeText("p", "Phone: " + (data.phoneNumber || "Not provided")));
+      card.appendChild(makeText("p", "Submitted: " + formatDate(data.createdAt)));
+      card.appendChild(makeText("p", "Status: PENDING", "status"));
+
+      const approveBtn = makeText("button", "Approve");
+      approveBtn.className = "approve";
+
+      const rejectBtn = makeText("button", "Reject");
+      rejectBtn.className = "reject";
+
+      approveBtn.type = "button";
+      rejectBtn.type = "button";
+
+      approveBtn.addEventListener("click", ()=>{
+        reviewRequest(doc.id, "approved", approveBtn, rejectBtn);
+      });
+
+      rejectBtn.addEventListener("click", ()=>{
+        reviewRequest(doc.id, "rejected", approveBtn, rejectBtn);
+      });
+
+      card.appendChild(approveBtn);
+      card.appendChild(rejectBtn);
+      requestsBox.appendChild(card);
+    });
+
+  }catch(error){
+    console.error(error);
+    showMessage(
+      "Could not load requests: " + error.message,
+      true
+    );
+  }finally{
+    refreshBtn.disabled = false;
+  }
+}
+
+async function reviewRequest(requestId, decision, approveBtn, rejectBtn){
+  const action = decision === "approved" ? "approve" : "reject";
+
+  if(!confirm("Are you sure you want to " + action + " this request?")){
+    return;
+  }
+
+  approveBtn.disabled = true;
+  rejectBtn.disabled = true;
+
+  try{
+    await db.collection("verificationRequests")
+      .doc(requestId)
+      .update({
+        status: decision,
+        reviewedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        reviewedBy: currentAdmin.uid
+      });
+
+    alert("Request " + decision + ".");
+    await loadRequests();
+
+  }catch(error){
+    console.error(error);
+    alert("Could not update request: " + error.message);
+    approveBtn.disabled = false;
+    rejectBtn.disabled = false;
+  }
+}
+
+refreshBtn.addEventListener("click", loadRequests);
+
+auth.onAuthStateChanged(async user=>{
+  if(!user){
+    accountStatus.textContent = "Please log in with your admin account.";
+    adminEmail.textContent = "";
+    showMessage("You are not logged in.", true);
+    return;
+  }
+
+  if(user.uid !== ADMIN_UID){
+    accountStatus.textContent = "Access denied.";
+    adminEmail.textContent = "This account is not the registered admin account.";
+    showMessage("Please sign in with the authorized PENIBON admin account.", true);
+    return;
+  }
+
+  if(!user.emailVerified){
+    accountStatus.textContent = "Email verification required.";
+    adminEmail.textContent = user.email || "";
+    showMessage("Verify this account's email before continuing.", true);
+    return;
+  }
+
+  currentAdmin = user;
+  accountStatus.textContent = "Admin account recognized.";
+  adminEmail.textContent = user.email || "";
+  refreshBtn.disabled = false;
+
+  await loadRequests();
+});
+</script>
+
+</body>
+</html>
