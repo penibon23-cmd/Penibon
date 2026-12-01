@@ -215,7 +215,29 @@ Keep creating, keep growing, and keep shining with PENIBON! 🩵
 <p class="small">For each genuine new user who registers and completes phone and identity verification, subject to programme terms and funding.</p>
 </div>
 
-<p class="small">Referral tracking and reward history are coming soon.</p>
+<div class="stat" style="margin-top:14px">
+<h3>My Personal Referral Link 🔗</h3>
+<p class="small">Invite friends to join PENIBON using your personal link.</p>
+
+<input
+id="referralLink"
+type="text"
+readonly
+value="Generating your link..."
+aria-label="Your personal referral link">
+
+<button id="copyReferralButton">
+📋 Copy Referral Link
+</button>
+
+<button id="shareReferralButton" class="secondary">
+💬 Share on WhatsApp
+</button>
+
+<p id="referralMessage" class="small"></p>
+</div>
+
+<p class="small">Referral verification and reward history will be connected in the next stage.</p>
 </div>
 
 <div class="card">
@@ -298,6 +320,61 @@ return doc(db,"publicProfiles",currentUser.uid);
 function photoKey(){
 return "penibon_photo_" + currentUser.uid;
 }
+
+/* CREATE PERSONAL REFERRAL LINK */
+
+function createReferralLink(){
+
+const referralURL = new URL(
+"./account.html",
+window.location.href
+);
+
+referralURL.searchParams.set("ref",currentUser.uid);
+
+$("referralLink").value = referralURL.href;
+
+}
+
+/* COPY PERSONAL REFERRAL LINK */
+
+$("copyReferralButton").addEventListener("click",async()=>{
+
+const link = $("referralLink").value;
+
+try{
+
+await navigator.clipboard.writeText(link);
+
+$("referralMessage").textContent =
+"Referral link copied successfully! 🩵";
+
+}catch(error){
+
+$("referralLink").select();
+
+$("referralMessage").textContent =
+"Please select and copy your referral link.";
+
+}
+
+});
+
+/* SHARE REFERRAL LINK ON WHATSAPP */
+
+$("shareReferralButton").addEventListener("click",()=>{
+
+const link = $("referralLink").value;
+
+const message =
+"Join me on PENIBON! Watch, play and discover. Sign up using my invitation link: " + link;
+
+const whatsappURL =
+"https://wa.me/?text=" + encodeURIComponent(message);
+
+window.open(whatsappURL,"_blank");
+
+});
 
 function displayProfile(){
 
@@ -490,7 +567,9 @@ await syncPublicProfile();
 await loadFollowCounts();
 await loadCreatorStats();
 
+createReferralLink();
 displayProfile();
+
 }
 
 onAuthStateChanged(auth,async user=>{
