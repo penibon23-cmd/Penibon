@@ -1,509 +1,1098 @@
-<!DOCTYPE html>  <html lang="en">  
-<head>  
-<meta charset="UTF-8">  
-<meta name="viewport" content="width=device-width, initial-scale=1.0">  
-<title>PENIBON | Account</title>  <style>  
-*{box-sizing:border-box}  
-  
-body{  
-  margin:0;  
-  font-family:Arial,sans-serif;  
-  background:linear-gradient(135deg,#080d25,#172b55);  
-  color:white;  
-  min-height:100vh;  
-  display:flex;  
-  justify-content:center;  
-  align-items:center;  
-  padding:20px;  
-}  
-  
-.container{  
-  width:100%;  
-  max-width:420px;  
-  background:#111b35;  
-  padding:28px;  
-  border-radius:18px;  
-  box-shadow:0 8px 30px #0006;  
-}  
-  
-.logo{  
-  text-align:center;  
-  font-size:32px;  
-  font-weight:bold;  
-  color:#42d6ff;  
-}  
-  
-.tagline{  
-  text-align:center;  
-  color:#b7c8df;  
-  margin-bottom:25px;  
-}  
-  
-.invitation{  
-  display:none;  
-  background:#172d45;  
-  border:1px solid #42d6ff;  
-  border-radius:12px;  
-  padding:17px;  
-  margin-bottom:20px;  
-  text-align:center;  
-}  
-  
-.invitation h3{  
-  color:#42d6ff;  
-  margin:0 0 10px;  
-  font-size:20px;  
-}  
-  
-.invitation p{  
-  color:#d4e5f8;  
-  font-size:14px;  
-  line-height:1.6;  
-  margin:7px 0;  
-}  
-  
-.inviter{  
-  color:#42d6ff;  
-  font-weight:bold;  
-}  
-  
-.tabs{  
-  display:flex;  
-  gap:10px;  
-  margin-bottom:20px;  
-}  
-  
-.tabs button{  
-  flex:1;  
-  padding:12px;  
-  border:0;  
-  border-radius:8px;  
-  background:#263858;  
-  color:white;  
-  font-weight:bold;  
-}  
-  
-.tabs button.active{  
-  background:#168bd2;  
-}  
-  
-h2{  
-  text-align:center;  
-  margin-top:5px;  
-}  
-  
-input{  
-  width:100%;  
-  padding:14px;  
-  margin:9px 0;  
-  border:1px solid #405578;  
-  border-radius:8px;  
-  background:#091329;  
-  color:white;  
-  font-size:15px;  
-}  
-  
-.action{  
-  width:100%;  
-  padding:14px;  
-  margin-top:12px;  
-  background:#168bd2;  
-  color:white;  
-  border:0;  
-  border-radius:8px;  
-  font-size:16px;  
-  font-weight:bold;  
-}  
-  
-.action:disabled{  
-  opacity:.6;  
-}  
-  
-.forgot{  
-  text-align:center;  
-  margin-top:17px;  
-}  
-  
-.forgot button{  
-  color:#42d6ff;  
-  background:none;  
-  border:0;  
-  font-size:14px;  
-}  
-  
-#message{  
-  text-align:center;  
-  margin-top:15px;  
-  color:#ffd166;  
-  line-height:1.5;  
-}  
-  
-.small{  
-  text-align:center;  
-  color:#aebdd3;  
-  font-size:13px;  
-  margin-top:20px;  
-}  
-  
-.hidden{  
-  display:none;  
-}  
-</style>  </head>  <body>  <div class="container">    <div class="logo">PENIBON</div>  
-  <div class="tagline">WATCH • PLAY • DISCOVER</div>    <!-- REFERRAL INVITATION -->    <div class="invitation" id="invitationBox">  <h3>🎁 Welcome to PENIBON!</h3>  
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PENIBON | Account</title>
 
-<p>  
-  You've been invited to join PENIBON.  
-</p>  
+<style>
+* {
+  box-sizing: border-box;
+}
 
-<p>  
-  Your invitation is from:  
-  <br>  
-  <span class="inviter" id="inviterName">  
-    A PENIBON member  
-  </span>  
-</p>  
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #080d25, #172b55);
+  color: white;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
 
-<p>  
-  Create your account using this invitation.  
-  Your referral will be recorded when you register.  
-</p>
+.container {
+  width: 100%;
+  max-width: 420px;
+  background: #111b35;
+  padding: 28px;
+  border-radius: 18px;
+  box-shadow: 0 8px 30px #0006;
+}
 
-  </div>    <div class="tabs">  
-    <button id="loginTab" class="active">Login</button>  
-    <button id="registerTab">Register</button>  
-  </div>    <h2 id="heading">Welcome Back</h2>    <form id="accountForm">  <input  
-  id="name"  
-  type="text"  
-  placeholder="Your full name"  
-  class="hidden"  
->  
+.logo {
+  text-align: center;
+  font-size: 32px;
+  font-weight: bold;
+  color: #42d6ff;
+}
 
-<input  
-  id="email"  
-  type="email"  
-  placeholder="Email address"  
-  required  
->  
+.tagline {
+  text-align: center;
+  color: #b7c8df;
+  margin-bottom: 25px;
+}
 
-<input  
-  id="password"  
-  type="password"  
-  placeholder="Password"  
-  required  
-  minlength="6"  
->  
+.invitation {
+  display: none;
+  background: #172d45;
+  border: 1px solid #42d6ff;
+  border-radius: 12px;
+  padding: 17px;
+  margin-bottom: 20px;
+  text-align: center;
+}
 
-<button  
-  class="action"  
-  id="submitButton"  
-  type="submit"  
->  
-  Login  
-</button>
+.invitation h3 {
+  color: #42d6ff;
+  margin: 0 0 10px;
+  font-size: 20px;
+}
 
-  </form>    <div class="forgot" id="forgotArea">  
-    <button id="forgotButton" type="button">  
-      Forgot password?  
-    </button>  
-  </div>    <p id="message"></p>    <div class="small">  
-    Your entertainment. Your community. Your world.  
-  </div>  </div>  <script type="module">  
-  
-import { initializeApp } from  
-"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";  
-  
-import {  
-  getAuth,  
-  createUserWithEmailAndPassword,  
-  signInWithEmailAndPassword,  
-  sendPasswordResetEmail,  
-  updateProfile,  
-  onAuthStateChanged  
-} from  
-"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";  
-  
-import {  
-  getFirestore,  
-  doc,  
-  getDoc,  
-  setDoc,  
-  serverTimestamp  
-} from  
-"https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";  
-  
-const firebaseConfig = {  
-  apiKey: "AIzaSyBjN2BDH1ol2ziowFQegJRnyZINCZhijHU",  
-  authDomain: "penibon-b9f0f.firebaseapp.com",  
-  projectId: "penibon-b9f0f",  
-  storageBucket: "penibon-b9f0f.firebasestorage.app",  
-  messagingSenderId: "770060676311",  
-  appId: "1:770060676311:web:7b8ef4506e64465d1e1492"  
-};  
-  
-const app = initializeApp(firebaseConfig);  
-const auth = getAuth(app);  
-const db = getFirestore(app);  
-  
-const loginTab = document.getElementById("loginTab");  
-const registerTab = document.getElementById("registerTab");  
-const heading = document.getElementById("heading");  
-const nameInput = document.getElementById("name");  
-const emailInput = document.getElementById("email");  
-const passwordInput = document.getElementById("password");  
-const submitButton = document.getElementById("submitButton");  
-const message = document.getElementById("message");  
-const forgotArea = document.getElementById("forgotArea");  
-const accountForm = document.getElementById("accountForm");  
-  
-let mode = "login";  
-let creatingAccount = false;  
-  
-const referralId = new URLSearchParams(  
-  window.location.search  
-).get("ref");  
-  
-const invitationBox = document.getElementById("invitationBox");  
-  
-/* DISPLAY REFERRAL INVITATION */  
-  
-async function loadInvitation(){  
-  
-  if(!referralId || !referralId.trim()){  
-    return;  
-  }  
-  
-  invitationBox.style.display = "block";  
-  
-  // A referral link should open the registration tab.  
-  setMode("register");  
-  
-  document.getElementById("inviterName").textContent =  
-    "A PENIBON member";  
-  
-  try{  
-  
-    const inviterDocument = await getDoc(  
-      doc(db,"publicProfiles",referralId.trim())  
-    );  
-  
-    if(inviterDocument.exists()){  
-  
-      const inviterData = inviterDocument.data();  
-  
-      document.getElementById("inviterName").textContent =  
-        inviterData.displayName || "A PENIBON member";  
-  
-    }  
-  
-  }catch(error){  
-  
-    console.log("Could not load inviter name:",error);  
-  
-  }  
-  
-}  
-  
-/* GENERAL MESSAGE */  
-  
-function showMessage(text){  
-  message.textContent = text;  
-}  
-  
-/* LOGIN AND REGISTER TABS */  
-  
-function setMode(newMode){  
-  
-  mode = newMode;  
-  showMessage("");  
-  
-  if(mode === "register"){  
-  
-    heading.textContent = "Create Your Account";  
-  
-    nameInput.classList.remove("hidden");  
-    nameInput.required = true;  
-  
-    submitButton.textContent = "Create Account";  
-  
-    registerTab.classList.add("active");  
-    loginTab.classList.remove("active");  
-  
-    forgotArea.classList.add("hidden");  
-  
-  }else{  
-  
-    heading.textContent = "Welcome Back";  
-  
-    nameInput.classList.add("hidden");  
-    nameInput.required = false;  
-  
-    submitButton.textContent = "Login";  
-  
-    loginTab.classList.add("active");  
-    registerTab.classList.remove("active");  
-  
-    forgotArea.classList.remove("hidden");  
-  
-  }  
-  
-}  
-  
-loginTab.addEventListener("click",()=>{  
-  setMode("login");  
-});  
-  
-registerTab.addEventListener("click",()=>{  
-  setMode("register");  
-});  
-  
-/* AUTHENTICATION LISTENER */  
-  
-onAuthStateChanged(auth,(user)=>{  
-  
-  if(user && !creatingAccount){  
-  
-    window.location.replace("index.html");  
-  
-  }  
-  
-});  
-  
-/* REGISTRATION AND LOGIN */  
-  
-accountForm.addEventListener("submit",async(event)=>{  
-  
-  event.preventDefault();  
-  
-  const email = emailInput.value.trim();  
-  const password = passwordInput.value;  
-  
-  submitButton.disabled = true;  
-  showMessage("Please wait...");  
-  
-  try{  
-  
-    if(mode === "register"){  
-  
-      const fullName = nameInput.value.trim();  
-  
-      if(!fullName){  
-        throw new Error("Please enter your name.");  
-      }  
-  
-      creatingAccount = true;  
-  
-      const result = await createUserWithEmailAndPassword(  
-        auth,email,password  
-      );  
-  
-      await updateProfile(result.user,{  
-        displayName:fullName  
-      });  
-  
-      const userData = {  
-        displayName:fullName,  
-        email:email,  
-        bio:"",  
-        photoURL:"",  
-        createdAt:serverTimestamp()  
-      };  
-  
-      // SAVE REFERRAL ID  
-      if(  
-        referralId &&  
-        referralId.trim() &&  
-        referralId.trim() !== result.user.uid  
-      ){  
-  
-        userData.referredBy = referralId.trim();  
-  
-      }  
-  
-      // CREATE USER DOCUMENT  
-      await setDoc(  
-        doc(db,"users",result.user.uid),  
-        userData,  
-        {merge:true}  
-      );  
-  
-      showMessage(  
-        "Account created successfully! Welcome to PENIBON 🩵"  
-      );  
-  
-      window.location.replace("index.html");  
-  
-    }else{  
-  
-      await signInWithEmailAndPassword(  
-        auth,email,password  
-      );  
-  
-      showMessage(  
-        "Login successful. Opening PENIBON..."  
-      );  
-  
-      window.location.replace("index.html");  
-  
-    }  
-  
-  }catch(error){  
-  
-    let errorText = error.message;  
-  
-    if(error.code === "auth/email-already-in-use"){  
-      errorText = "This email already has an account. Please log in.";  
-    }else if(error.code === "auth/invalid-credential"){  
-      errorText = "Incorrect email or password.";  
-    }else if(error.code === "auth/weak-password"){  
-      errorText = "Please use a stronger password.";  
-    }else if(error.code === "auth/invalid-email"){  
-      errorText = "Please enter a valid email address.";  
-    }  
-  
-    showMessage(errorText);  
-  
-  }finally{  
-  
-    creatingAccount = false;  
-    submitButton.disabled = false;  
-  
-  }  
-  
-});  
-  
-/* PASSWORD RESET */  
-  
-document.getElementById("forgotButton").addEventListener(  
-"click",async()=>{  
-  
-  const email = emailInput.value.trim();  
-  
-  if(!email){  
-    showMessage("Enter your email address first.");  
-    return;  
-  }  
-  
-  try{  
-  
-    await sendPasswordResetEmail(auth,email);  
-  
-    showMessage(  
-      "Password reset email sent. Check your inbox."  
-    );  
-  
-  }catch(error){  
-  
-    showMessage(  
-      "Unable to send reset email. Check your email address."  
-    );  
-  
-  }  
-  
-});  
-  
-/* CHECK FOR REFERRAL LINK */  
-  
-loadInvitation();  
-  
-</script>  </body>  
-</html>  
+.invitation p {
+  color: #d4e5f8;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 7px 0;
+}
+
+.inviter {
+  color: #42d6ff;
+  font-weight: bold;
+}
+
+.tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.tabs button {
+  flex: 1;
+  padding: 12px;
+  border: 0;
+  border-radius: 8px;
+  background: #263858;
+  color: white;
+  font-weight: bold;
+}
+
+.tabs button.active {
+  background: #168bd2;
+}
+
+h2 {
+  text-align: center;
+  margin-top: 5px;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  margin: 9px 0;
+  border: 1px solid #405578;
+  border-radius: 8px;
+  background: #091329;
+  color: white;
+  font-size: 15px;
+}
+
+.action {
+  width: 100%;
+  padding: 14px;
+  margin-top: 12px;
+  background: #168bd2;
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.action:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.secondary {
+  background: #263858;
+}
+
+.forgot {
+  text-align: center;
+  margin-top: 17px;
+}
+
+.forgot button {
+  color: #42d6ff;
+  background: none;
+  border: 0;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+#message {
+  text-align: center;
+  margin-top: 15px;
+  color: #ffd166;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.small {
+  text-align: center;
+  color: #aebdd3;
+  font-size: 13px;
+  margin-top: 20px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.verification {
+  text-align: center;
+  background: #172d45;
+  border: 1px solid #42d6ff;
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 15px;
+}
+
+.verification h2 {
+  color: #42d6ff;
+  margin-top: 0;
+}
+
+.verification p {
+  color: #d4e5f8;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+#verificationEmail {
+  color: #42d6ff;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+#verificationMessage {
+  color: #ffd166;
+  font-size: 14px;
+  line-height: 1.5;
+  margin-top: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="logo">PENIBON</div>
+  <div class="tagline">WATCH • PLAY • DISCOVER</div>
+
+  <!-- REFERRAL INVITATION -->
+  <div class="invitation" id="invitationBox">
+
+    <h3>🎁 Welcome to PENIBON!</h3>
+
+    <p>
+      You've been invited to join PENIBON.
+    </p>
+
+    <p>
+      Your invitation is from:
+      <br>
+      <span class="inviter" id="inviterName">
+        A PENIBON member
+      </span>
+    </p>
+
+    <p>
+      Create your account using this invitation.
+      Your referral will be recorded when you register.
+    </p>
+
+  </div>
+
+  <!-- LOGIN AND REGISTER TABS -->
+  <div class="tabs" id="tabs">
+
+    <button id="loginTab" class="active" type="button">
+      Login
+    </button>
+
+    <button id="registerTab" type="button">
+      Register
+    </button>
+
+  </div>
+
+  <h2 id="heading">Welcome Back</h2>
+
+  <!-- ACCOUNT FORM -->
+  <form id="accountForm">
+
+    <input
+      id="name"
+      type="text"
+      placeholder="Your full name"
+      class="hidden"
+      autocomplete="name"
+    >
+
+    <input
+      id="email"
+      type="email"
+      placeholder="Email address"
+      required
+      autocomplete="email"
+    >
+
+    <input
+      id="password"
+      type="password"
+      placeholder="Password"
+      required
+      minlength="6"
+      autocomplete="current-password"
+    >
+
+    <button
+      class="action"
+      id="submitButton"
+      type="submit"
+    >
+      Login
+    </button>
+
+  </form>
+
+  <!-- PASSWORD RESET -->
+  <div class="forgot" id="forgotArea">
+
+    <button id="forgotButton" type="button">
+      Forgot password?
+    </button>
+
+  </div>
+
+  <!-- EMAIL VERIFICATION PANEL -->
+  <div id="verificationPanel" class="verification hidden">
+
+    <h2>📧 Verify Your Email</h2>
+
+    <p>
+      PENIBON has sent a verification link to:
+    </p>
+
+    <p id="verificationEmail"></p>
+
+    <p>
+      Open your email inbox and click the verification link.
+      Also check your spam or junk folder.
+    </p>
+
+    <button
+      class="action"
+      id="checkVerificationButton"
+      type="button"
+    >
+      I've Verified My Email
+    </button>
+
+    <button
+      class="action secondary"
+      id="resendVerificationButton"
+      type="button"
+    >
+      Resend Verification Email
+    </button>
+
+    <button
+      class="action secondary"
+      id="logoutButton"
+      type="button"
+    >
+      Sign Out
+    </button>
+
+    <p id="verificationMessage"></p>
+
+  </div>
+
+  <p id="message"></p>
+
+  <div class="small">
+    Your entertainment. Your community. Your world.
+  </div>
+
+</div>
+
+<script type="module">
+
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  sendPasswordResetEmail,
+  sendEmailVerification,
+  updateProfile,
+  onAuthStateChanged,
+  reload,
+  signOut
+} from
+"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  setDoc,
+  serverTimestamp
+} from
+"https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+
+/* =====================================
+   FIREBASE CONFIGURATION
+===================================== */
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBjN2BDH1ol2ziowFQegJRnyZINCZhijHU",
+  authDomain: "penibon-b9f0f.firebaseapp.com",
+  projectId: "penibon-b9f0f",
+  storageBucket: "penibon-b9f0f.firebasestorage.app",
+  messagingSenderId: "770060676311",
+  appId: "1:770060676311:web:7b8ef4506e64465d1e1492"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+
+/* =====================================
+   HTML ELEMENTS
+===================================== */
+
+const loginTab = document.getElementById("loginTab");
+const registerTab = document.getElementById("registerTab");
+
+const heading = document.getElementById("heading");
+
+const nameInput = document.getElementById("name");
+const emailInput = document.getElementById("email");
+const passwordInput = document.getElementById("password");
+
+const submitButton = document.getElementById("submitButton");
+
+const message = document.getElementById("message");
+
+const forgotArea = document.getElementById("forgotArea");
+const accountForm = document.getElementById("accountForm");
+
+const tabs = document.getElementById("tabs");
+
+const verificationPanel =
+  document.getElementById("verificationPanel");
+
+const verificationEmail =
+  document.getElementById("verificationEmail");
+
+const verificationMessage =
+  document.getElementById("verificationMessage");
+
+const checkVerificationButton =
+  document.getElementById("checkVerificationButton");
+
+const resendVerificationButton =
+  document.getElementById("resendVerificationButton");
+
+const logoutButton =
+  document.getElementById("logoutButton");
+
+
+/* =====================================
+   VARIABLES
+===================================== */
+
+let mode = "login";
+let creatingAccount = false;
+
+const referralId = new URLSearchParams(
+  window.location.search
+).get("ref");
+
+const invitationBox =
+  document.getElementById("invitationBox");
+
+
+/* =====================================
+   GENERAL MESSAGES
+===================================== */
+
+function showMessage(text) {
+  message.textContent = text;
+}
+
+function showVerificationMessage(text) {
+  verificationMessage.textContent = text;
+}
+
+
+/* =====================================
+   REFERRAL INVITATION
+===================================== */
+
+async function loadInvitation() {
+
+  if (!referralId || !referralId.trim()) {
+    return;
+  }
+
+  invitationBox.style.display = "block";
+
+  setMode("register");
+
+  document.getElementById("inviterName").textContent =
+    "A PENIBON member";
+
+  try {
+
+    const inviterDocument = await getDoc(
+      doc(db, "publicProfiles", referralId.trim())
+    );
+
+    if (inviterDocument.exists()) {
+
+      const inviterData = inviterDocument.data();
+
+      document.getElementById("inviterName").textContent =
+        inviterData.displayName || "A PENIBON member";
+
+    }
+
+  } catch (error) {
+
+    console.log("Could not load inviter name:", error);
+
+  }
+
+}
+
+
+/* =====================================
+   LOGIN AND REGISTER TABS
+===================================== */
+
+function setMode(newMode) {
+
+  mode = newMode;
+
+  showMessage("");
+
+  if (mode === "register") {
+
+    heading.textContent = "Create Your Account";
+
+    nameInput.classList.remove("hidden");
+    nameInput.required = true;
+
+    submitButton.textContent = "Create Account";
+
+    registerTab.classList.add("active");
+    loginTab.classList.remove("active");
+
+    forgotArea.classList.add("hidden");
+
+  } else {
+
+    heading.textContent = "Welcome Back";
+
+    nameInput.classList.add("hidden");
+    nameInput.required = false;
+
+    submitButton.textContent = "Login";
+
+    loginTab.classList.add("active");
+    registerTab.classList.remove("active");
+
+    forgotArea.classList.remove("hidden");
+
+  }
+
+}
+
+loginTab.addEventListener("click", () => {
+  setMode("login");
+});
+
+registerTab.addEventListener("click", () => {
+  setMode("register");
+});
+
+
+/* =====================================
+   SHOW EMAIL VERIFICATION SCREEN
+===================================== */
+
+function showVerificationScreen(user) {
+
+  accountForm.classList.add("hidden");
+  tabs.classList.add("hidden");
+  forgotArea.classList.add("hidden");
+  invitationBox.classList.add("hidden");
+
+  heading.classList.add("hidden");
+
+  verificationPanel.classList.remove("hidden");
+
+  verificationEmail.textContent =
+    user.email || "Your registered email";
+
+  showMessage("");
+
+}
+
+
+/* =====================================
+   SHOW NORMAL ACCOUNT SCREEN
+===================================== */
+
+function showAccountScreen() {
+
+  accountForm.classList.remove("hidden");
+  tabs.classList.remove("hidden");
+
+  heading.classList.remove("hidden");
+
+  verificationPanel.classList.add("hidden");
+
+  if (referralId) {
+    invitationBox.classList.remove("hidden");
+  }
+
+}
+
+
+/* =====================================
+   AUTHENTICATION LISTENER
+===================================== */
+
+onAuthStateChanged(auth, (user) => {
+
+  if (creatingAccount) {
+    return;
+  }
+
+  if (!user) {
+    showAccountScreen();
+    return;
+  }
+
+  if (user.emailVerified) {
+
+    window.location.replace("index.html");
+
+  } else {
+
+    showVerificationScreen(user);
+
+    showVerificationMessage(
+      "Please verify your email before continuing to PENIBON."
+    );
+
+  }
+
+});
+
+
+/* =====================================
+   REGISTRATION AND LOGIN
+===================================== */
+
+accountForm.addEventListener("submit", async (event) => {
+
+  event.preventDefault();
+
+  const email = emailInput.value.trim();
+  const password = passwordInput.value;
+
+  submitButton.disabled = true;
+
+  showMessage("Please wait...");
+
+  try {
+
+    /* =================================
+       REGISTER NEW ACCOUNT
+    ================================= */
+
+    if (mode === "register") {
+
+      const fullName = nameInput.value.trim();
+
+      if (!fullName) {
+        throw new Error("Please enter your name.");
+      }
+
+      creatingAccount = true;
+
+      const result = await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+
+      const newUser = result.user;
+
+      /* SAVE DISPLAY NAME */
+
+      await updateProfile(newUser, {
+        displayName: fullName
+      });
+
+
+      /* USER INFORMATION */
+
+      const userData = {
+        displayName: fullName,
+        email: email,
+        bio: "",
+        photoURL: "",
+        createdAt: serverTimestamp()
+      };
+
+
+      /* =================================
+         CHECK AND SAVE REFERRAL
+      ================================= */
+
+      let validReferrer = false;
+
+      if (
+        referralId &&
+        referralId.trim() &&
+        referralId.trim() !== newUser.uid
+      ) {
+
+        try {
+
+          const cleanReferralId = referralId.trim();
+
+          const inviterDocument = await getDoc(
+            doc(db, "publicProfiles", cleanReferralId)
+          );
+
+          if (inviterDocument.exists()) {
+
+            validReferrer = true;
+
+            userData.referredBy = cleanReferralId;
+
+          }
+
+        } catch (referralCheckError) {
+
+          console.error(
+            "Referral check failed:",
+            referralCheckError
+          );
+
+        }
+
+      }
+
+
+      /* =================================
+         CREATE USER DOCUMENT
+      ================================= */
+
+      await setDoc(
+        doc(db, "users", newUser.uid),
+        userData,
+        { merge: true }
+      );
+
+
+      /* =================================
+         CREATE SEPARATE REFERRAL RECORD
+      ================================= */
+
+      if (validReferrer) {
+
+        try {
+
+          await setDoc(
+            doc(db, "referrals", newUser.uid),
+            {
+              referrerId: userData.referredBy,
+              referredUserId: newUser.uid,
+              createdAt: serverTimestamp()
+            }
+          );
+
+          console.log("Referral recorded successfully.");
+
+        } catch (referralError) {
+
+          console.error(
+            "Referral record could not be created:",
+            referralError
+          );
+
+          showMessage(
+            "Your account was created, but the referral record could not be saved. Please contact PENIBON support."
+          );
+
+        }
+
+      }
+
+
+      /* =================================
+         SEND EMAIL VERIFICATION
+      ================================= */
+
+      await sendEmailVerification(newUser);
+
+      showVerificationScreen(newUser);
+
+      showVerificationMessage(
+        "Your account has been created! A verification email has been sent. Check your inbox and spam folder. 🩵"
+      );
+
+      return;
+
+    }
+
+
+    /* =================================
+       LOGIN EXISTING ACCOUNT
+    ================================= */
+
+    const result = await signInWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
+
+    const user = result.user;
+
+    await reload(user);
+
+    if (auth.currentUser.emailVerified) {
+
+      showMessage(
+        "Login successful. Opening PENIBON..."
+      );
+
+      window.location.replace("index.html");
+
+    } else {
+
+      showVerificationScreen(auth.currentUser);
+
+      try {
+
+        await sendEmailVerification(auth.currentUser);
+
+        showVerificationMessage(
+          "Your email is not verified yet. We have sent you a verification email. Please check your inbox."
+        );
+
+      } catch (verificationError) {
+
+        showVerificationMessage(
+          "Your email is not verified yet. Use the Resend Verification Email button below."
+        );
+
+      }
+
+    }
+
+  } catch (error) {
+
+    console.error(error);
+
+    let errorText = "Something went wrong. Please try again.";
+
+    if (error.code === "auth/email-already-in-use") {
+
+      errorText =
+        "This email already has an account. Please log in.";
+
+    } else if (error.code === "auth/invalid-credential") {
+
+      errorText =
+        "Incorrect email or password.";
+
+    } else if (error.code === "auth/weak-password") {
+
+      errorText =
+        "Please use a stronger password.";
+
+    } else if (error.code === "auth/invalid-email") {
+
+      errorText =
+        "Please enter a valid email address.";
+
+    } else if (error.code === "auth/network-request-failed") {
+
+      errorText =
+        "Network problem. Check your internet connection.";
+
+    } else if (error.code === "auth/too-many-requests") {
+
+      errorText =
+        "Too many attempts. Please wait and try again.";
+
+    } else if (error.code === "auth/operation-not-allowed") {
+
+      errorText =
+        "Email and password login is not enabled in Firebase.";
+
+    } else if (error.code === "auth/quota-exceeded") {
+
+      errorText =
+        "The email service has reached its current limit. Please try again later.";
+
+    } else if (error.message) {
+
+      errorText = error.message;
+
+    }
+
+    showMessage(errorText);
+
+  } finally {
+
+    creatingAccount = false;
+
+    submitButton.disabled = false;
+
+  }
+
+});
+
+
+/* =====================================
+   RESEND VERIFICATION EMAIL
+===================================== */
+
+resendVerificationButton.addEventListener(
+  "click",
+  async () => {
+
+    const user = auth.currentUser;
+
+    if (!user) {
+
+      showVerificationMessage(
+        "Please log in again to resend your verification email."
+      );
+
+      return;
+
+    }
+
+    resendVerificationButton.disabled = true;
+
+    showVerificationMessage("Sending verification email...");
+
+    try {
+
+      await sendEmailVerification(user);
+
+      showVerificationMessage(
+        "Verification email sent successfully. Check your inbox and spam folder."
+      );
+
+    } catch (error) {
+
+      console.error(error);
+
+      if (error.code === "auth/too-many-requests") {
+
+        showVerificationMessage(
+          "Too many requests. Please wait before trying again."
+        );
+
+      } else {
+
+        showVerificationMessage(
+          "Could not send the email. Please try again later."
+        );
+
+      }
+
+    } finally {
+
+      resendVerificationButton.disabled = false;
+
+    }
+
+  }
+);
+
+
+/* =====================================
+   CHECK EMAIL VERIFICATION
+===================================== */
+
+checkVerificationButton.addEventListener(
+  "click",
+  async () => {
+
+    const user = auth.currentUser;
+
+    if (!user) {
+
+      showVerificationMessage(
+        "Please log in again."
+      );
+
+      return;
+
+    }
+
+    checkVerificationButton.disabled = true;
+
+    showVerificationMessage(
+      "Checking your email verification..."
+    );
+
+    try {
+
+      await reload(user);
+
+      if (auth.currentUser.emailVerified) {
+
+        showVerificationMessage(
+          "Email verified successfully! Welcome to PENIBON. 🩵"
+        );
+
+        window.location.replace("index.html");
+
+      } else {
+
+        showVerificationMessage(
+          "Your email is not verified yet. Open the email from Firebase, click its verification link, then try again."
+        );
+
+      }
+
+    } catch (error) {
+
+      console.error(error);
+
+      showVerificationMessage(
+        "Could not check verification. Please try again."
+      );
+
+    } finally {
+
+      checkVerificationButton.disabled = false;
+
+    }
+
+  }
+);
+
+
+/* =====================================
+   SIGN OUT
+===================================== */
+
+logoutButton.addEventListener("click", async () => {
+
+  try {
+
+    await signOut(auth);
+
+    showAccountScreen();
+
+    setMode("login");
+
+    showMessage("You have signed out successfully.");
+
+  } catch (error) {
+
+    showVerificationMessage(
+      "Could not sign out. Please try again."
+    );
+
+  }
+
+});
+
+
+/* =====================================
+   PASSWORD RESET
+===================================== */
+
+document.getElementById("forgotButton").addEventListener(
+  "click",
+  async () => {
+
+    const email = emailInput.value.trim();
+
+    if (!email) {
+
+      showMessage(
+        "Enter your email address first."
+      );
+
+      return;
+
+    }
+
+    try {
+
+      await sendPasswordResetEmail(auth, email);
+
+      showMessage(
+        "Password reset email sent. Check your inbox."
+      );
+
+    } catch (error) {
+
+      console.error(error);
+
+      showMessage(
+        "Unable to send reset email. Check your email address and try again."
+      );
+
+    }
+
+  }
+);
+
+
+/* =====================================
+   CHECK FOR REFERRAL LINK
+===================================== */
+
+loadInvitation();
+
+</script>
+
+</body>
+</html>
