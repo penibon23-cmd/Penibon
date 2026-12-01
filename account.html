@@ -107,6 +107,14 @@ import {
 } from
 "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
+import {
+  getFirestore,
+  doc,
+  setDoc,
+  serverTimestamp
+} from
+"https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
 const firebaseConfig = {
   apiKey: "AIzaSyBjN2BDH1ol2ziowFQegJRnyZINCZhijHU",
   authDomain: "penibon-b9f0f.firebaseapp.com",
@@ -118,6 +126,7 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+const db = getFirestore(app);
 
 const loginTab = document.getElementById("loginTab");
 const registerTab = document.getElementById("registerTab");
@@ -131,6 +140,7 @@ const forgotArea = document.getElementById("forgotArea");
 const accountForm = document.getElementById("accountForm");
 
 let mode = "login";
+let creatingAccount = false;
 
 function showMessage(text) {
   message.textContent = text;
@@ -163,7 +173,7 @@ loginTab.addEventListener("click", () => setMode("login"));
 registerTab.addEventListener("click", () => setMode("register"));
 
 onAuthStateChanged(auth, (user) => {
-  if (user) {
+  if (user && !creatingAccount) {
     window.location.replace("index.html");
   }
 });
@@ -185,6 +195,8 @@ accountForm.addEventListener("submit", async (event) => {
         throw new Error("Please enter your name.");
       }
 
+      creatingAccount = true;
+
       const result = await createUserWithEmailAndPassword(
         auth, email, password
       );
@@ -193,14 +205,50 @@ accountForm.addEventListener("submit", async (event) => {
         displayName: fullName
       });
 
-      showMessage("Account created successfully. Opening PENIBON...");
+      // Read the inviter ID from the registration link.
+      const referralId = new URLSearchParams(
+        window.location.search
+      ).get("ref");
+
+      // Save referral attribution only if it is valid
+      // and the new user is not referring themselves.
+      const userData = {
+        displayName: fullName,
+        email: email,
+        bio: "",
+        photoURL: "",
+        createdAt: serverTimestamp()
+      };
+
+      if (
+        referralId &&
+        referralId.trim() &&
+        referralId !== result.user.uid
+      ) {
+        userData.referredBy = referralId.trim();
+      }
+
+      // Create the user's account record.
+      await setDoc(
+        doc(db, "users", result.user.uid),
+        userData,
+        { merge: true }
+      );
+
+      showMessage(
+        "Account created successfully. Opening PENIBON..."
+      );
+
+      window.location.replace("index.html");
 
     } else {
-      await signInWithEmailAndPassword(auth, email, password);
-      showMessage("Login successful. Opening PENIBON...");
-    }
+      await signInWithEmailAndPassword(
+        auth, email, password
+      );
 
-    window.location.replace("index.html");
+      showMessage("Login successful. Opening PENIBON...");
+      window.location.replace("index.html");
+    }
 
   } catch (error) {
     let errorText = error.message;
@@ -216,27 +264,33 @@ accountForm.addEventListener("submit", async (event) => {
     }
 
     showMessage(errorText);
+
   } finally {
+    creatingAccount = false;
     submitButton.disabled = false;
   }
 });
 
-document.getElementById("forgotButton").addEventListener("click",
-async () => {
-  const email = emailInput.value.trim();
+document.getElementById("forgotButton").addEventListener(
+  "click",
+  async () => {
+    const email = emailInput.value.trim();
 
-  if (!email) {
-    showMessage("Enter your email address first.");
-    return;
-  }
+    if (!email) {
+      showMessage("Enter your email address first.");
+      return;
+    }
 
-  try {
-    await sendPasswordResetEmail(auth, email);
-    showMessage("Password reset email sent. Check your inbox.");
-  } catch (error) {
-    showMessage("Unable to send reset email. Check your email address.");
+    try {
+      await sendPasswordResetEmail(auth, email);
+      showMessage("Password reset email sent. Check your inbox.");
+    } catch (error) {
+      showMessage(
+        "Unable to send reset email. Check your email address."
+      );
+    }
   }
-});
+);
 </script>
 
 </body>
