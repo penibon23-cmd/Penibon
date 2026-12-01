@@ -1,0 +1,443 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PENIBON | Member Verification</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  padding:20px;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:Arial,sans-serif;
+  color:white;
+  background:linear-gradient(135deg,#080d25,#172b55);
+}
+
+.container{
+  width:100%;
+  max-width:440px;
+  padding:27px;
+  border-radius:18px;
+  background:#111b35;
+  box-shadow:0 8px 30px #0006;
+}
+
+.logo{
+  text-align:center;
+  font-size:30px;
+  font-weight:bold;
+  color:#42d6ff;
+}
+
+.subtitle{
+  text-align:center;
+  color:#b7c8df;
+  margin:8px 0 25px;
+}
+
+h2{
+  text-align:center;
+}
+
+p{
+  color:#c6d5e8;
+  line-height:1.6;
+  font-size:14px;
+}
+
+label{
+  display:block;
+  margin-top:18px;
+  margin-bottom:8px;
+  font-size:14px;
+}
+
+input{
+  width:100%;
+  padding:14px;
+  border:1px solid #405578;
+  border-radius:8px;
+  background:#091329;
+  color:white;
+  font-size:16px;
+}
+
+button{
+  width:100%;
+  padding:14px;
+  margin-top:15px;
+  border:0;
+  border-radius:8px;
+  background:#168bd2;
+  color:white;
+  font-size:16px;
+  font-weight:bold;
+}
+
+button:disabled{
+  opacity:.6;
+}
+
+.secondary{
+  background:#263858;
+}
+
+.status{
+  padding:15px;
+  border-radius:10px;
+  background:#172d45;
+  margin-top:20px;
+  text-align:center;
+}
+
+#message{
+  text-align:center;
+  color:#ffd166;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+
+.small{
+  text-align:center;
+  color:#9fb0c8;
+  font-size:12px;
+  margin-top:20px;
+}
+
+.hidden{
+  display:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="logo">PENIBON</div>
+
+  <div class="subtitle">
+    MEMBER VERIFICATION
+  </div>
+
+  <div id="loading">
+    <p style="text-align:center">Checking your account...</p>
+  </div>
+
+  <div id="main" class="hidden">
+
+    <h2>Verify Your Account 🛡️</h2>
+
+    <p>
+      Submit your phone number to request PENIBON member verification.
+      Our verification process is separate from email verification.
+    </p>
+
+    <form id="verificationForm">
+
+      <label for="phoneNumber">
+        Phone number (international format)
+      </label>
+
+      <input
+        type="tel"
+        id="phoneNumber"
+        placeholder="+254712345678"
+        required
+        pattern="\+[1-9][0-9]{7,14}"
+        maxlength="16"
+      >
+
+      <button type="submit" id="submitButton">
+        Submit Verification Request
+      </button>
+
+    </form>
+
+    <div class="status">
+      <strong>Request status</strong>
+      <p id="statusText">No request submitted yet.</p>
+    </div>
+
+    <p id="message"></p>
+
+    <button class="secondary" id="dashboardButton" type="button">
+      Back to PENIBON
+    </button>
+
+  </div>
+
+  <div id="loginRequired" class="hidden">
+    <h2>Login Required</h2>
+    <p>Please log in to your PENIBON account before requesting verification.</p>
+    <button id="loginButton" type="button">Go to Login</button>
+  </div>
+
+  <div class="small">
+    PENIBON • WATCH • PLAY • DISCOVER
+  </div>
+
+</div>
+
+<script type="module">
+
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+import {
+  getAuth,
+  onAuthStateChanged
+} from
+"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  setDoc,
+  serverTimestamp
+} from
+"https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBjN2BDH1ol2ziowFQegJRnyZINCZhijHU",
+  authDomain: "penibon-b9f0f.firebaseapp.com",
+  projectId: "penibon-b9f0f",
+  storageBucket: "penibon-b9f0f.firebasestorage.app",
+  messagingSenderId: "770060676311",
+  appId: "1:770060676311:web:7b8ef4506e64465d1e1492"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const loading = document.getElementById("loading");
+const main = document.getElementById("main");
+const loginRequired = document.getElementById("loginRequired");
+
+const form = document.getElementById("verificationForm");
+const phoneInput = document.getElementById("phoneNumber");
+const submitButton = document.getElementById("submitButton");
+
+const statusText = document.getElementById("statusText");
+const message = document.getElementById("message");
+
+let currentUser = null;
+
+
+function showMessage(text){
+  message.textContent = text;
+}
+
+
+function showStatus(status){
+
+  if(status === "pending"){
+    statusText.textContent =
+      "🟡 Pending review. PENIBON has received your request.";
+  }
+  else if(status === "approved"){
+    statusText.textContent =
+      "🟢 Approved by PENIBON.";
+  }
+  else if(status === "rejected"){
+    statusText.textContent =
+      "🔴 Your request was rejected. Please contact PENIBON support.";
+  }
+  else{
+    statusText.textContent =
+      "No verification request submitted yet.";
+  }
+
+}
+
+
+async function loadRequest(){
+
+  const requestRef = doc(
+    db,
+    "verificationRequests",
+    currentUser.uid
+  );
+
+  const requestSnapshot = await getDoc(requestRef);
+
+  if(requestSnapshot.exists()){
+
+    const data = requestSnapshot.data();
+
+    phoneInput.value = data.phoneNumber || "";
+
+    showStatus(data.status);
+
+    // Existing requests cannot be overwritten by members.
+    phoneInput.disabled = true;
+    submitButton.disabled = true;
+
+    showMessage(
+      "Your request has already been submitted."
+    );
+
+  }else{
+
+    showStatus("none");
+
+  }
+
+}
+
+
+onAuthStateChanged(auth, async(user)=>{
+
+  loading.classList.add("hidden");
+
+  if(!user){
+
+    loginRequired.classList.remove("hidden");
+    return;
+
+  }
+
+  if(!user.emailVerified){
+
+    loginRequired.classList.remove("hidden");
+
+    showMessage(
+      "Please verify your email before requesting member verification."
+    );
+
+    return;
+
+  }
+
+  currentUser = user;
+
+  main.classList.remove("hidden");
+
+  try{
+
+    await loadRequest();
+
+  }catch(error){
+
+    console.error(error);
+
+    showMessage(
+      "Could not load your request. Please refresh and try again."
+    );
+
+  }
+
+});
+
+
+form.addEventListener("submit", async(event)=>{
+
+  event.preventDefault();
+
+  if(!currentUser || !currentUser.emailVerified){
+    showMessage("Please sign in with a verified email.");
+    return;
+  }
+
+  const phone = phoneInput.value.trim();
+
+  const phonePattern = /^\+[1-9][0-9]{7,14}$/;
+
+  if(!phonePattern.test(phone)){
+    showMessage(
+      "Enter a valid international phone number, for example +254712345678."
+    );
+    return;
+  }
+
+  submitButton.disabled = true;
+
+  showMessage("Submitting your request...");
+
+  try{
+
+    const requestRef = doc(
+      db,
+      "verificationRequests",
+      currentUser.uid
+    );
+
+    const existing = await getDoc(requestRef);
+
+    if(existing.exists()){
+
+      showStatus(existing.data().status);
+
+      showMessage(
+        "You already have a verification request."
+      );
+
+      phoneInput.disabled = true;
+
+      return;
+
+    }
+
+    await setDoc(requestRef,{
+
+      userId: currentUser.uid,
+
+      phoneNumber: phone,
+
+      status: "pending",
+
+      createdAt: serverTimestamp()
+
+    });
+
+    showStatus("pending");
+
+    phoneInput.disabled = true;
+
+    showMessage(
+      "Your verification request has been submitted successfully! 🩵"
+    );
+
+  }catch(error){
+
+    console.error(error);
+
+    showMessage(
+      "Unable to submit your request. Please check your connection and try again."
+    );
+
+  }finally{
+
+    submitButton.disabled = true;
+
+  }
+
+});
+
+
+document.getElementById("dashboardButton").addEventListener(
+"click",()=>{
+  window.location.href = "dashboard.html";
+});
+
+
+document.getElementById("loginButton").addEventListener(
+"click",()=>{
+  window.location.href = "account.html";
+});
+
+</script>
+
+</body>
+</html>
