@@ -4,33 +4,31 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PENIBON | Admin Verification</title>
+<title>PENIBON | Admin Control Centre</title>
 
 <style>
 *{box-sizing:border-box}
 
 body{
   margin:0;
-  padding:20px;
+  padding:18px;
   font-family:Arial,sans-serif;
   background:#07111f;
   color:#fff;
 }
 
-.container{
-  max-width:850px;
-  margin:auto;
-}
+.container{max-width:1050px;margin:auto}
 
 header{
-  padding:22px;
+  padding:24px;
   border:1px solid #18364b;
   border-radius:18px;
-  background:#0d1c2c;
+  background:linear-gradient(135deg,#102b40,#0d1c2c);
   margin-bottom:20px;
 }
 
 h1{color:#42e8c5;margin:0 0 8px}
+h2{margin-top:0}
 .subtitle{color:#a9bdcc;font-size:14px}
 
 .panel{
@@ -38,7 +36,48 @@ h1{color:#42e8c5;margin:0 0 8px}
   border:1px solid #18364b;
   border-radius:16px;
   padding:18px;
-  margin-bottom:16px;
+  margin-bottom:18px;
+}
+
+.admin-info{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+  gap:12px;
+  margin-bottom:20px;
+}
+
+.stat{
+  background:#102337;
+  border:1px solid #25465b;
+  padding:18px;
+  border-radius:14px;
+}
+
+.stat h3{
+  color:#a9bdcc;
+  font-size:13px;
+  margin:0 0 12px;
+}
+
+.stat strong{
+  display:block;
+  font-size:27px;
+  color:#42e8c5;
+  overflow-wrap:anywhere;
+}
+
+.stat small{
+  display:block;
+  color:#91a8ba;
+  margin-top:7px;
 }
 
 button{
@@ -50,14 +89,23 @@ button{
   margin:5px 5px 5px 0;
 }
 
+button:disabled{opacity:.5;cursor:not-allowed}
+
 .refresh{background:#42d6ff;color:#07111f}
 .approve{background:#42e8c5;color:#07111f}
 .reject{background:#ff647c;color:#fff}
+.logout{background:#263c50;color:#fff}
 
-button:disabled{
-  opacity:.5;
-  cursor:not-allowed;
+.request{
+  border:1px solid #25465b;
+  border-radius:13px;
+  padding:16px;
+  margin-top:13px;
+  background:#102337;
+  overflow-wrap:anywhere;
 }
+
+.request p{line-height:1.5}
 
 .status{
   color:#42e8c5;
@@ -65,27 +113,49 @@ button:disabled{
 }
 
 .muted{color:#a9bdcc;font-size:13px}
-.request{
-  border:1px solid #25465b;
-  border-radius:13px;
-  padding:15px;
-  margin-top:13px;
-  background:#102337;
-  overflow-wrap:anywhere;
-}
-
-.request p{line-height:1.6}
+.error{color:#ff8294}
 .notice{
   color:#ffd27a;
   background:#302719;
-  padding:12px;
+  padding:13px;
   border-radius:10px;
   line-height:1.5;
 }
 
-.error{color:#ff8294}
-a{color:#42d6ff}
+.success{color:#42e8c5}
 .hidden{display:none}
+
+nav{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:18px;
+}
+
+nav a{
+  text-decoration:none;
+  color:#42d6ff;
+  background:#102337;
+  border:1px solid #25465b;
+  padding:10px 13px;
+  border-radius:9px;
+  font-size:13px;
+}
+
+a{color:#42d6ff}
+
+footer{
+  color:#829bad;
+  font-size:12px;
+  text-align:center;
+  padding:15px;
+}
+
+@media(max-width:450px){
+  body{padding:12px}
+  header{padding:18px}
+  .stat{padding:14px}
+}
 </style>
 </head>
 
@@ -93,33 +163,103 @@ a{color:#42d6ff}
 <div class="container">
 
 <header>
-  <h1>PENIBON Admin</h1>
-  <div class="subtitle">Member Verification Dashboard</div>
+  <h1>PENIBON Admin Control Centre 🛡️</h1>
+  <div class="subtitle">Manage your platform, members and verification requests.</div>
+
+  <nav>
+    <a href="#overview">Overview</a>
+    <a href="#verification">Member Verification</a>
+    <a href="./dashboard.html">Member Dashboard</a>
+    <a href="./index.html">PENIBON Home</a>
+  </nav>
 </header>
 
+<!-- ADMIN ACCOUNT -->
 <div class="panel">
-  <p id="accountStatus">Checking admin account...</p>
-  <p class="muted" id="adminEmail"></p>
-  <button class="refresh" id="refreshBtn" disabled>
-    Refresh Requests
-  </button>
+  <div class="admin-info">
+    <div>
+      <h2>Admin Security</h2>
+      <p id="accountStatus" class="muted">Checking admin account...</p>
+      <p id="adminEmail" class="muted"></p>
+    </div>
+
+    <div>
+      <button class="refresh" id="refreshBtn" disabled>
+        Refresh Dashboard
+      </button>
+
+      <button class="logout" id="logoutBtn" disabled>
+        Sign Out
+      </button>
+    </div>
+  </div>
 </div>
 
-<div class="panel">
-  <h2>Verification Requests</h2>
-  <p class="muted">
-    Review member-submitted phone verification requests.
+<!-- OVERVIEW -->
+<section id="overview">
+  <h2>Platform Overview</h2>
+
+  <div class="stats">
+
+    <div class="stat">
+      <h3>Total Registered Members</h3>
+      <strong id="totalMembers">—</strong>
+      <small>Users collection</small>
+    </div>
+
+    <div class="stat">
+      <h3>Pending Requests</h3>
+      <strong id="pendingCount">—</strong>
+      <small>Awaiting review</small>
+    </div>
+
+    <div class="stat">
+      <h3>Approved Requests</h3>
+      <strong id="approvedCount">—</strong>
+      <small>Admin approved</small>
+    </div>
+
+    <div class="stat">
+      <h3>Rejected Requests</h3>
+      <strong id="rejectedCount">—</strong>
+      <small>Not approved</small>
+    </div>
+
+    <div class="stat">
+      <h3>Published Videos</h3>
+      <strong id="totalVideos">—</strong>
+      <small>Videos collection</small>
+    </div>
+
+  </div>
+
+  <p id="statsMessage" class="muted">
+    Statistics will appear after admin access is confirmed.
   </p>
-  <div id="message">Please wait...</div>
-  <div id="requests"></div>
-</div>
+</section>
 
+<!-- VERIFICATION MANAGEMENT -->
+<section id="verification" class="panel">
+
+  <h2>Member Verification Management</h2>
+
+  <p class="muted">
+    Review pending member verification requests and make your decision.
+  </p>
+
+  <div id="message" class="muted">Please wait...</div>
+
+  <div id="requests"></div>
+
+</section>
+
+<!-- SECURITY NOTICE -->
 <div class="panel">
   <div class="notice">
-    Important: A phone number submitted by a member is not
-    proof that the member owns that number or has passed
-    identity verification. Only approve requests after the
-    required checks have genuinely been completed.
+    <strong>Important security notice:</strong><br>
+    A submitted phone number alone does not prove phone ownership
+    or identity. Only approve a request after the required checks
+    have genuinely been completed.
   </div>
 </div>
 
@@ -128,6 +268,10 @@ a{color:#42d6ff}
   ·
   <a href="./account.html">Account</a>
 </p>
+
+<footer>
+  PENIBON Administration · Watch • Play • Discover
+</footer>
 
 </div>
 
@@ -152,11 +296,14 @@ const db = firebase.firestore();
 
 const ADMIN_UID = "gqv9QYEqhKSpKgXYaBLXLyYUgqq2";
 
-const accountStatus = document.getElementById("accountStatus");
-const adminEmail = document.getElementById("adminEmail");
-const message = document.getElementById("message");
-const requestsBox = document.getElementById("requests");
-const refreshBtn = document.getElementById("refreshBtn");
+const $ = id => document.getElementById(id);
+
+const accountStatus = $("accountStatus");
+const adminEmail = $("adminEmail");
+const message = $("message");
+const requestsBox = $("requests");
+const refreshBtn = $("refreshBtn");
+const logoutBtn = $("logoutBtn");
 
 let currentAdmin = null;
 
@@ -173,8 +320,65 @@ function makeText(tag, text, className=""){
 }
 
 function formatDate(timestamp){
-  if(!timestamp || !timestamp.toDate) return "Not available";
+  if(!timestamp || !timestamp.toDate){
+    return "Not available";
+  }
+
   return timestamp.toDate().toLocaleString();
+}
+
+async function getCollectionCount(collectionName){
+  try{
+    const snapshot = await db.collection(collectionName).get();
+    return snapshot.size;
+  }catch(error){
+    console.warn("Could not count " + collectionName, error);
+    return null;
+  }
+}
+
+async function getRequestCount(status){
+  try{
+    const snapshot = await db.collection("verificationRequests")
+      .where("status", "==", status)
+      .get();
+
+    return snapshot.size;
+  }catch(error){
+    console.warn("Could not count " + status, error);
+    return null;
+  }
+}
+
+function displayCount(elementId, count){
+  $(elementId).textContent =
+    count === null ? "N/A" : count.toLocaleString();
+}
+
+async function loadOverview(){
+  $("statsMessage").textContent = "Loading platform statistics...";
+
+  const results = await Promise.all([
+    getCollectionCount("users"),
+    getRequestCount("pending"),
+    getRequestCount("approved"),
+    getRequestCount("rejected"),
+    getCollectionCount("videos")
+  ]);
+
+  displayCount("totalMembers", results[0]);
+  displayCount("pendingCount", results[1]);
+  displayCount("approvedCount", results[2]);
+  displayCount("rejectedCount", results[3]);
+  displayCount("totalVideos", results[4]);
+
+  if(results.some(value => value === null)){
+    $("statsMessage").textContent =
+      "Some statistics are unavailable because your current Firestore rules do not permit those reads. Your security rules have not been changed.";
+  }else{
+    $("statsMessage").textContent =
+      "Platform statistics updated successfully.";
+  }
 }
 
 async function loadRequests(){
@@ -182,7 +386,7 @@ async function loadRequests(){
 
   refreshBtn.disabled = true;
   requestsBox.replaceChildren();
-  showMessage("Loading requests...");
+  showMessage("Loading pending requests...");
 
   try{
     const snapshot = await db.collection("verificationRequests")
@@ -209,18 +413,24 @@ async function loadRequests(){
       card.className = "request";
 
       card.appendChild(makeText("h3", "Member verification request"));
-      card.appendChild(makeText("p", "Member UID: " + (data.userId || doc.id)));
-      card.appendChild(makeText("p", "Phone: " + (data.phoneNumber || "Not provided")));
-      card.appendChild(makeText("p", "Submitted: " + formatDate(data.createdAt)));
-      card.appendChild(makeText("p", "Status: PENDING", "status"));
+      card.appendChild(makeText("p",
+        "Member UID: " + (data.userId || doc.id)));
+
+      card.appendChild(makeText("p",
+        "Phone: " + (data.phoneNumber || "Not provided")));
+
+      card.appendChild(makeText("p",
+        "Submitted: " + formatDate(data.createdAt)));
+
+      card.appendChild(makeText("p",
+        "Status: PENDING", "status"));
 
       const approveBtn = makeText("button", "Approve");
       approveBtn.className = "approve";
+      approveBtn.type = "button";
 
       const rejectBtn = makeText("button", "Reject");
       rejectBtn.className = "reject";
-
-      approveBtn.type = "button";
       rejectBtn.type = "button";
 
       approveBtn.addEventListener("click", ()=>{
@@ -233,15 +443,18 @@ async function loadRequests(){
 
       card.appendChild(approveBtn);
       card.appendChild(rejectBtn);
+
       requestsBox.appendChild(card);
     });
 
   }catch(error){
     console.error(error);
+
     showMessage(
       "Could not load requests: " + error.message,
       true
     );
+
   }finally{
     refreshBtn.disabled = false;
   }
@@ -266,22 +479,63 @@ async function reviewRequest(requestId, decision, approveBtn, rejectBtn){
         reviewedBy: currentAdmin.uid
       });
 
-    alert("Request " + decision + ".");
-    await loadRequests();
+    alert("Request " + decision + " successfully.");
+
+    await Promise.all([
+      loadRequests(),
+      loadOverview()
+    ]);
 
   }catch(error){
     console.error(error);
+
     alert("Could not update request: " + error.message);
+
     approveBtn.disabled = false;
     rejectBtn.disabled = false;
   }
 }
 
-refreshBtn.addEventListener("click", loadRequests);
+async function refreshDashboard(){
+  if(!currentAdmin) return;
+
+  refreshBtn.disabled = true;
+
+  try{
+    await Promise.all([
+      loadOverview(),
+      loadRequests()
+    ]);
+  }finally{
+    refreshBtn.disabled = false;
+  }
+}
+
+refreshBtn.addEventListener("click", refreshDashboard);
+
+logoutBtn.addEventListener("click", async ()=>{
+  if(!confirm("Are you sure you want to sign out?")){
+    return;
+  }
+
+  try{
+    await auth.signOut();
+    window.location.href = "./account.html";
+  }catch(error){
+    alert("Sign out failed: " + error.message);
+  }
+});
 
 auth.onAuthStateChanged(async user=>{
+
+  currentAdmin = null;
+  refreshBtn.disabled = true;
+  logoutBtn.disabled = true;
+
   if(!user){
-    accountStatus.textContent = "Please log in with your admin account.";
+    accountStatus.textContent =
+      "Please log in with your admin account.";
+
     adminEmail.textContent = "";
     showMessage("You are not logged in.", true);
     return;
@@ -289,24 +543,43 @@ auth.onAuthStateChanged(async user=>{
 
   if(user.uid !== ADMIN_UID){
     accountStatus.textContent = "Access denied.";
-    adminEmail.textContent = "This account is not the registered admin account.";
-    showMessage("Please sign in with the authorized PENIBON admin account.", true);
+
+    adminEmail.textContent =
+      "This account is not the registered admin account.";
+
+    showMessage(
+      "Please sign in with the authorized PENIBON admin account.",
+      true
+    );
+
     return;
   }
 
   if(!user.emailVerified){
     accountStatus.textContent = "Email verification required.";
     adminEmail.textContent = user.email || "";
-    showMessage("Verify this account's email before continuing.", true);
+
+    showMessage(
+      "Verify this account's email before continuing.",
+      true
+    );
+
     return;
   }
 
   currentAdmin = user;
-  accountStatus.textContent = "Admin account recognized.";
-  adminEmail.textContent = user.email || "";
-  refreshBtn.disabled = false;
 
-  await loadRequests();
+  accountStatus.textContent =
+    "Admin account recognized. Access granted.";
+
+  accountStatus.className = "success";
+
+  adminEmail.textContent = user.email || "";
+
+  refreshBtn.disabled = false;
+  logoutBtn.disabled = false;
+
+  await refreshDashboard();
 });
 </script>
 
