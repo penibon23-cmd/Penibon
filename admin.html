@@ -77,14 +77,27 @@ button:disabled{opacity:.5;cursor:not-allowed}
   padding:13px;border-radius:10px;line-height:1.5;
 }
 
-.hidden{display:none}
+nav{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:18px;
+}
 
-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+nav a,.action-link{
+  display:inline-block;
+  text-decoration:none;
+  color:#42d6ff;
+  background:#102337;
+  border:1px solid #25465b;
+  padding:11px 14px;
+  border-radius:9px;
+  font-size:13px;
+  font-weight:bold;
+}
 
-nav a{
-  text-decoration:none;color:#42d6ff;background:#102337;
-  border:1px solid #25465b;padding:10px 13px;
-  border-radius:9px;font-size:13px;
+nav a:hover,.action-link:hover{
+  background:#18364b;
 }
 
 a{color:#42d6ff}
@@ -101,6 +114,23 @@ a{color:#42d6ff}
 .member-uid{font-size:12px;color:#91a8ba;word-break:break-all}
 .member-bio{color:#d0dce5;line-height:1.5}
 
+.member-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:12px;
+}
+
+.member-actions a{
+  text-decoration:none;
+  background:#18364b;
+  color:#42d6ff;
+  padding:10px 13px;
+  border-radius:8px;
+  font-size:13px;
+  font-weight:bold;
+}
+
 footer{color:#829bad;font-size:12px;text-align:center;padding:15px}
 
 @media(max-width:450px){
@@ -116,18 +146,23 @@ footer{color:#829bad;font-size:12px;text-align:center;padding:15px}
 
 <header>
   <h1>PENIBON Admin Control Centre 🛡️</h1>
-  <div class="subtitle">Manage your platform, members and verification requests.</div>
+  <div class="subtitle">
+    Manage your platform, members, videos and verification requests.
+  </div>
 
   <nav>
     <a href="#overview">Overview</a>
-    <a href="#verification">Verification</a>
+    <a href="#verification">Member Verification</a>
     <a href="#members">Manage Members</a>
+    <a href="./videos.html">Published Videos</a>
+    <a href="./creator.html">Publish Video</a>
     <a href="./dashboard.html">Member Dashboard</a>
     <a href="./index.html">PENIBON Home</a>
+    <a href="./account.html">Account</a>
   </nav>
 </header>
 
-<!-- ADMIN ACCOUNT -->
+<!-- ADMIN SECURITY -->
 <div class="panel">
   <div class="admin-info">
     <div>
@@ -137,17 +172,42 @@ footer{color:#829bad;font-size:12px;text-align:center;padding:15px}
     </div>
 
     <div>
-      <button class="refresh" id="refreshBtn" disabled>Refresh Dashboard</button>
-      <button class="logout" id="logoutBtn" disabled>Sign Out</button>
+      <button class="refresh" id="refreshBtn" disabled>
+        Refresh Dashboard
+      </button>
+
+      <button class="logout" id="logoutBtn" disabled>
+        Sign Out
+      </button>
     </div>
   </div>
 </div>
+
+<!-- QUICK ADMIN ACTIONS -->
+<section class="panel">
+  <h2>Quick Admin Navigation</h2>
+  <p class="muted">Open your PENIBON platform pages.</p>
+
+  <div class="member-actions">
+    <a href="./index.html">Open Home</a>
+    <a href="./videos.html">Watch Videos</a>
+    <a href="./creator.html">Publish Video</a>
+    <a href="./dashboard.html">Member Dashboard</a>
+    <a href="./profile.html">My Profile</a>
+    <a href="./people.html">Discover People</a>
+    <a href="./connections.html">Connections</a>
+    <a href="./notifications.html">Notifications</a>
+    <a href="./verification.html">Verification Page</a>
+    <a href="./account.html">Account Settings</a>
+  </div>
+</section>
 
 <!-- OVERVIEW -->
 <section id="overview">
   <h2>Platform Overview</h2>
 
   <div class="stats">
+
     <div class="stat">
       <h3>Member Profiles</h3>
       <strong id="totalMembers">—</strong>
@@ -177,6 +237,7 @@ footer{color:#829bad;font-size:12px;text-align:center;padding:15px}
       <strong id="totalVideos">—</strong>
       <small>Videos collection</small>
     </div>
+
   </div>
 
   <p id="statsMessage" class="muted">
@@ -184,20 +245,24 @@ footer{color:#829bad;font-size:12px;text-align:center;padding:15px}
   </p>
 </section>
 
-<!-- VERIFICATION MANAGEMENT -->
+<!-- VERIFICATION -->
 <section id="verification" class="panel">
   <h2>Member Verification Management</h2>
-  <p class="muted">Review pending member verification requests.</p>
+  <p class="muted">
+    Review pending member verification requests.
+  </p>
+
   <div id="message" class="muted">Please wait...</div>
   <div id="requests"></div>
 </section>
 
 <!-- MANAGE MEMBERS -->
 <section id="members" class="panel">
+
   <h2>Manage Members 👥</h2>
 
   <p class="muted">
-    View and search PENIBON public member profiles.
+    Search and open individual PENIBON member profiles.
   </p>
 
   <input
@@ -217,6 +282,7 @@ footer{color:#829bad;font-size:12px;text-align:center;padding:15px}
   </p>
 
   <div id="membersList"></div>
+
 </section>
 
 <!-- SECURITY NOTICE -->
@@ -506,7 +572,6 @@ function renderMembers(){
   });
 
   membersMessage.className = "muted";
-
   membersMessage.textContent =
     filtered.length + " member profile(s) found.";
 
@@ -546,12 +611,21 @@ function renderMembers(){
       "muted"
     ));
 
+    const actions = document.createElement("div");
+    actions.className = "member-actions";
+
+    const profileLink = document.createElement("a");
+    profileLink.href = "./profile.html?uid=" + encodeURIComponent(member.id);
+    profileLink.textContent = "Open Member Profile";
+
+    actions.appendChild(profileLink);
+    card.appendChild(actions);
+
     membersList.appendChild(card);
   });
 }
 
 $("memberSearch").addEventListener("input", renderMembers);
-
 $("refreshMembersBtn").addEventListener("click", loadMembers);
 
 // REFRESH DASHBOARD
