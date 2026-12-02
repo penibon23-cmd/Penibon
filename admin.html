@@ -202,9 +202,9 @@ footer{
   <div class="stats">
 
     <div class="stat">
-      <h3>Total Registered Members</h3>
+      <h3>Member Profiles</h3>
       <strong id="totalMembers">—</strong>
-      <small>Users collection</small>
+      <small>Public profile records</small>
     </div>
 
     <div class="stat">
@@ -327,6 +327,10 @@ function formatDate(timestamp){
   return timestamp.toDate().toLocaleString();
 }
 
+// =====================================
+// COLLECTION COUNTS
+// =====================================
+
 async function getCollectionCount(collectionName){
   try{
     const snapshot = await db.collection(collectionName).get();
@@ -355,11 +359,17 @@ function displayCount(elementId, count){
     count === null ? "N/A" : count.toLocaleString();
 }
 
+// =====================================
+// PLATFORM OVERVIEW
+// =====================================
+
 async function loadOverview(){
-  $("statsMessage").textContent = "Loading platform statistics...";
+
+  $("statsMessage").textContent =
+    "Loading platform statistics...";
 
   const results = await Promise.all([
-    getCollectionCount("users"),
+    getCollectionCount("publicProfiles"),
     getRequestCount("pending"),
     getRequestCount("approved"),
     getRequestCount("rejected"),
@@ -374,14 +384,19 @@ async function loadOverview(){
 
   if(results.some(value => value === null)){
     $("statsMessage").textContent =
-      "Some statistics are unavailable because your current Firestore rules do not permit those reads. Your security rules have not been changed.";
+      "Some statistics could not be loaded. Please check Firestore permissions.";
   }else{
     $("statsMessage").textContent =
       "Platform statistics updated successfully.";
   }
 }
 
+// =====================================
+// LOAD VERIFICATION REQUESTS
+// =====================================
+
 async function loadRequests(){
+
   if(!currentAdmin) return;
 
   refreshBtn.disabled = true;
@@ -389,6 +404,7 @@ async function loadRequests(){
   showMessage("Loading pending requests...");
 
   try{
+
     const snapshot = await db.collection("verificationRequests")
       .where("status", "==", "pending")
       .get();
@@ -407,12 +423,14 @@ async function loadRequests(){
     showMessage("Pending requests: " + docs.length);
 
     docs.forEach(doc=>{
+
       const data = doc.data();
 
       const card = document.createElement("div");
       card.className = "request";
 
       card.appendChild(makeText("h3", "Member verification request"));
+
       card.appendChild(makeText("p",
         "Member UID: " + (data.userId || doc.id)));
 
@@ -445,9 +463,11 @@ async function loadRequests(){
       card.appendChild(rejectBtn);
 
       requestsBox.appendChild(card);
+
     });
 
   }catch(error){
+
     console.error(error);
 
     showMessage(
@@ -456,14 +476,29 @@ async function loadRequests(){
     );
 
   }finally{
+
     refreshBtn.disabled = false;
+
   }
 }
 
-async function reviewRequest(requestId, decision, approveBtn, rejectBtn){
-  const action = decision === "approved" ? "approve" : "reject";
+// =====================================
+// APPROVE OR REJECT
+// =====================================
 
-  if(!confirm("Are you sure you want to " + action + " this request?")){
+async function reviewRequest(
+  requestId,
+  decision,
+  approveBtn,
+  rejectBtn
+){
+
+  const action =
+    decision === "approved" ? "approve" : "reject";
+
+  if(!confirm(
+    "Are you sure you want to " + action + " this request?"
+  )){
     return;
   }
 
@@ -471,12 +506,18 @@ async function reviewRequest(requestId, decision, approveBtn, rejectBtn){
   rejectBtn.disabled = true;
 
   try{
+
     await db.collection("verificationRequests")
       .doc(requestId)
       .update({
+
         status: decision,
-        reviewedAt: firebase.firestore.FieldValue.serverTimestamp(),
+
+        reviewedAt:
+          firebase.firestore.FieldValue.serverTimestamp(),
+
         reviewedBy: currentAdmin.uid
+
       });
 
     alert("Request " + decision + " successfully.");
@@ -487,61 +528,91 @@ async function reviewRequest(requestId, decision, approveBtn, rejectBtn){
     ]);
 
   }catch(error){
+
     console.error(error);
 
     alert("Could not update request: " + error.message);
 
     approveBtn.disabled = false;
     rejectBtn.disabled = false;
+
   }
 }
 
+// =====================================
+// REFRESH DASHBOARD
+// =====================================
+
 async function refreshDashboard(){
+
   if(!currentAdmin) return;
 
   refreshBtn.disabled = true;
 
   try{
+
     await Promise.all([
       loadOverview(),
       loadRequests()
     ]);
+
   }finally{
+
     refreshBtn.disabled = false;
+
   }
 }
 
 refreshBtn.addEventListener("click", refreshDashboard);
 
+// =====================================
+// ADMIN SIGN OUT
+// =====================================
+
 logoutBtn.addEventListener("click", async ()=>{
+
   if(!confirm("Are you sure you want to sign out?")){
     return;
   }
 
   try{
+
     await auth.signOut();
     window.location.href = "./account.html";
+
   }catch(error){
+
     alert("Sign out failed: " + error.message);
+
   }
+
 });
+
+// =====================================
+// ADMIN AUTHENTICATION
+// =====================================
 
 auth.onAuthStateChanged(async user=>{
 
   currentAdmin = null;
+
   refreshBtn.disabled = true;
   logoutBtn.disabled = true;
 
   if(!user){
+
     accountStatus.textContent =
       "Please log in with your admin account.";
 
     adminEmail.textContent = "";
+
     showMessage("You are not logged in.", true);
+
     return;
   }
 
   if(user.uid !== ADMIN_UID){
+
     accountStatus.textContent = "Access denied.";
 
     adminEmail.textContent =
@@ -556,7 +627,10 @@ auth.onAuthStateChanged(async user=>{
   }
 
   if(!user.emailVerified){
-    accountStatus.textContent = "Email verification required.";
+
+    accountStatus.textContent =
+      "Email verification required.";
+
     adminEmail.textContent = user.email || "";
 
     showMessage(
@@ -580,7 +654,9 @@ auth.onAuthStateChanged(async user=>{
   logoutBtn.disabled = false;
 
   await refreshDashboard();
+
 });
+
 </script>
 
 </body>
