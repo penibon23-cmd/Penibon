@@ -10,146 +10,98 @@
 *{box-sizing:border-box}
 
 body{
-  margin:0;
-  padding:18px;
-  font-family:Arial,sans-serif;
-  background:#07111f;
-  color:#fff;
+  margin:0;padding:18px;font-family:Arial,sans-serif;
+  background:#07111f;color:#fff;
 }
 
 .container{max-width:1050px;margin:auto}
 
 header{
-  padding:24px;
-  border:1px solid #18364b;
-  border-radius:18px;
-  background:linear-gradient(135deg,#102b40,#0d1c2c);
+  padding:24px;border:1px solid #18364b;
+  border-radius:18px;background:linear-gradient(135deg,#102b40,#0d1c2c);
   margin-bottom:20px;
 }
 
 h1{color:#42e8c5;margin:0 0 8px}
 h2{margin-top:0}
-.subtitle{color:#a9bdcc;font-size:14px}
+.subtitle,.muted{color:#a9bdcc;font-size:14px}
 
 .panel{
-  background:#0d1c2c;
-  border:1px solid #18364b;
-  border-radius:16px;
-  padding:18px;
-  margin-bottom:18px;
+  background:#0d1c2c;border:1px solid #18364b;
+  border-radius:16px;padding:18px;margin-bottom:18px;
 }
 
 .admin-info{
-  display:flex;
-  flex-wrap:wrap;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px;
+  display:flex;flex-wrap:wrap;
+  justify-content:space-between;align-items:center;gap:12px;
 }
 
 .stats{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
-  gap:12px;
-  margin-bottom:20px;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+  gap:12px;margin-bottom:20px;
 }
 
 .stat{
-  background:#102337;
-  border:1px solid #25465b;
-  padding:18px;
-  border-radius:14px;
+  background:#102337;border:1px solid #25465b;
+  padding:18px;border-radius:14px;
 }
 
-.stat h3{
-  color:#a9bdcc;
-  font-size:13px;
-  margin:0 0 12px;
-}
-
-.stat strong{
-  display:block;
-  font-size:27px;
-  color:#42e8c5;
-  overflow-wrap:anywhere;
-}
-
-.stat small{
-  display:block;
-  color:#91a8ba;
-  margin-top:7px;
-}
+.stat h3{color:#a9bdcc;font-size:13px;margin:0 0 12px}
+.stat strong{display:block;font-size:27px;color:#42e8c5;overflow-wrap:anywhere}
+.stat small{display:block;color:#91a8ba;margin-top:7px}
 
 button{
-  border:0;
-  border-radius:10px;
-  padding:12px 16px;
-  font-weight:bold;
-  cursor:pointer;
-  margin:5px 5px 5px 0;
+  border:0;border-radius:10px;padding:12px 16px;
+  font-weight:bold;cursor:pointer;margin:5px 5px 5px 0;
 }
 
 button:disabled{opacity:.5;cursor:not-allowed}
-
 .refresh{background:#42d6ff;color:#07111f}
 .approve{background:#42e8c5;color:#07111f}
 .reject{background:#ff647c;color:#fff}
 .logout{background:#263c50;color:#fff}
 
-.request{
-  border:1px solid #25465b;
-  border-radius:13px;
-  padding:16px;
-  margin-top:13px;
-  background:#102337;
+.request,.member-card{
+  border:1px solid #25465b;border-radius:13px;
+  padding:16px;margin-top:13px;background:#102337;
   overflow-wrap:anywhere;
 }
 
-.request p{line-height:1.5}
-
-.status{
-  color:#42e8c5;
-  font-weight:bold;
-}
-
-.muted{color:#a9bdcc;font-size:13px}
+.request p,.member-card p{line-height:1.5}
+.status{color:#42e8c5;font-weight:bold}
 .error{color:#ff8294}
+.success{color:#42e8c5}
+
 .notice{
-  color:#ffd27a;
-  background:#302719;
-  padding:13px;
-  border-radius:10px;
-  line-height:1.5;
+  color:#ffd27a;background:#302719;
+  padding:13px;border-radius:10px;line-height:1.5;
 }
 
-.success{color:#42e8c5}
 .hidden{display:none}
 
-nav{
-  display:flex;
-  flex-wrap:wrap;
-  gap:8px;
-  margin-top:18px;
-}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 
 nav a{
-  text-decoration:none;
-  color:#42d6ff;
-  background:#102337;
-  border:1px solid #25465b;
-  padding:10px 13px;
-  border-radius:9px;
-  font-size:13px;
+  text-decoration:none;color:#42d6ff;background:#102337;
+  border:1px solid #25465b;padding:10px 13px;
+  border-radius:9px;font-size:13px;
 }
 
 a{color:#42d6ff}
 
-footer{
-  color:#829bad;
-  font-size:12px;
-  text-align:center;
-  padding:15px;
+.search{
+  width:100%;padding:14px;border-radius:10px;
+  border:1px solid #25465b;background:#071827;
+  color:white;font-size:15px;margin:10px 0;
 }
+
+.search:focus{outline:2px solid #42d6ff}
+
+.member-name{color:#42e8c5;font-size:18px;font-weight:bold}
+.member-uid{font-size:12px;color:#91a8ba;word-break:break-all}
+.member-bio{color:#d0dce5;line-height:1.5}
+
+footer{color:#829bad;font-size:12px;text-align:center;padding:15px}
 
 @media(max-width:450px){
   body{padding:12px}
@@ -168,7 +120,8 @@ footer{
 
   <nav>
     <a href="#overview">Overview</a>
-    <a href="#verification">Member Verification</a>
+    <a href="#verification">Verification</a>
+    <a href="#members">Manage Members</a>
     <a href="./dashboard.html">Member Dashboard</a>
     <a href="./index.html">PENIBON Home</a>
   </nav>
@@ -184,13 +137,8 @@ footer{
     </div>
 
     <div>
-      <button class="refresh" id="refreshBtn" disabled>
-        Refresh Dashboard
-      </button>
-
-      <button class="logout" id="logoutBtn" disabled>
-        Sign Out
-      </button>
+      <button class="refresh" id="refreshBtn" disabled>Refresh Dashboard</button>
+      <button class="logout" id="logoutBtn" disabled>Sign Out</button>
     </div>
   </div>
 </div>
@@ -200,7 +148,6 @@ footer{
   <h2>Platform Overview</h2>
 
   <div class="stats">
-
     <div class="stat">
       <h3>Member Profiles</h3>
       <strong id="totalMembers">—</strong>
@@ -230,7 +177,6 @@ footer{
       <strong id="totalVideos">—</strong>
       <small>Videos collection</small>
     </div>
-
   </div>
 
   <p id="statsMessage" class="muted">
@@ -240,17 +186,37 @@ footer{
 
 <!-- VERIFICATION MANAGEMENT -->
 <section id="verification" class="panel">
-
   <h2>Member Verification Management</h2>
+  <p class="muted">Review pending member verification requests.</p>
+  <div id="message" class="muted">Please wait...</div>
+  <div id="requests"></div>
+</section>
+
+<!-- MANAGE MEMBERS -->
+<section id="members" class="panel">
+  <h2>Manage Members 👥</h2>
 
   <p class="muted">
-    Review pending member verification requests and make your decision.
+    View and search PENIBON public member profiles.
   </p>
 
-  <div id="message" class="muted">Please wait...</div>
+  <input
+    type="search"
+    id="memberSearch"
+    class="search"
+    placeholder="Search by member name or UID..."
+    autocomplete="off"
+  >
 
-  <div id="requests"></div>
+  <button class="refresh" id="refreshMembersBtn" disabled>
+    Refresh Members
+  </button>
 
+  <p id="membersMessage" class="muted">
+    Waiting for admin access...
+  </p>
+
+  <div id="membersList"></div>
 </section>
 
 <!-- SECURITY NOTICE -->
@@ -306,6 +272,7 @@ const refreshBtn = $("refreshBtn");
 const logoutBtn = $("logoutBtn");
 
 let currentAdmin = null;
+let allMembers = [];
 
 function showMessage(text, isError=false){
   message.textContent = text;
@@ -323,14 +290,10 @@ function formatDate(timestamp){
   if(!timestamp || !timestamp.toDate){
     return "Not available";
   }
-
   return timestamp.toDate().toLocaleString();
 }
 
-// =====================================
 // COLLECTION COUNTS
-// =====================================
-
 async function getCollectionCount(collectionName){
   try{
     const snapshot = await db.collection(collectionName).get();
@@ -344,9 +307,7 @@ async function getCollectionCount(collectionName){
 async function getRequestCount(status){
   try{
     const snapshot = await db.collection("verificationRequests")
-      .where("status", "==", status)
-      .get();
-
+      .where("status", "==", status).get();
     return snapshot.size;
   }catch(error){
     console.warn("Could not count " + status, error);
@@ -359,14 +320,10 @@ function displayCount(elementId, count){
     count === null ? "N/A" : count.toLocaleString();
 }
 
-// =====================================
 // PLATFORM OVERVIEW
-// =====================================
-
 async function loadOverview(){
 
-  $("statsMessage").textContent =
-    "Loading platform statistics...";
+  $("statsMessage").textContent = "Loading platform statistics...";
 
   const results = await Promise.all([
     getCollectionCount("publicProfiles"),
@@ -382,32 +339,23 @@ async function loadOverview(){
   displayCount("rejectedCount", results[3]);
   displayCount("totalVideos", results[4]);
 
-  if(results.some(value => value === null)){
-    $("statsMessage").textContent =
-      "Some statistics could not be loaded. Please check Firestore permissions.";
-  }else{
-    $("statsMessage").textContent =
-      "Platform statistics updated successfully.";
-  }
+  $("statsMessage").textContent = results.some(value => value === null)
+    ? "Some statistics could not be loaded. Check Firestore permissions."
+    : "Platform statistics updated successfully.";
 }
 
-// =====================================
 // LOAD VERIFICATION REQUESTS
-// =====================================
-
 async function loadRequests(){
 
   if(!currentAdmin) return;
 
-  refreshBtn.disabled = true;
   requestsBox.replaceChildren();
   showMessage("Loading pending requests...");
 
   try{
 
     const snapshot = await db.collection("verificationRequests")
-      .where("status", "==", "pending")
-      .get();
+      .where("status", "==", "pending").get();
 
     if(snapshot.empty){
       showMessage("There are no pending verification requests.");
@@ -425,23 +373,14 @@ async function loadRequests(){
     docs.forEach(doc=>{
 
       const data = doc.data();
-
       const card = document.createElement("div");
       card.className = "request";
 
       card.appendChild(makeText("h3", "Member verification request"));
-
-      card.appendChild(makeText("p",
-        "Member UID: " + (data.userId || doc.id)));
-
-      card.appendChild(makeText("p",
-        "Phone: " + (data.phoneNumber || "Not provided")));
-
-      card.appendChild(makeText("p",
-        "Submitted: " + formatDate(data.createdAt)));
-
-      card.appendChild(makeText("p",
-        "Status: PENDING", "status"));
+      card.appendChild(makeText("p", "Member UID: " + (data.userId || doc.id)));
+      card.appendChild(makeText("p", "Phone: " + (data.phoneNumber || "Not provided")));
+      card.appendChild(makeText("p", "Submitted: " + formatDate(data.createdAt)));
+      card.appendChild(makeText("p", "Status: PENDING", "status"));
 
       const approveBtn = makeText("button", "Approve");
       approveBtn.className = "approve";
@@ -461,44 +400,21 @@ async function loadRequests(){
 
       card.appendChild(approveBtn);
       card.appendChild(rejectBtn);
-
       requestsBox.appendChild(card);
-
     });
 
   }catch(error){
-
     console.error(error);
-
-    showMessage(
-      "Could not load requests: " + error.message,
-      true
-    );
-
-  }finally{
-
-    refreshBtn.disabled = false;
-
+    showMessage("Could not load requests: " + error.message, true);
   }
 }
 
-// =====================================
 // APPROVE OR REJECT
-// =====================================
+async function reviewRequest(requestId, decision, approveBtn, rejectBtn){
 
-async function reviewRequest(
-  requestId,
-  decision,
-  approveBtn,
-  rejectBtn
-){
+  const action = decision === "approved" ? "approve" : "reject";
 
-  const action =
-    decision === "approved" ? "approve" : "reject";
-
-  if(!confirm(
-    "Are you sure you want to " + action + " this request?"
-  )){
+  if(!confirm("Are you sure you want to " + action + " this request?")){
     return;
   }
 
@@ -507,42 +423,138 @@ async function reviewRequest(
 
   try{
 
-    await db.collection("verificationRequests")
-      .doc(requestId)
-      .update({
-
-        status: decision,
-
-        reviewedAt:
-          firebase.firestore.FieldValue.serverTimestamp(),
-
-        reviewedBy: currentAdmin.uid
-
-      });
+    await db.collection("verificationRequests").doc(requestId).update({
+      status: decision,
+      reviewedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      reviewedBy: currentAdmin.uid
+    });
 
     alert("Request " + decision + " successfully.");
 
-    await Promise.all([
-      loadRequests(),
-      loadOverview()
-    ]);
+    await Promise.all([loadRequests(), loadOverview()]);
 
   }catch(error){
 
     console.error(error);
-
     alert("Could not update request: " + error.message);
 
     approveBtn.disabled = false;
     rejectBtn.disabled = false;
+  }
+}
+
+// MANAGE MEMBERS
+async function loadMembers(){
+
+  if(!currentAdmin) return;
+
+  const membersList = $("membersList");
+  const membersMessage = $("membersMessage");
+  const refreshMembersBtn = $("refreshMembersBtn");
+
+  refreshMembersBtn.disabled = true;
+  membersList.replaceChildren();
+  membersMessage.textContent = "Loading member profiles...";
+
+  try{
+
+    const snapshot = await db.collection("publicProfiles").get();
+
+    allMembers = snapshot.docs.map(doc=>({
+      id: doc.id,
+      ...doc.data()
+    }));
+
+    allMembers.sort((a,b)=>{
+      const nameA = (a.displayName || "").toLowerCase();
+      const nameB = (b.displayName || "").toLowerCase();
+      return nameA.localeCompare(nameB);
+    });
+
+    renderMembers();
+
+  }catch(error){
+
+    console.error(error);
+    membersMessage.textContent =
+      "Could not load members: " + error.message;
+
+    membersMessage.className = "error";
+
+  }finally{
+
+    refreshMembersBtn.disabled = false;
 
   }
 }
 
-// =====================================
-// REFRESH DASHBOARD
-// =====================================
+function renderMembers(){
 
+  const membersList = $("membersList");
+  const membersMessage = $("membersMessage");
+
+  membersList.replaceChildren();
+
+  const search = $("memberSearch").value.trim().toLowerCase();
+
+  const filtered = allMembers.filter(member=>{
+
+    const name = (member.displayName || "").toLowerCase();
+    const uid = member.id.toLowerCase();
+
+    return name.includes(search) || uid.includes(search);
+  });
+
+  membersMessage.className = "muted";
+
+  membersMessage.textContent =
+    filtered.length + " member profile(s) found.";
+
+  if(filtered.length === 0){
+    membersList.appendChild(
+      makeText("p", "No matching member profiles were found.", "muted")
+    );
+    return;
+  }
+
+  filtered.forEach(member=>{
+
+    const card = document.createElement("div");
+    card.className = "member-card";
+
+    card.appendChild(makeText(
+      "div",
+      member.displayName || "PENIBON Member",
+      "member-name"
+    ));
+
+    card.appendChild(makeText(
+      "p",
+      "Member UID: " + member.id,
+      "member-uid"
+    ));
+
+    card.appendChild(makeText(
+      "p",
+      "Bio: " + (member.bio || "No bio added."),
+      "member-bio"
+    ));
+
+    card.appendChild(makeText(
+      "p",
+      "Joined: " + formatDate(member.createdAt),
+      "muted"
+    ));
+
+    membersList.appendChild(card);
+  });
+}
+
+$("memberSearch").addEventListener("input", renderMembers);
+
+$("refreshMembersBtn").addEventListener("click", loadMembers);
+
+// REFRESH DASHBOARD
 async function refreshDashboard(){
 
   if(!currentAdmin) return;
@@ -553,7 +565,8 @@ async function refreshDashboard(){
 
     await Promise.all([
       loadOverview(),
-      loadRequests()
+      loadRequests(),
+      loadMembers()
     ]);
 
   }finally{
@@ -565,98 +578,68 @@ async function refreshDashboard(){
 
 refreshBtn.addEventListener("click", refreshDashboard);
 
-// =====================================
-// ADMIN SIGN OUT
-// =====================================
-
+// SIGN OUT
 logoutBtn.addEventListener("click", async ()=>{
 
-  if(!confirm("Are you sure you want to sign out?")){
-    return;
-  }
+  if(!confirm("Are you sure you want to sign out?")) return;
 
   try{
-
     await auth.signOut();
     window.location.href = "./account.html";
-
   }catch(error){
-
     alert("Sign out failed: " + error.message);
-
   }
-
 });
 
-// =====================================
 // ADMIN AUTHENTICATION
-// =====================================
-
 auth.onAuthStateChanged(async user=>{
 
   currentAdmin = null;
 
   refreshBtn.disabled = true;
   logoutBtn.disabled = true;
+  $("refreshMembersBtn").disabled = true;
 
   if(!user){
 
-    accountStatus.textContent =
-      "Please log in with your admin account.";
-
+    accountStatus.textContent = "Please log in with your admin account.";
     adminEmail.textContent = "";
-
     showMessage("You are not logged in.", true);
-
+    $("membersMessage").textContent = "Please log in with your admin account.";
     return;
   }
 
   if(user.uid !== ADMIN_UID){
 
     accountStatus.textContent = "Access denied.";
-
-    adminEmail.textContent =
-      "This account is not the registered admin account.";
-
-    showMessage(
-      "Please sign in with the authorized PENIBON admin account.",
-      true
-    );
-
+    adminEmail.textContent = "This account is not the registered admin account.";
+    showMessage("Please sign in with the authorized PENIBON admin account.", true);
+    $("membersMessage").textContent = "Admin access required.";
     return;
   }
 
   if(!user.emailVerified){
 
-    accountStatus.textContent =
-      "Email verification required.";
-
+    accountStatus.textContent = "Email verification required.";
     adminEmail.textContent = user.email || "";
-
-    showMessage(
-      "Verify this account's email before continuing.",
-      true
-    );
-
+    showMessage("Verify this account's email before continuing.", true);
+    $("membersMessage").textContent = "Verify your admin email first.";
     return;
   }
 
   currentAdmin = user;
 
-  accountStatus.textContent =
-    "Admin account recognized. Access granted.";
-
+  accountStatus.textContent = "Admin account recognized. Access granted.";
   accountStatus.className = "success";
-
   adminEmail.textContent = user.email || "";
 
   refreshBtn.disabled = false;
   logoutBtn.disabled = false;
+  $("refreshMembersBtn").disabled = false;
 
   await refreshDashboard();
 
 });
-
 </script>
 
 </body>
