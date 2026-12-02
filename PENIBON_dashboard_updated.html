@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Dashboard - PENIBON</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#0b1020;color:white}
+header{background:#151d35;padding:20px;text-align:center}
+header h1{color:#48d6c5;margin:0}
+.container{max-width:900px;margin:auto;padding:18px}
+.card{background:#151d35;border:1px solid #293653;padding:20px;border-radius:14px;margin-bottom:18px}
+h2{color:#48d6c5;margin-top:0}
+h3{color:#e2e9f8}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+.stat{background:#202c49;padding:17px;border-radius:12px}
+.amount{color:#48d6c5;font-size:23px;font-weight:bold}
+p{line-height:1.5}
+button,.action{display:block;width:100%;padding:13px;border:0;border-radius:9px;margin-top:10px;font-size:15px;font-weight:bold;cursor:pointer;background:#48d6c5;color:#07131c;text-align:center;text-decoration:none}
+button:disabled{opacity:.6;cursor:wait}
+.secondary{background:#293653;color:white}
+.logout{background:#a83245;color:white}
+.email,.small{color:#aab6ce}
+.email{overflow-wrap:anywhere}
+.small{font-size:13px}
+input,textarea{width:100%;padding:13px;border-radius:8px;border:1px solid #405274;background:#0b1630;color:white;margin:7px 0 14px;font-size:15px}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-weight:bold}
+.profile{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.avatar{width:105px;height:105px;border-radius:50%;object-fit:cover;border:3px solid #48d6c5;background:#293653}
+.profile-name{font-size:23px;font-weight:bold}
+.profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;margin-top:22px}
+.profile-stats div{background:#202c49;padding:13px 5px;border-radius:10px}
+.profile-stats strong{display:block;color:#48d6c5;font-size:22px}
+.profile-stats span{font-size:12px;color:#bdcbe0}
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+nav a{display:block;background:#202c49;padding:13px 8px;text-align:center;border-radius:9px;color:#48d6c5;text-decoration:none}
+#editProfile{display:none}
+#message{color:#48d6c5}
+#dashboard{display:none}
+.creator-message{background:#202c49;border:1px solid #48d6c5;border-radius:12px;padding:17px;margin-top:17px;text-align:center}
+.creator-message h3{color:#48d6c5;margin-top:0}
+.creator-message p{margin-bottom:0;line-height:1.7}
+.notification-link{position:relative}
+.notification-badge{display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:21px;padding:0 6px;margin-left:5px;border-radius:20px;background:#e63955;color:white;font-size:12px;font-weight:bold;vertical-align:middle}
+.notification-badge:empty{display:none}
+.verification-status{background:#202c49;border:1px solid #48d6c5;border-radius:12px;padding:17px;margin-bottom:18px}
+.verification-status h3{color:#48d6c5;margin-top:0}
+.verified{color:#42e8c5;font-weight:bold}
+.pending{color:#ffd166;font-weight:bold}
+.not-verified{color:#ff8795;font-weight:bold}
+/* ADMIN CONTROL CENTRE */
+.admin-card{background:linear-gradient(135deg,#102d40,#151d35);border:1px solid #42e8c5;border-radius:15px;padding:20px;margin-bottom:18px}
+.admin-card h2{color:#42e8c5}
+.admin-label{display:inline-block;background:#163f45;color:#42e8c5;padding:6px 11px;border-radius:20px;font-size:12px;font-weight:bold}
+.admin-action{background:#42e8c5;color:#07131c}
+</style>
+</head>
+
+<body>
+<header>
+<h1>PENIBON</h1>
+<p>Your entertainment. Your community. Your world.</p>
+</header>
+
+<div id="loading" class="container"><p>Loading your PENIBON account...</p></div>
+
+<div class="container" id="dashboard">
+
+<div class="card verification-status">
+<h3>🛡️ Member Verification</h3>
+<p id="memberVerificationStatus">Checking your verification status...</p>
+<a id="verificationLink" class="action" href="./verification.html" style="display:none">Complete Member Verification</a>
+</div>
+
+<!-- ADMIN CONTROL CENTRE: visible only to the verified admin account -->
+<div class="admin-card" id="adminControlCard" style="display:none">
+<span class="admin-label">AUTHORIZED ADMIN</span>
+<h2>🛡️ PENIBON Admin Control Centre</h2>
+<p>Welcome to your PENIBON administration area. Manage member verification and monitor your platform.</p>
+<a class="action admin-action" href="./admin.html">Open Admin Control Centre →</a>
+</div>
+
+<div class="card">
+<h2>👤 My Profile</h2>
+<div class="profile">
+<img id="profilePicture" class="avatar" src="https://placehold.co/200x200/293653/ffffff?text=PROFILE" alt="Profile picture">
+<div>
+<div class="profile-name" id="profileName">User</div>
+<p class="email" id="userEmail"></p>
+<p class="small">Your personal PENIBON profile</p>
+</div>
+</div>
+<div class="profile-stats">
+<div><strong>0</strong><span>Posts</span></div>
+<div><strong id="followersCount">0</strong><span>Followers</span></div>
+<div><strong id="followingCount">0</strong><span>Following</span></div>
+</div>
+<h3>About Me</h3>
+<p id="bioDisplay">Welcome to my PENIBON profile!</p>
+<button id="editButton">Edit My Profile</button>
+</div>
+
+<div class="card" id="editProfile">
+<h2>Edit My Profile ✏️</h2>
+<label>Profile Picture</label>
+<input type="file" id="photoInput" accept="image/*">
+<label>Display Name</label>
+<input type="text" id="nameInput" placeholder="Enter your name">
+<label>About Me / Bio</label>
+<textarea id="bioInput" maxlength="250" placeholder="Tell people about yourself..."></textarea>
+<button id="saveProfile">Save Profile</button>
+<button class="secondary" id="cancelEdit">Cancel</button>
+<p id="message"></p>
+</div>
+
+<div class="card">
+<h2>My Wallet 💰</h2>
+<div class="grid">
+<div class="stat"><h3>Welcome Bonus</h3><div class="amount">KSh 0</div><p class="small">KSh 150 bonus after phone and identity verification when the programme is funded.</p></div>
+<div class="stat"><h3>Creator Earnings</h3><div class="amount">KSh 0</div><p class="small">Your confirmed creator earnings.</p></div>
+<div class="stat"><h3>Available Balance</h3><div class="amount">KSh 0</div><p class="small">Your available balance.</p></div>
+</div>
+</div>
+
+<div class="card">
+<h2>Creator Account 🎬</h2>
+<div class="grid">
+<div class="stat"><h3>My Videos</h3><div class="amount" id="myVideosCount">0</div></div>
+<div class="stat"><h3>Total Views</h3><div class="amount" id="creatorTotalViews">0</div></div>
+<div class="stat"><h3>My Followers</h3><div class="amount" id="creatorFollowers">0</div></div>
+<div class="stat"><h3>Minimum Withdrawal</h3><div class="amount">KSh 650</div></div>
+</div>
+<div class="creator-message">
+<h3>🌟 Keep Growing with PENIBON!</h3>
+<p>The more followers you gain, the more views you can attract, and the more money you can earn. Keep creating, keep growing, and keep shining with PENIBON! 🩵</p>
+</div>
+<p class="small">Creator earnings and withdrawals will be connected when the payment system is developed.</p>
+<a class="action" href="./creator.html">Open Creator Studio</a>
+</div>
+
+<div class="card">
+<h2>Referral Programme 🎁</h2>
+<div class="grid">
+<div class="stat"><h3>Total Referrals</h3><div class="amount" id="totalReferrals">0</div><p class="small">People who registered using your link.</p></div>
+<div class="stat"><h3>Pending Verification</h3><div class="amount" id="pendingReferrals">0</div><p class="small">Registered users awaiting verification.</p></div>
+<div class="stat"><h3>Verified Referrals</h3><div class="amount" id="verifiedReferrals">0</div><p class="small">Users who complete the required checks.</p></div>
+<div class="stat"><h3>Referral Earnings</h3><div class="amount" id="referralEarnings">KSh 0</div><p class="small">Rewards eligible after verification and programme funding.</p></div>
+</div>
+<div class="stat" style="margin-top:14px">
+<h3>Successful Referral Reward</h3>
+<div class="amount">KSh 20</div>
+<p class="small">For each genuine new user who registers and completes phone and identity verification, subject to programme terms and funding.</p>
+</div>
+<div class="stat" style="margin-top:14px">
+<h3>My Personal Referral Link 🔗</h3>
+<p class="small">Invite friends to join PENIBON using your personal link.</p>
+<input id="referralLink" type="text" readonly value="Generating your link..." aria-label="Your personal referral link">
+<button id="copyReferralButton">📋 Copy Referral Link</button>
+<button id="shareReferralButton" class="secondary">💬 Share on WhatsApp</button>
+<p id="referralMessage" class="small"></p>
+<p id="referralStatsMessage" class="small"></p>
+</div>
+<p class="small">Referral registrations are counted from Firebase. Verification and actual reward payments will be connected in a later stage.</p>
+</div>
+
+<div class="card">
+<h2>Explore PENIBON 🌍</h2>
+<nav>
+<a href="./index.html">🏠 Home</a>
+<a href="./videos.html">🎬 Videos</a>
+<a href="./games.html">🎮 Games</a>
+<a href="./discover.html">✨ Discover</a>
+<a href="./people.html">👥 Find People</a>
+<a href="./creator.html">📹 Creator Studio</a>
+<a href="./connections.html">🤝 My Connections</a>
+<a href="./notifications.html" class="notification-link">🔔 Notifications <span id="notificationBadge" class="notification-badge"></span></a>
+</nav>
+</div>
+
+<div class="card"><button class="logout" id="logoutButton">Logout</button></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, updateProfile, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp, collection, query, where, getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBjN2BDH1ol2ziowFQegJRnyZINCZhijHU",
+  authDomain: "penibon-b9f0f.firebaseapp.com",
+  projectId: "penibon-b9f0f",
+  storageBucket: "penibon-b9f0f.firebasestorage.app",
+  messagingSenderId: "770060676311",
+  appId: "1:770060676311:web:7b8ef4506e64465d1e1492"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const ADMIN_UID = "gqv9QYEqhKSpKgXYaBLXLyYUgqq2";
+
+let currentUser = null;
+let selectedPhoto = null;
+let savedBio = "";
+let unsubscribeNotifications = null;
+let unsubscribeVerification = null;
+
+const $ = id => document.getElementById(id);
+function userDocument(){ return doc(db,"users",currentUser.uid); }
+function publicProfileDocument(){ return doc(db,"publicProfiles",currentUser.uid); }
+function photoKey(){ return "penibon_photo_" + currentUser.uid; }
+
+function renderVerificationStatus(data){
+  const statusElement = $("memberVerificationStatus");
+  const verificationLink = $("verificationLink");
+  if(!data){
+    statusElement.innerHTML = '<span class="not-verified">⚪ NOT YET SUBMITTED</span><br>You have not submitted your member verification request.';
+    verificationLink.style.display = "block";
+  }else if(data.status === "approved"){
+    statusElement.innerHTML = '<span class="verified">🟢 VERIFIED MEMBER</span><br>Your PENIBON member verification has been approved. ❤️';
+    verificationLink.style.display = "none";
+  }else if(data.status === "pending"){
+    statusElement.innerHTML = '<span class="pending">🟡 VERIFICATION PENDING</span><br>Your request is waiting for admin review.';
+    verificationLink.style.display = "none";
+  }else if(data.status === "rejected"){
+    statusElement.innerHTML = '<span class="not-verified">🔴 VERIFICATION REJECTED</span><br>Please contact PENIBON support for assistance.';
+    verificationLink.style.display = "none";
+  }else{
+    statusElement.textContent = "Your verification status is currently unavailable.";
+    verificationLink.style.display = "none";
+  }
+}
+
+async function loadMemberVerification(){
+  $("memberVerificationStatus").textContent = "Checking your verification status...";
+  try{
+    const verificationSnapshot = await getDoc(doc(db,"verificationRequests",currentUser.uid));
+    renderVerificationStatus(verificationSnapshot.exists() ? verificationSnapshot.data() : null);
+  }catch(error){
+    console.error("Verification status error:",error);
+    $("memberVerificationStatus").textContent = "Could not load verification status. Please refresh.";
+    $("verificationLink").style.display = "none";
+  }
+}
+
+function startVerificationListener(){
+  if(unsubscribeVerification){ unsubscribeVerification(); unsubscribeVerification = null; }
+  const verificationRef = doc(db,"verificationRequests",currentUser.uid);
+  unsubscribeVerification = onSnapshot(verificationRef,snapshot=>{
+    renderVerificationStatus(snapshot.exists() ? snapshot.data() : null);
+  },error=>{
+    console.error("Live verification listener error:",error);
+    $("memberVerificationStatus").textContent = "Could not load verification status. Please refresh.";
+  });
+}
+
+function createReferralLink(){
+  const referralURL = new URL("./account.html",window.location.href);
+  referralURL.searchParams.set("ref",currentUser.uid);
+  $("referralLink").value = referralURL.href;
+}
+
+$("copyReferralButton").addEventListener("click",async()=>{
+  const link = $("referralLink").value;
+  try{
+    await navigator.clipboard.writeText(link);
+    $("referralMessage").textContent = "Referral link copied successfully! 🩵";
+  }catch(error){
+    $("referralLink").select();
+    $("referralMessage").textContent = "Please select and copy your referral link.";
+  }
+});
+
+$("shareReferralButton").addEventListener("click",()=>{
+  const link = $("referralLink").value;
+  const message = "Join me on PENIBON! Watch, play and discover. Sign up using my invitation link: " + link;
+  window.open("https://wa.me/?text=" + encodeURIComponent(message),"_blank");
+});
+
+async function loadReferralStats(){
+  $("totalReferrals").textContent = "...";
+  $("pendingReferrals").textContent = "...";
+  $("verifiedReferrals").textContent = "...";
+  $("referralEarnings").textContent = "...";
+  try{
+    const referralsQuery = query(collection(db,"referrals"),where("referrerId","==",currentUser.uid));
+    const referralsSnapshot = await getDocs(referralsQuery);
+    const total = referralsSnapshot.size;
+    let verified = 0;
+    for(const referralDoc of referralsSnapshot.docs){
+      const referredUserId = referralDoc.data().referredUserId;
+      if(!referredUserId) continue;
+      const verificationSnapshot = await getDoc(doc(db,"verificationRequests",referredUserId));
+      if(verificationSnapshot.exists() && verificationSnapshot.data().status === "approved") verified++;
+    }
+    $("totalReferrals").textContent = total;
+    $("pendingReferrals").textContent = total - verified;
+    $("verifiedReferrals").textContent = verified;
+    $("referralEarnings").textContent = "KSh 0";
+    $("referralStatsMessage").textContent = "Your referral statistics have been updated successfully. 🩵";
+  }catch(error){
+    console.error("Referral statistics error:",error);
+    $("totalReferrals").textContent = "Unavailable";
+    $("pendingReferrals").textContent = "Unavailable";
+    $("verifiedReferrals").textContent = "Unavailable";
+    $("referralEarnings").textContent = "KSh 0";
+    $("referralStatsMessage").textContent = "Could not load referral statistics. Please check your internet connection and Firestore rules.";
+  }
+}
+
+function displayProfile(){
+  $("profileName").textContent = currentUser.displayName || "PENIBON User";
+  $("userEmail").textContent = currentUser.email || "";
+  $("bioDisplay").textContent = savedBio || "Welcome to my PENIBON profile!";
+  $("profilePicture").src = localStorage.getItem(photoKey()) || currentUser.photoURL || "https://placehold.co/200x200/293653/ffffff?text=PROFILE";
+  $("nameInput").value = currentUser.displayName || "";
+  $("bioInput").value = savedBio;
+}
+
+async function syncPublicProfile(){
+  const publicRef = publicProfileDocument();
+  const publicSnapshot = await getDoc(publicRef);
+  const publicData = {
+    displayName:currentUser.displayName || "PENIBON User",
+    bio:savedBio || "",
+    photoURL:currentUser.photoURL || "",
+    updatedAt:serverTimestamp()
+  };
+  if(!publicSnapshot.exists()) publicData.createdAt = serverTimestamp();
+  await setDoc(publicRef,publicData,{merge:true});
+}
+
+async function loadFollowCounts(){
+  const followersQuery = query(collection(db,"follows"),where("followingId","==",currentUser.uid));
+  const followingQuery = query(collection(db,"follows"),where("followerId","==",currentUser.uid));
+  const [followersSnapshot,followingSnapshot] = await Promise.all([getDocs(followersQuery),getDocs(followingQuery)]);
+  const followers = followersSnapshot.size;
+  const following = followingSnapshot.size;
+  $("followersCount").textContent = followers;
+  $("followingCount").textContent = following;
+  $("creatorFollowers").textContent = followers;
+}
+
+async function loadCreatorStats(){
+  $("myVideosCount").textContent = "...";
+  $("creatorTotalViews").textContent = "...";
+  try{
+    const myVideosQuery = query(collection(db,"videos"),where("creatorId","==",currentUser.uid));
+    const myViewsQuery = query(collection(db,"videoViews"),where("creatorId","==",currentUser.uid));
+    const [videosSnapshot,viewsSnapshot] = await Promise.all([getDocs(myVideosQuery),getDocs(myViewsQuery)]);
+    $("myVideosCount").textContent = videosSnapshot.size;
+    $("creatorTotalViews").textContent = viewsSnapshot.size;
+  }catch(error){
+    console.error("Creator statistics error:",error);
+    $("myVideosCount").textContent = "Unavailable";
+    $("creatorTotalViews").textContent = "Unavailable";
+  }
+}
+
+function startNotificationBadge(user){
+  if(unsubscribeNotifications){ unsubscribeNotifications(); unsubscribeNotifications = null; }
+  const badge = $("notificationBadge");
+  badge.textContent = "";
+  const notificationsQuery = query(collection(db,"notifications"),where("recipientId","==",user.uid));
+  unsubscribeNotifications = onSnapshot(notificationsQuery,snapshot=>{
+    const unreadCount = snapshot.docs.filter(item=>item.data().read === false).length;
+    badge.textContent = unreadCount > 0 ? (unreadCount > 99 ? "99+" : unreadCount) : "";
+  },error=>{
+    console.error("Notification badge error:",error);
+    badge.textContent = "";
+  });
+}
+
+async function loadProfile(){
+  const profileRef = userDocument();
+  const profileSnapshot = await getDoc(profileRef);
+  if(profileSnapshot.exists()){
+    const data = profileSnapshot.data();
+    savedBio = data.bio || "";
+    if(data.displayName && data.displayName !== currentUser.displayName){
+      await updateProfile(currentUser,{displayName:data.displayName});
+    }
+  }else{
+    savedBio = "";
+    await setDoc(profileRef,{
+      displayName:currentUser.displayName || "PENIBON User",
+      email:currentUser.email || "",
+      bio:"",
+      photoURL:currentUser.photoURL || "",
+      createdAt:serverTimestamp()
+    });
+  }
+  currentUser = auth.currentUser;
+  await syncPublicProfile();
+  await loadFollowCounts();
+  await loadCreatorStats();
+  createReferralLink();
+  await loadReferralStats();
+  displayProfile();
+}
+
+/* AUTHENTICATION */
+onAuthStateChanged(auth,async user=>{
+  if(!user){
+    if(unsubscribeNotifications){ unsubscribeNotifications(); unsubscribeNotifications = null; }
+    if(unsubscribeVerification){ unsubscribeVerification(); unsubscribeVerification = null; }
+    window.location.replace("./account.html");
+    return;
+  }
+
+  currentUser = user;
+
+  // Admin shortcut appears only for the designated admin with a verified email.
+  $("adminControlCard").style.display =
+    (user.uid === ADMIN_UID && user.emailVerified) ? "block" : "none";
+
+  $("loading").style.display = "block";
+  $("dashboard").style.display = "none";
+
+  try{
+    await loadProfile();
+    await loadMemberVerification();
+    startVerificationListener();
+    startNotificationBadge(user);
+    $("loading").style.display = "none";
+    $("dashboard").style.display = "block";
+  }catch(error){
+    console.error("Dashboard loading error:",error);
+    $("loading").innerHTML = "<p>Could not load your profile: " + error.message + "</p><p>Please check your internet connection and Firestore rules.</p>";
+  }
+});
+
+/* EDIT PROFILE */
+$("editButton").addEventListener("click",()=>{
+  $("editProfile").style.display = "block";
+  $("message").textContent = "";
+  $("editProfile").scrollIntoView({behavior:"smooth"});
+});
+
+$("cancelEdit").addEventListener("click",()=>{
+  $("editProfile").style.display = "none";
+  selectedPhoto = null;
+  $("photoInput").value = "";
+  displayProfile();
+});
+
+/* PROFILE PHOTO */
+$("photoInput").addEventListener("change",event=>{
+  const file = event.target.files[0];
+  if(!file) return;
+  if(!file.type.startsWith("image/")){ alert("Please choose an image."); return; }
+  if(file.size > 5 * 1024 * 1024){ alert("Please choose an image smaller than 5 MB."); return; }
+
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    const image = new Image();
+    image.onload = ()=>{
+      const canvas = document.createElement("canvas");
+      const max = 400;
+      let width = image.width;
+      let height = image.height;
+      if(width > height){
+        if(width > max){ height = height * max / width; width = max; }
+      }else{
+        if(height > max){ width = width * max / height; height = max; }
+      }
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(image,0,0,width,height);
+      selectedPhoto = canvas.toDataURL("image/jpeg",0.75);
+      $("profilePicture").src = selectedPhoto;
+    };
+    image.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+/* SAVE PROFILE */
+$("saveProfile").addEventListener("click",async()=>{
+  if(!currentUser){ alert("Please sign in again."); return; }
+  const name = $("nameInput").value.trim();
+  const bio = $("bioInput").value.trim();
+  if(!name){ alert("Please enter your display name."); return; }
+
+  $("saveProfile").disabled = true;
+  $("message").textContent = "Saving your profile...";
+  try{
+    await updateProfile(currentUser,{displayName:name});
+    await setDoc(userDocument(),{
+      displayName:name,
+      email:currentUser.email || "",
+      bio:bio,
+      photoURL:currentUser.photoURL || "",
+      updatedAt:serverTimestamp()
+    },{merge:true});
+    savedBio = bio;
+    currentUser = auth.currentUser;
+    if(selectedPhoto) localStorage.setItem(photoKey(),selectedPhoto);
+    await syncPublicProfile();
+    await loadFollowCounts();
+    displayProfile();
+    $("message").textContent = "Your PENIBON profile has been saved successfully! ❤️";
+    $("editProfile").style.display = "none";
+    selectedPhoto = null;
+    $("photoInput").value = "";
+  }catch(error){
+    $("message").textContent = "Could not save: " + error.message;
+  }
+  $("saveProfile").disabled = false;
+});
+
+/* LOGOUT */
+$("logoutButton").addEventListener("click",async()=>{
+  try{
+    if(unsubscribeNotifications){ unsubscribeNotifications(); unsubscribeNotifications = null; }
+    if(unsubscribeVerification){ unsubscribeVerification(); unsubscribeVerification = null; }
+    await signOut(auth);
+    window.location.replace("./account.html");
+  }catch(error){
+    alert("Logout failed: " + error.message);
+  }
+});
+</script>
+</body>
+</html>
