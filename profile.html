@@ -86,9 +86,7 @@ button:disabled{opacity:.6;cursor:wait}
  gap:8px;
  margin-top:12px;
 }
-.video-actions button{
- margin:0;
-}
+.video-actions button{margin:0}
 .view-count{
  color:#42d6ff;
  font-weight:bold;
@@ -118,6 +116,37 @@ button:disabled{opacity:.6;cursor:wait}
 .comment-form input{flex:1;min-width:0}
 .comment-form button{margin:0}
 .empty-videos{text-align:center;color:#b9c8df;padding:20px 5px}
+
+/* =====================================
+   PENIBON SUSPENSION SCREEN
+===================================== */
+
+.suspension-screen{
+ display:none;
+ max-width:600px;
+ margin:45px auto;
+ padding:25px;
+ background:#14213e;
+ border:1px solid #b83245;
+ border-radius:15px;
+ text-align:center;
+}
+.suspension-screen h2{color:#ff6878}
+.suspension-screen p{
+ line-height:1.7;
+ color:#d1dbea;
+}
+.suspension-reason{
+ background:#202e4d;
+ border-radius:10px;
+ padding:15px;
+ margin:18px 0;
+ overflow-wrap:anywhere;
+}
+.suspension-screen button{
+ margin-top:15px;
+}
+
 </style>
 </head>
 
@@ -132,35 +161,77 @@ button:disabled{opacity:.6;cursor:wait}
   <p>Loading profile...</p>
 </div>
 
+<!-- SUSPENSION SCREEN -->
+
+<div class="suspension-screen" id="suspensionScreen">
+
+  <h2>🔒 PENIBON Account Suspended</h2>
+
+  <p>
+    Your PENIBON account has been suspended
+    by an administrator.
+  </p>
+
+  <div class="suspension-reason">
+    <strong>Reason for suspension:</strong>
+    <p id="suspensionReason">No reason provided.</p>
+  </div>
+
+  <p>
+    If you believe this decision was made by mistake,
+    please contact PENIBON support.
+  </p>
+
+  <button id="suspensionLogout" class="danger">
+    Logout
+  </button>
+
+</div>
+
+<!-- NORMAL PROFILE PAGE -->
+
 <div class="container" id="profilePage" style="display:none">
 
   <div class="card">
     <div class="profile-top">
+
       <img id="avatar" class="avatar"
         src="https://placehold.co/200x200/263d61/ffffff?text=PROFILE"
         alt="Profile picture">
 
       <div>
         <div class="name" id="displayName">PENIBON User</div>
+
         <p class="email" id="email" style="display:none"></p>
-        <button id="editButton" style="display:none">Edit Profile</button>
-        <button id="followButton" style="display:none">Follow</button>
+
+        <button id="editButton" style="display:none">
+          Edit Profile
+        </button>
+
+        <button id="followButton" style="display:none">
+          Follow
+        </button>
       </div>
+
     </div>
 
     <div class="stats">
+
       <div class="stat">
         <strong id="posts">0</strong>
         <span>Posts</span>
       </div>
+
       <div class="stat">
         <strong id="followers">0</strong>
         <span>Followers</span>
       </div>
+
       <div class="stat">
         <strong id="following">0</strong>
         <span>Following</span>
       </div>
+
     </div>
   </div>
 
@@ -171,44 +242,65 @@ button:disabled{opacity:.6;cursor:wait}
 
   <div class="card">
     <h2>Published Videos 🎬</h2>
-    <p class="muted">Discover videos published on this profile.</p>
+    <p class="muted">
+      Discover videos published on this profile.
+    </p>
+
     <div id="myVideos">
       <p class="empty-videos">Loading videos...</p>
     </div>
   </div>
 
   <div class="card" id="editBox">
+
     <h2>Edit My Profile</h2>
 
     <label>Profile Picture Preview</label>
+
     <input type="file" id="photoInput" accept="image/*">
-    <p class="muted">Photo selection is a preview only until profile photo storage is connected.</p>
+
+    <p class="muted">
+      Photo selection is a preview only until profile
+      photo storage is connected.
+    </p>
 
     <label>Display Name</label>
+
     <input id="nameInput" type="text" maxlength="40"
       placeholder="Enter your display name">
 
     <label>Bio</label>
+
     <textarea id="bioInput" maxlength="250"
       placeholder="Tell people something about yourself..."></textarea>
 
     <button id="saveButton">Save Changes</button>
-    <button class="secondary" id="cancelButton">Cancel</button>
+
+    <button class="secondary" id="cancelButton">
+      Cancel
+    </button>
+
     <p id="message"></p>
+
   </div>
 
   <div class="card">
+
     <h2>My Content</h2>
+
     <div class="tabs">
       <a href="./creator.html">Creator Studio</a>
       <a href="./videos.html">Watch Videos</a>
       <a href="./videos.html">Liked Videos</a>
       <a href="./videos.html">Saved Videos</a>
     </div>
+
   </div>
 
   <div class="card">
+
     <h2>Account Navigation</h2>
+
     <div class="tabs">
       <a href="./index.html">Home</a>
       <a href="./dashboard.html">Dashboard</a>
@@ -217,10 +309,13 @@ button:disabled{opacity:.6;cursor:wait}
       <a href="./connections.html">My Connections</a>
       <a href="./notifications.html">Notifications 🔔</a>
     </div>
+
   </div>
 
   <div class="card" id="logoutCard" style="display:none">
-    <button id="logoutButton" class="danger">Logout</button>
+    <button id="logoutButton" class="danger">
+      Logout
+    </button>
   </div>
 
 </div>
@@ -233,13 +328,29 @@ import {initializeApp}
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
- getAuth,onAuthStateChanged,updateProfile,signOut
+ getAuth,
+ onAuthStateChanged,
+ updateProfile,
+ signOut
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 import {
- getFirestore,doc,getDoc,setDoc,collection,query,where,
- getDocs,deleteDoc,addDoc,serverTimestamp
+ getFirestore,
+ doc,
+ getDoc,
+ setDoc,
+ collection,
+ query,
+ where,
+ getDocs,
+ deleteDoc,
+ addDoc,
+ serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// =====================================
+// FIREBASE CONFIGURATION
+// =====================================
 
 const firebaseConfig={
  apiKey:"AIzaSyBjN2BDH1ol2ziowFQegJRnyZINCZhijHU",
@@ -253,7 +364,12 @@ const firebaseConfig={
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
+
 const $=id=>document.getElementById(id);
+
+// =====================================
+// GLOBAL VARIABLES
+// =====================================
 
 let currentUser=null;
 let targetUid=null;
@@ -266,11 +382,77 @@ const placeholder=
 
 const profileCache=new Map();
 
-function followRef(){
- return doc(db,"follows",currentUser.uid+"_"+targetUid);
+const ADMIN_UID="gqv9QYEqhKSpKgXYaBLXLyYUgqq2";
+
+// =====================================
+// MEMBER SUSPENSION CHECK
+// =====================================
+
+async function checkMemberSuspension(user){
+
+ // Keep the verified PENIBON admin exempt.
+ if(user.uid===ADMIN_UID && user.emailVerified){
+  return false;
+ }
+
+ const statusRef=doc(db,"memberStatus",user.uid);
+ const statusSnap=await getDoc(statusRef);
+
+ if(!statusSnap.exists()){
+  return false;
+ }
+
+ const memberStatus=statusSnap.data();
+
+ if(memberStatus.status==="suspended"){
+
+  $("loading").style.display="none";
+  $("profilePage").style.display="none";
+  $("suspensionScreen").style.display="block";
+
+  $("suspensionReason").textContent=
+   memberStatus.reason||"No reason provided.";
+
+  return true;
+ }
+
+ return false;
 }
 
+// =====================================
+// SUSPENSION LOGOUT
+// =====================================
+
+$("suspensionLogout").addEventListener("click",async()=>{
+
+ try{
+  await signOut(auth);
+  window.location.replace("./account.html");
+
+ }catch(error){
+  alert("Could not log out: "+error.message);
+ }
+
+});
+
+// =====================================
+// FOLLOW REFERENCE
+// =====================================
+
+function followRef(){
+ return doc(
+  db,
+  "follows",
+  currentUser.uid+"_"+targetUid
+ );
+}
+
+// =====================================
+// PROFILE NAME
+// =====================================
+
 async function getProfileName(uid){
+
  if(!uid)return "PENIBON User";
 
  if(profileCache.has(uid)){
@@ -278,26 +460,46 @@ async function getProfileName(uid){
  }
 
  try{
-  const snap=await getDoc(doc(db,"publicProfiles",uid));
+
+  const snap=await getDoc(
+   doc(db,"publicProfiles",uid)
+  );
+
   const name=snap.exists()
    ?snap.data().displayName||"PENIBON User"
    :"PENIBON User";
 
   profileCache.set(uid,name);
+
   return name;
+
  }catch(error){
+
   console.error(error);
   return "PENIBON User";
+
  }
+
 }
+
+// =====================================
+// DATE FORMAT
+// =====================================
 
 function formatDate(timestamp){
+
  if(!timestamp||!timestamp.toDate)return "";
+
  return timestamp.toDate().toLocaleString();
+
 }
 
+// =====================================
 // FOLLOWERS AND FOLLOWING
+// =====================================
+
 async function loadCounts(){
+
  const followersQuery=query(
   collection(db,"follows"),
   where("followingId","==",targetUid)
@@ -315,13 +517,19 @@ async function loadCounts(){
 
  $("followers").textContent=followersSnap.size;
  $("following").textContent=followingSnap.size;
+
 }
 
-// LOAD COMMENTS FOR A VIDEO
+// =====================================
+// LOAD COMMENTS
+// =====================================
+
 async function loadComments(videoId,container){
+
  container.replaceChildren();
 
  try{
+
   const commentsQuery=query(
    collection(db,"comments"),
    where("videoId","==",videoId)
@@ -335,26 +543,35 @@ async function loadComments(videoId,container){
   }));
 
   comments.sort((a,b)=>{
+
    const ta=a.createdAt?.toMillis?.()||0;
    const tb=b.createdAt?.toMillis?.()||0;
+
    return tb-ta;
+
   });
 
   if(!comments.length){
+
    const empty=document.createElement("p");
    empty.className="muted";
    empty.textContent="No comments yet. Be the first!";
+
    container.appendChild(empty);
+
    return;
   }
 
   for(const comment of comments.slice(0,30)){
+
    const item=document.createElement("div");
    item.className="comment-item";
 
    const name=document.createElement("div");
    name.className="comment-name";
-   name.textContent="👤 "+await getProfileName(comment.userId);
+
+   name.textContent=
+    "👤 "+await getProfileName(comment.userId);
 
    const text=document.createElement("div");
    text.className="comment-text";
@@ -365,18 +582,28 @@ async function loadComments(videoId,container){
    date.textContent=formatDate(comment.createdAt);
 
    item.append(name,text,date);
+
    container.appendChild(item);
+
   }
 
  }catch(error){
+
   console.error("Comments error:",error);
   container.textContent="Unable to load comments.";
+
  }
+
 }
 
+// =====================================
 // LOAD VIDEO LIKES
+// =====================================
+
 async function loadLikes(videoId,countElement,likeButton){
+
  try{
+
   const likesQuery=query(
    collection(db,"likes"),
    where("videoId","==",videoId)
@@ -391,19 +618,28 @@ async function loadLikes(videoId,countElement,likeButton){
   );
 
   likeButton.textContent=liked?"❤️ Liked":"❤️ Like";
+
   likeButton.classList.toggle("active",liked);
 
  }catch(error){
+
   console.error("Likes error:",error);
   countElement.textContent="Likes unavailable";
+
  }
+
 }
 
+// =====================================
 // PRIVATE CREATOR VIEW COUNT
+// =====================================
+
 async function loadCreatorViews(videoId,viewElement){
+
  if(!isOwnProfile||!currentUser)return;
 
  try{
+
   const viewsQuery=query(
    collection(db,"videoViews"),
    where("creatorId","==",currentUser.uid),
@@ -415,13 +651,25 @@ async function loadCreatorViews(videoId,viewElement){
   viewElement.textContent="👁️ Views: "+snapshot.size;
 
  }catch(error){
+
   console.error("Private view count error:",error);
   viewElement.textContent="👁️ Views unavailable";
+
  }
+
 }
 
+// =====================================
 // SEND COMMENT
-async function sendComment(videoId,input,button,commentContainer){
+// =====================================
+
+async function sendComment(
+ videoId,
+ input,
+ button,
+ commentContainer
+){
+
  if(!currentUser){
   alert("Please log in to comment.");
   return;
@@ -434,6 +682,7 @@ async function sendComment(videoId,input,button,commentContainer){
  button.disabled=true;
 
  try{
+
   await addDoc(collection(db,"comments"),{
    userId:currentUser.uid,
    videoId:videoId,
@@ -442,17 +691,27 @@ async function sendComment(videoId,input,button,commentContainer){
   });
 
   input.value="";
+
   await loadComments(videoId,commentContainer);
 
  }catch(error){
+
   alert("Could not post comment: "+error.message);
+
  }finally{
+
   button.disabled=false;
+
  }
+
 }
 
+// =====================================
 // LIKE OR UNLIKE
+// =====================================
+
 async function toggleLike(videoId,button,countElement){
+
  if(!currentUser){
   alert("Please log in to like videos.");
   return;
@@ -461,35 +720,51 @@ async function toggleLike(videoId,button,countElement){
  button.disabled=true;
 
  try{
+
   const likeId=currentUser.uid+"_"+videoId;
   const likeRef=doc(db,"likes",likeId);
+
   const existing=await getDoc(likeRef);
 
   if(existing.exists()){
+
    await deleteDoc(likeRef);
+
   }else{
+
    await setDoc(likeRef,{
     userId:currentUser.uid,
     videoId:videoId,
     createdAt:serverTimestamp()
    });
+
   }
 
   await loadLikes(videoId,countElement,button);
 
  }catch(error){
+
   alert("Could not update like: "+error.message);
+
  }finally{
+
   button.disabled=false;
+
  }
+
 }
 
+// =====================================
 // LOAD VIDEOS
+// =====================================
+
 async function loadMyVideos(){
+
  const container=$("myVideos");
  container.replaceChildren();
 
  try{
+
   const videosQuery=query(
    collection(db,"videos"),
    where("creatorId","==",targetUid)
@@ -503,18 +778,24 @@ async function loadMyVideos(){
   }));
 
   videos.sort((a,b)=>{
+
    const timeA=a.createdAt?.toMillis?.()||0;
    const timeB=b.createdAt?.toMillis?.()||0;
+
    return timeB-timeA;
+
   });
 
   $("posts").textContent=videos.length;
 
   if(!videos.length){
+
    const empty=document.createElement("p");
    empty.className="empty-videos";
    empty.textContent="No published videos yet.";
+
    container.appendChild(empty);
+
    return;
   }
 
@@ -524,12 +805,15 @@ async function loadMyVideos(){
    card.className="video-card";
 
    // VIDEO PLAYER
+
    const player=document.createElement("video");
+
    player.controls=true;
    player.playsInline=true;
    player.preload="metadata";
 
    try{
+
     const parsedURL=new URL(video.videoUrl||"");
 
     if(
@@ -538,8 +822,11 @@ async function loadMyVideos(){
     ){
      player.src=parsedURL.href;
     }
+
    }catch(error){
+
     console.error("Invalid video URL:",error);
+
    }
 
    if(!player.src){
@@ -547,31 +834,37 @@ async function loadMyVideos(){
    }
 
    // TITLE
+
    const title=document.createElement("div");
    title.className="video-title";
    title.textContent=video.title||"Untitled video";
 
    // DESCRIPTION
+
    const description=document.createElement("p");
    description.className="video-description";
    description.textContent=video.description||"";
 
    // CATEGORY
+
    const category=document.createElement("span");
    category.className="video-category";
    category.textContent=video.category||"General";
 
    // DATE
+
    const date=document.createElement("div");
    date.className="video-date";
    date.textContent=formatDate(video.createdAt);
 
    // LIKE COUNT
+
    const likeCount=document.createElement("div");
    likeCount.className="video-stats";
    likeCount.textContent="❤️ Likes: Loading...";
 
    // LIKE BUTTON
+
    const likeButton=document.createElement("button");
    likeButton.textContent="❤️ Like";
 
@@ -580,21 +873,27 @@ async function loadMyVideos(){
    });
 
    // ACTIONS
+
    const actions=document.createElement("div");
    actions.className="video-actions";
    actions.appendChild(likeButton);
 
-   // VIEWS: ONLY THE CREATOR'S OWN PROFILE
+   // CREATOR VIEWS
+
    let viewElement=null;
 
    if(isOwnProfile){
+
     viewElement=document.createElement("div");
     viewElement.className="view-count";
     viewElement.textContent="👁️ Views: Loading...";
+
     await loadCreatorViews(video.id,viewElement);
+
    }
 
    // COMMENTS
+
    const comments=document.createElement("div");
    comments.className="comments";
 
@@ -619,6 +918,7 @@ async function loadMyVideos(){
    commentForm.append(commentInput,commentButton);
 
    commentForm.addEventListener("submit",event=>{
+
     event.preventDefault();
 
     sendComment(
@@ -627,6 +927,7 @@ async function loadMyVideos(){
      commentButton,
      commentList
     );
+
    });
 
    comments.append(
@@ -656,44 +957,79 @@ async function loadMyVideos(){
    container.appendChild(card);
 
    await Promise.all([
-    loadLikes(video.id,likeCount,likeButton),
-    loadComments(video.id,commentList)
+
+    loadLikes(
+     video.id,
+     likeCount,
+     likeButton
+    ),
+
+    loadComments(
+     video.id,
+     commentList
+    )
+
    ]);
+
   }
 
  }catch(error){
+
   console.error("Video loading error:",error);
 
   $("posts").textContent="—";
 
   const message=document.createElement("p");
   message.className="empty-videos";
-  message.textContent="Could not load videos. Please refresh and try again.";
+
+  message.textContent=
+   "Could not load videos. Please refresh and try again.";
+
   container.appendChild(message);
+
  }
+
 }
 
+// =====================================
 // LOAD PROFILE
+// =====================================
+
 async function loadProfile(){
- const profileRef=doc(db,"publicProfiles",targetUid);
+
+ const profileRef=doc(
+  db,
+  "publicProfiles",
+  targetUid
+ );
+
  let profileSnap=await getDoc(profileRef);
 
  if(!profileSnap.exists()&&isOwnProfile){
+
   const newProfile={
+
    displayName:currentUser.displayName||"PENIBON User",
    bio:"",
    photoURL:currentUser.photoURL||"",
    createdAt:serverTimestamp(),
    updatedAt:serverTimestamp()
+
   };
 
   await setDoc(profileRef,newProfile);
+
   profileSnap=await getDoc(profileRef);
+
  }
 
  if(!profileSnap.exists()){
-  $("loading").textContent="This user profile could not be found.";
+
+  $("loading").textContent=
+   "This user profile could not be found.";
+
   return;
+
  }
 
  const profile=profileSnap.data();
@@ -704,22 +1040,36 @@ async function loadProfile(){
  $("bioDisplay").textContent=
   profile.bio||"Welcome to my PENIBON profile!";
 
- originalPhotoURL=profile.photoURL||currentUser.photoURL||"";
- $("avatar").src=originalPhotoURL||placeholder;
+ originalPhotoURL=
+  profile.photoURL||currentUser.photoURL||"";
+
+ $("avatar").src=
+  originalPhotoURL||placeholder;
 
  if(isOwnProfile){
+
   $("email").textContent=currentUser.email||"";
   $("email").style.display="block";
+
   $("editButton").style.display="inline-block";
+
   $("logoutCard").style.display="block";
-  $("nameInput").value=profile.displayName||currentUser.displayName||"";
+
+  $("nameInput").value=
+   profile.displayName||currentUser.displayName||"";
+
   $("bioInput").value=profile.bio||"";
+
  }else{
+
   $("email").style.display="none";
   $("editButton").style.display="none";
   $("logoutCard").style.display="none";
+
   $("followButton").style.display="inline-block";
+
   await updateFollowButton();
+
  }
 
  await Promise.all([
@@ -729,178 +1079,290 @@ async function loadProfile(){
 
  $("loading").style.display="none";
  $("profilePage").style.display="block";
+
 }
 
+// =====================================
 // FOLLOW BUTTON
+// =====================================
+
 async function updateFollowButton(){
+
  const snap=await getDoc(followRef());
+
  const isFollowing=snap.exists();
 
- $("followButton").textContent=isFollowing?"Following ✓":"Follow";
- $("followButton").className=isFollowing?"followingBtn":"";
+ $("followButton").textContent=
+  isFollowing?"Following ✓":"Follow";
+
+ $("followButton").className=
+  isFollowing?"followingBtn":"";
+
 }
 
 $("followButton").addEventListener("click",async()=>{
+
  if(!currentUser||isOwnProfile)return;
 
  $("followButton").disabled=true;
 
  try{
+
   const ref=followRef();
   const snap=await getDoc(ref);
 
   if(snap.exists()){
+
    await deleteDoc(ref);
+
   }else{
+
    await setDoc(ref,{
+
     followerId:currentUser.uid,
     followingId:targetUid,
     createdAt:serverTimestamp()
+
    });
 
    try{
+
     await addDoc(collection(db,"notifications"),{
+
      senderId:currentUser.uid,
      recipientId:targetUid,
      type:"follow",
      createdAt:serverTimestamp(),
      read:false
+
     });
+
    }catch(error){
+
     console.error("Notification error:",error);
+
    }
+
   }
 
   await updateFollowButton();
   await loadCounts();
 
  }catch(error){
+
   alert("Could not update follow: "+error.message);
+
  }
 
  $("followButton").disabled=false;
+
 });
 
+// =====================================
 // EDIT PROFILE
+// =====================================
+
 $("editButton").addEventListener("click",()=>{
+
  $("editBox").style.display="block";
  $("message").textContent="";
- $("editBox").scrollIntoView({behavior:"smooth"});
+
+ $("editBox").scrollIntoView({
+  behavior:"smooth"
+ });
+
 });
 
 $("cancelButton").addEventListener("click",()=>{
+
  $("editBox").style.display="none";
+
  selectedPhoto=null;
  $("photoInput").value="";
+
  $("avatar").src=originalPhotoURL||placeholder;
+
 });
 
+// =====================================
 // PHOTO PREVIEW
+// =====================================
+
 $("photoInput").addEventListener("change",event=>{
+
  const file=event.target.files[0];
+
  if(!file)return;
 
  if(!file.type.startsWith("image/")){
+
   alert("Please select an image.");
   return;
+
  }
 
  if(file.size>3*1024*1024){
+
   alert("Choose an image smaller than 3 MB.");
   return;
+
  }
 
  const reader=new FileReader();
 
  reader.onload=()=>{
+
   selectedPhoto=reader.result;
   $("avatar").src=selectedPhoto;
+
  };
 
  reader.readAsDataURL(file);
+
 });
 
+// =====================================
 // SAVE PROFILE
+// =====================================
+
 $("saveButton").addEventListener("click",async()=>{
+
  if(!isOwnProfile)return;
 
  const name=$("nameInput").value.trim();
  const bio=$("bioInput").value.trim();
 
  if(!name){
+
   alert("Please enter your display name.");
   return;
+
  }
 
  $("saveButton").disabled=true;
  $("message").textContent="Saving profile...";
 
  try{
-  await updateProfile(currentUser,{displayName:name});
 
-  const profileRef=doc(db,"publicProfiles",currentUser.uid);
+  await updateProfile(currentUser,{
+   displayName:name
+  });
+
+  const profileRef=doc(
+   db,
+   "publicProfiles",
+   currentUser.uid
+  );
+
   const oldProfile=await getDoc(profileRef);
 
   const profileData={
+
    displayName:name,
    bio:bio,
    photoURL:originalPhotoURL,
    updatedAt:serverTimestamp()
+
   };
 
   if(!oldProfile.exists()){
+
    profileData.createdAt=serverTimestamp();
+
   }
 
-  await setDoc(profileRef,profileData,{merge:true});
+  await setDoc(
+   profileRef,
+   profileData,
+   {merge:true}
+  );
 
   $("displayName").textContent=name;
-  $("bioDisplay").textContent=bio||"Welcome to my PENIBON profile!";
+
+  $("bioDisplay").textContent=
+   bio||"Welcome to my PENIBON profile!";
 
   $("message").textContent=selectedPhoto
    ?"Name and bio saved. Photo is only a preview for now."
    :"Your profile has been saved successfully!";
 
   $("editBox").style.display="none";
+
   selectedPhoto=null;
   $("photoInput").value="";
 
  }catch(error){
-  $("message").textContent="Could not save: "+error.message;
+
+  $("message").textContent=
+   "Could not save: "+error.message;
+
  }
 
  $("saveButton").disabled=false;
+
 });
 
-// LOGOUT
+// =====================================
+// NORMAL LOGOUT
+// =====================================
+
 $("logoutButton").addEventListener("click",async()=>{
+
  await signOut(auth);
+
  window.location.replace("./account.html");
+
 });
 
-// AUTHENTICATION
+// =====================================
+// AUTHENTICATION AND ACCESS CHECK
+// =====================================
+
 onAuthStateChanged(auth,async user=>{
+
  if(!user){
+
   window.location.replace("./account.html");
   return;
+
  }
 
  currentUser=user;
 
- const requestedUid=
-  new URLSearchParams(location.search).get("uid");
-
- targetUid=requestedUid||user.uid;
- isOwnProfile=targetUid===user.uid;
-
  try{
+
+  // FIRST: CHECK MEMBER SUSPENSION
+
+  const suspended=await checkMemberSuspension(user);
+
+  if(suspended){
+   return;
+  }
+
+  // SECOND: LOAD PROFILE
+
+  const requestedUid=
+   new URLSearchParams(location.search).get("uid");
+
+  targetUid=requestedUid||user.uid;
+
+  isOwnProfile=targetUid===user.uid;
+
   await loadProfile();
+
  }catch(error){
-  console.error(error);
+
+  console.error(
+   "Profile or suspension check error:",
+   error
+  );
 
   $("loading").textContent=
-   "Could not load profile. Please refresh and try again. "+error.message;
+   "Could not load your profile. Please refresh and try again. "
+   +error.message;
+
  }
+
 });
 
 </script>
