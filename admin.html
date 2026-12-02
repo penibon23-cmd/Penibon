@@ -9,7 +9,7 @@
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:14px;font-family:Arial,sans-serif;background:#07111f;color:#fff}
+body{margin:0;padding:14px;font-family:Arial,sans-serif;background:#07111f;color:white}
 .container{max-width:1100px;margin:auto}
 header{padding:22px;border:1px solid #18364b;border-radius:18px;background:linear-gradient(135deg,#102b40,#0d1c2c);margin-bottom:18px}
 h1{color:#42e8c5;margin:0 0 8px}
@@ -59,8 +59,8 @@ label{display:block;color:#a9bdcc;font-size:13px;margin-top:12px}
 .chart-track{height:12px;background:#071827;border-radius:20px;overflow:hidden}
 .chart-fill{height:100%;background:linear-gradient(90deg,#42d6ff,#42e8c5);border-radius:20px}
 .table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:600px;font-size:13px}
-th,td{padding:11px;text-align:left;border-bottom:1px solid #25465b}
+table{width:100%;border-collapse:collapse;min-width:700px;font-size:13px}
+th,td{padding:11px;text-align:left;border-bottom:1px solid #25465b;vertical-align:middle}
 th{color:#42d6ff}
 td{color:#d0dce5}
 .money{color:#42e8c5;font-weight:bold}
@@ -171,14 +171,12 @@ footer{color:#829bad;font-size:12px;text-align:center;padding:15px}
 <div class="report-section"><h3>📈 Creator Performance Table</h3><div id="creatorPerformanceList"></div></div>
 </section>
 
-<!-- REVENUE AND EARNINGS CENTRE -->
-
 <section id="revenue" class="panel">
 <h2>💰 PENIBON Revenue & Earnings Centre</h2>
-<p class="muted">Record real financial transactions and monitor platform revenue, creator earnings, payouts and expenses.</p>
+<p class="muted">Record actual financial transactions and monitor platform revenue, creator earnings, payouts and expenses.</p>
 
 <div class="notice">
-<strong>Financial accuracy:</strong> These figures are based only on records entered by the administrator. Expected advertisement payments are not revenue received. A creator earning is not a payout until it is marked as paid.
+<strong>Financial accuracy:</strong> Figures are based only on records entered by the administrator. Expected advertising payments are not revenue received. Creator earnings are not payments until actually paid.
 </div>
 
 <div class="stats">
@@ -195,12 +193,9 @@ footer{color:#829bad;font-size:12px;text-align:center;padding:15px}
 
 <div class="report-section">
 <h3>➕ Record a Financial Transaction</h3>
-<p class="muted">Use this form only after a transaction has genuinely occurred or an actual creator earning has been approved.</p>
 
 <form id="financialForm">
-
 <div class="form-grid">
-
 <div>
 <label for="financialType">Transaction type</label>
 <select class="field" id="financialType" required>
@@ -243,20 +238,19 @@ footer{color:#829bad;font-size:12px;text-align:center;padding:15px}
 <option value="paid">Paid</option>
 </select>
 </div>
-
 </div>
 
 <label for="financialDescription">Transaction description / reference</label>
-<input class="field" id="financialDescription" type="text" maxlength="300" placeholder="Describe the real transaction or payment reference" required>
+<input class="field" id="financialDescription" type="text" maxlength="300" placeholder="Describe the transaction or payment reference" required>
 
 <button class="approve" id="saveFinancialBtn" type="submit">Save Financial Record</button>
 </form>
-
-<p class="muted">Creator UID is required for creator earnings and payouts. Do not enter passwords, PINs or full payment credentials here.</p>
+<p class="muted">Creator UID is required for creator earnings and payouts. Never enter passwords or payment PINs here.</p>
 </div>
 
 <div class="report-section">
-<h3>🧾 Recent Financial Records</h3>
+<h3>🧾 Financial Records & Payout Management</h3>
+<p class="muted">Pending payouts can be marked as paid after the actual payment is confirmed.</p>
 <div id="financialRecordsList"><p class="empty-report">No financial records loaded.</p></div>
 </div>
 </section>
@@ -280,7 +274,7 @@ footer{color:#829bad;font-size:12px;text-align:center;padding:15px}
 <div class="panel">
 <div class="notice">
 <strong>Important security notice:</strong><br>
-A submitted phone number alone does not prove phone ownership or identity. Only approve a request after required checks have genuinely been completed.<br><br>
+Approve verification only after required checks have genuinely been completed.<br><br>
 Member suspension records account status in Firestore. Website-wide access enforcement is handled separately by account and Firestore security checks.
 </div>
 </div>
@@ -361,11 +355,22 @@ function money(value){
  });
 }
 
+async function getAnalyticsCollection(name){
+ try{
+  return await db.collection(name).get();
+ }catch(e){
+  console.warn("Read failed for "+name,e);
+  return null;
+ }
+}
+
+// OVERVIEW
+
 async function getCollectionCount(name){
  try{
   return (await db.collection(name).get()).size;
  }catch(e){
-  console.warn("Count failed",name,e);
+  console.warn(e);
   return null;
  }
 }
@@ -389,8 +394,6 @@ async function getSuspendedCount(){
   return null;
  }
 }
-
-// OVERVIEW
 
 async function loadOverview(){
  if(!requireAdmin())return;
@@ -418,16 +421,7 @@ async function loadOverview(){
   :"Platform statistics updated successfully.";
 }
 
-async function getAnalyticsCollection(name){
- try{
-  return await db.collection(name).get();
- }catch(e){
-  console.warn("Read failed for "+name,e);
-  return null;
- }
-}
-
-// ANALYTICS CHART
+// ANALYTICS
 
 function renderGrowthChart(snapshot){
  const chart=$("analyticsChart");
@@ -455,14 +449,12 @@ function renderGrowthChart(snapshot){
 
  snapshot.forEach(doc=>{
   const d=doc.data();
-
   if(!d.createdAt||!d.createdAt.toDate)return;
 
   const joined=d.createdAt.toDate();
   joined.setHours(0,0,0,0);
 
   const day=days.find(x=>x.date.getTime()===joined.getTime());
-
   if(day)day.count++;
  });
 
@@ -555,10 +547,8 @@ function showEmptyReport(id,text){
 function addMetric(card,label,value){
  const p=document.createElement("p");
  const s=document.createElement("strong");
-
  s.className="report-metric";
  s.textContent=value;
-
  p.append(document.createTextNode(label+": "),s);
  card.appendChild(p);
 }
@@ -581,7 +571,6 @@ function makeReportCard(rank,title,metrics,url){
  if(url){
   try{
    const u=new URL(url);
-
    if(u.protocol==="https:"||u.protocol==="http:"){
     const a=document.createElement("a");
     a.href=u.href;
@@ -708,7 +697,7 @@ async function loadCreatorReports(){
  $("reportEngagement").textContent=
   engagementRate(totalLikes,totalComments,totalViews).toFixed(2)+"%";
 
- const renderVideos=(id,sorted,kind)=>{
+ const renderVideos=(id,sorted)=>{
   clearReport(id);
 
   if(!sorted.length){
@@ -719,43 +708,21 @@ async function loadCreatorReports(){
   sorted.slice(0,10).forEach((v,i)=>{
    const creator=creators.get(v.creatorId);
 
-   const metrics=[
-    {label:"Creator",value:creator?.name||"Unknown"},
-    {label:"Views",value:v.views.toLocaleString()},
-    {label:"Likes",value:v.likes.toLocaleString()},
-    {label:"Comments",value:v.comments.toLocaleString()}
-   ];
-
-   if(kind==="views"){
-    metrics.push({
-     label:"Engagement",
-     value:engagementRate(v.likes,v.comments,v.views).toFixed(2)+"%"
-    });
-   }
-
    $(id).appendChild(
-    makeReportCard(i+1,v.title,metrics,v.videoUrl)
+    makeReportCard(i+1,v.title,[
+     {label:"Creator",value:creator?.name||"Unknown"},
+     {label:"Views",value:v.views.toLocaleString()},
+     {label:"Likes",value:v.likes.toLocaleString()},
+     {label:"Comments",value:v.comments.toLocaleString()},
+     {label:"Engagement",value:engagementRate(v.likes,v.comments,v.views).toFixed(2)+"%"}
+    ],v.videoUrl)
    );
   });
  };
 
- renderVideos(
-  "topViewedVideos",
-  [...list].sort((a,b)=>b.views-a.views),
-  "views"
- );
-
- renderVideos(
-  "topLikedVideos",
-  [...list].sort((a,b)=>b.likes-a.likes),
-  "likes"
- );
-
- renderVideos(
-  "topCommentedVideos",
-  [...list].sort((a,b)=>b.comments-a.comments),
-  "comments"
- );
+ renderVideos("topViewedVideos",[...list].sort((a,b)=>b.views-a.views));
+ renderVideos("topLikedVideos",[...list].sort((a,b)=>b.likes-a.likes));
+ renderVideos("topCommentedVideos",[...list].sort((a,b)=>b.comments-a.comments));
 
  clearReport("topCreators");
 
@@ -804,9 +771,7 @@ async function loadCreatorReports(){
   $("creatorPerformanceList").appendChild(card);
  });
 
- $("creatorReportMessage").textContent=
-  "Creator reports updated successfully.";
-
+ $("creatorReportMessage").textContent="Creator reports updated successfully.";
  $("refreshCreatorReportsBtn").disabled=false;
 }
 
@@ -861,9 +826,7 @@ async function loadFinancialReports(){
    const x=doc.data();
    const amount=Number(x.amount)||0;
 
-   if(x.type==="revenue"){
-    revenue+=amount;
-   }
+   if(x.type==="revenue")revenue+=amount;
 
    if(x.type==="creator_earning"){
     earnings+=amount;
@@ -887,9 +850,7 @@ async function loadFinancialReports(){
     }
    }
 
-   if(x.type==="expense"){
-    expenses+=amount;
-   }
+   if(x.type==="expense")expenses+=amount;
   });
 
   let pending=0;
@@ -906,10 +867,7 @@ async function loadFinancialReports(){
   $("finPending").textContent=money(pending);
   $("finPaid").textContent=money(paid);
   $("finExpenses").textContent=money(expenses);
-
-  $("finProfit").textContent=money(
-   revenue-earnings-expenses
-  );
+  $("finProfit").textContent=money(revenue-earnings-expenses);
 
   renderFinancialRecords(snap);
 
@@ -923,17 +881,15 @@ async function loadFinancialReports(){
    "Could not load financial records: "+error.message;
 
   $("financialRecordsList").replaceChildren(
-   makeText(
-    "p",
-    "Financial records could not be read. Check the financialRecords Firestore rule.",
-    "empty-report"
-   )
+   makeText("p","Financial records could not be read. Check Firestore permissions.","empty-report")
   );
 
  }finally{
   $("refreshFinancialBtn").disabled=!requireAdmin();
  }
 }
+
+// FINANCIAL RECORDS WITH MARK AS PAID BUTTON
 
 function renderFinancialRecords(snap){
  const box=$("financialRecordsList");
@@ -955,7 +911,7 @@ function renderFinancialRecords(snap){
 
  [
   "Date","Type","Category","Amount",
-  "Creator UID","Status","Description"
+  "Creator UID","Status","Description","Action"
  ].forEach(t=>{
   tr.appendChild(makeText("th",t));
  });
@@ -969,22 +925,38 @@ function renderFinancialRecords(snap){
   const x=doc.data();
   const row=document.createElement("tr");
 
-  const status=x.type==="payout"
-   ?(x.payoutStatus||"pending")
-   :"recorded";
-
   [
    formatDate(x.createdAt),
    recordTypeLabel(x.type),
    categoryLabel(x.category),
    money(x.amount),
    x.creatorId||"—",
-   status,
+   x.type==="payout"?(x.payoutStatus||"pending"):"recorded",
    x.description||""
   ].forEach(value=>{
    row.appendChild(makeText("td",String(value)));
   });
 
+  const actionCell=document.createElement("td");
+
+  if(x.type==="payout"&&x.payoutStatus==="pending"){
+   const button=makeText("button","Mark as Paid");
+   button.className="approve";
+   button.addEventListener("click",()=>{
+    markPayoutPaid(doc.id,button);
+   });
+   actionCell.appendChild(button);
+
+  }else if(x.type==="payout"&&x.payoutStatus==="paid"){
+   actionCell.appendChild(
+    makeText("span","✓ PAID","success")
+   );
+
+  }else{
+   actionCell.textContent="—";
+  }
+
+  row.appendChild(actionCell);
   tbody.appendChild(row);
  });
 
@@ -993,7 +965,58 @@ function renderFinancialRecords(snap){
  box.appendChild(wrap);
 }
 
-// FINANCIAL FORM BEHAVIOUR
+// MARK EXISTING PENDING PAYOUT AS PAID
+
+async function markPayoutPaid(recordId,button){
+ if(!requireAdmin()){
+  alert("Admin access required.");
+  return;
+ }
+
+ const confirmed=confirm(
+  "Have you genuinely paid this creator?\n\n"+
+  "Only confirm after the creator has received the money."
+ );
+
+ if(!confirmed)return;
+
+ button.disabled=true;
+ button.textContent="Updating...";
+
+ try{
+  const ref=db.collection("financialRecords").doc(recordId);
+
+  const doc=await ref.get();
+
+  if(!doc.exists){
+   throw new Error("Payout record not found.");
+  }
+
+  const data=doc.data();
+
+  if(data.type!=="payout"||data.payoutStatus!=="pending"){
+   throw new Error("This payout is no longer pending.");
+  }
+
+  await ref.update({
+   payoutStatus:"paid"
+  });
+
+  alert("Payout successfully marked as PAID.");
+
+  await loadFinancialReports();
+
+ }catch(error){
+  console.error("Payout update failed:",error);
+
+  alert("Could not update payout: "+error.message);
+
+  button.disabled=false;
+  button.textContent="Mark as Paid";
+ }
+}
+
+// FINANCIAL FORM
 
 function updateFinancialForm(){
  const type=$("financialType").value;
@@ -1020,12 +1043,7 @@ function updateFinancialForm(){
  }
 }
 
-$("financialType").addEventListener(
- "change",
- updateFinancialForm
-);
-
-// FIXED FINANCIAL SAVE HANDLER
+$("financialType").addEventListener("change",updateFinancialForm);
 
 $("financialForm").addEventListener("submit",async event=>{
  event.preventDefault();
@@ -1055,32 +1073,24 @@ $("financialForm").addEventListener("submit",async event=>{
   return;
  }
 
- if(
-  (type==="creator_earning"||type==="payout")
-  &&!creatorId
- ){
+ if((type==="creator_earning"||type==="payout")&&!creatorId){
   alert("Enter the creator UID for this transaction.");
   return;
  }
 
  if(type==="payout"&&payoutStatus==="paid"){
-  if(!confirm(
-   "Confirm that this creator payout has genuinely been paid?"
-  )){
+  if(!confirm("Confirm that this creator payout has genuinely been paid?")){
    return;
   }
  }
 
- if(!confirm(
-  "Save this financial record for "+money(amount)+"?"
-  )){
+ if(!confirm("Save this financial record for "+money(amount)+"?")){
   return;
  }
 
  const button=$("saveFinancialBtn");
  button.disabled=true;
 
- // Every field required by Firestore rules is included.
  const record={
   type:type,
   category:category,
@@ -1099,22 +1109,18 @@ $("financialForm").addEventListener("submit",async event=>{
   updateFinancialForm();
 
   alert("Financial record saved successfully.");
-
   await loadFinancialReports();
 
  }catch(error){
   console.error("Financial record error:",error);
-
-  alert(
-   "Could not save financial record: "+error.message
-  );
+  alert("Could not save financial record: "+error.message);
 
  }finally{
   button.disabled=false;
  }
 });
 
-// VERIFICATION REQUESTS
+// VERIFICATION MANAGEMENT
 
 async function loadRequests(){
  if(!requireAdmin())return;
@@ -1160,15 +1166,8 @@ async function loadRequests(){
    const reject=makeText("button","Reject");
    reject.className="reject";
 
-   approve.addEventListener(
-    "click",
-    ()=>reviewRequest(doc.id,"approved",approve,reject)
-   );
-
-   reject.addEventListener(
-    "click",
-    ()=>reviewRequest(doc.id,"rejected",approve,reject)
-   );
+   approve.addEventListener("click",()=>reviewRequest(doc.id,"approved",approve,reject));
+   reject.addEventListener("click",()=>reviewRequest(doc.id,"rejected",approve,reject));
 
    card.append(approve,reject);
    requestsBox.appendChild(card);
@@ -1183,9 +1182,7 @@ async function loadRequests(){
 async function reviewRequest(id,decision,approve,reject){
  if(!requireAdmin())return;
 
- if(!confirm("Are you sure you want to "+decision+" this request?")){
-  return;
- }
+ if(!confirm("Are you sure you want to "+decision+" this request?"))return;
 
  approve.disabled=true;
  reject.disabled=true;
@@ -1212,16 +1209,14 @@ async function reviewRequest(id,decision,approve,reject){
  }
 }
 
-// MEMBERS
+// MEMBER MANAGEMENT
 
 async function loadMembers(){
  if(!requireAdmin())return;
 
  $("refreshMembersBtn").disabled=true;
  $("membersList").replaceChildren();
-
- $("membersMessage").textContent=
-  "Loading member profiles and statuses...";
+ $("membersMessage").textContent="Loading member profiles and statuses...";
 
  try{
   const [profiles,statuses]=await Promise.all([
@@ -1250,10 +1245,7 @@ async function loadMembers(){
 
  }catch(e){
   console.error(e);
-
-  $("membersMessage").textContent=
-   "Could not load members: "+e.message;
-
+  $("membersMessage").textContent="Could not load members: "+e.message;
   $("membersMessage").className="error";
 
  }finally{
@@ -1274,13 +1266,10 @@ function renderMembers(){
   m.id.toLowerCase().includes(term)
  );
 
- $("membersMessage").textContent=
-  filtered.length+" member profile(s) found.";
+ $("membersMessage").textContent=filtered.length+" member profile(s) found.";
 
  if(!filtered.length){
-  box.appendChild(
-   makeText("p","No matching members found.","muted")
-  );
+  box.appendChild(makeText("p","No matching members found.","muted"));
   return;
  }
 
@@ -1304,15 +1293,11 @@ function renderMembers(){
   );
 
   if(suspended&&status.reason){
-   card.appendChild(
-    makeText("p","Suspension reason: "+status.reason,"status-reason")
-   );
+   card.appendChild(makeText("p","Suspension reason: "+status.reason,"status-reason"));
   }
 
   if(suspended&&status.updatedAt){
-   card.appendChild(
-    makeText("p","Status updated: "+formatDate(status.updatedAt),"muted")
-   );
+   card.appendChild(makeText("p","Status updated: "+formatDate(status.updatedAt),"muted"));
   }
 
   const actions=document.createElement("div");
@@ -1322,29 +1307,17 @@ function renderMembers(){
   link.className="action-link";
   link.href="./profile.html?uid="+encodeURIComponent(m.id);
   link.textContent="Open Member Profile";
-
   actions.appendChild(link);
 
   if(m.id===ADMIN_UID){
-   actions.appendChild(
-    makeText("span","Administrator account protected.","success")
-   );
+   actions.appendChild(makeText("span","Administrator account protected.","success"));
   }else{
-   const btn=makeText(
-    "button",
-    suspended?"Reactivate Member":"Suspend Member"
-   );
-
+   const btn=makeText("button",suspended?"Reactivate Member":"Suspend Member");
    btn.className=suspended?"reactivate":"suspend";
 
-   btn.addEventListener(
-    "click",
-    ()=>changeMemberStatus(
-     m.id,
-     suspended?"active":"suspended",
-     btn
-    )
-   );
+   btn.addEventListener("click",()=>changeMemberStatus(
+    m.id,suspended?"active":"suspended",btn
+   ));
 
    actions.appendChild(btn);
   }
@@ -1364,7 +1337,6 @@ async function changeMemberStatus(uid,newStatus,button){
 
  if(newStatus==="suspended"){
   reason=prompt("Enter the reason for suspending this member:");
-
   if(reason===null)return;
 
   reason=reason.trim();
@@ -1378,7 +1350,6 @@ async function changeMemberStatus(uid,newStatus,button){
 
  }else{
   if(!confirm("Reactivate this member?"))return;
-
   reason="Account reactivated by PENIBON administrator.";
  }
 
@@ -1394,10 +1365,7 @@ async function changeMemberStatus(uid,newStatus,button){
 
   alert("Member status updated.");
 
-  await Promise.all([
-   loadMembers(),
-   loadOverview()
-  ]);
+  await Promise.all([loadMembers(),loadOverview()]);
 
  }catch(e){
   alert("Could not update status: "+e.message);
@@ -1435,33 +1403,16 @@ async function refreshDashboard(){
    $("refreshAnalyticsBtn"),
    $("refreshCreatorReportsBtn"),
    $("refreshFinancialBtn")
-  ].forEach(b=>{
-   b.disabled=!requireAdmin();
-  });
+  ].forEach(b=>b.disabled=!requireAdmin());
  }
 }
 
 refreshBtn.addEventListener("click",refreshDashboard);
-
-$("refreshAnalyticsBtn").addEventListener(
- "click",loadAnalytics
-);
-
-$("refreshCreatorReportsBtn").addEventListener(
- "click",loadCreatorReports
-);
-
-$("refreshFinancialBtn").addEventListener(
- "click",loadFinancialReports
-);
-
-$("refreshMembersBtn").addEventListener(
- "click",loadMembers
-);
-
-$("memberSearch").addEventListener(
- "input",renderMembers
-);
+$("refreshAnalyticsBtn").addEventListener("click",loadAnalytics);
+$("refreshCreatorReportsBtn").addEventListener("click",loadCreatorReports);
+$("refreshFinancialBtn").addEventListener("click",loadFinancialReports);
+$("refreshMembersBtn").addEventListener("click",loadMembers);
+$("memberSearch").addEventListener("input",renderMembers);
 
 logoutBtn.addEventListener("click",async()=>{
  if(!requireAdmin()||!confirm("Sign out?"))return;
@@ -1497,17 +1448,13 @@ auth.onAuthStateChanged(async user=>{
  }
 
  currentAdmin=user;
-
  $("adminApp").style.display="block";
 
- $("accountStatus").textContent=
-  "Admin account recognized. Access granted.";
-
+ $("accountStatus").textContent="Admin account recognized. Access granted.";
  $("accountStatus").className="success";
  $("adminEmail").textContent=user.email||"";
 
  updateFinancialForm();
-
  await refreshDashboard();
 });
 
