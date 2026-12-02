@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07111f">
 <title>PENIBON | Admin Control Centre</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:14px;font-family:Arial,sans-serif;background:#07111f;color:#fff}
@@ -71,6 +72,7 @@ footer{color:#829bad;font-size:12px;text-align:center;padding:15px}
 @media(max-width:450px){body{padding:10px}header{padding:16px}.stat{padding:12px}}
 </style>
 </head>
+
 <body>
 
 <div class="container" id="adminApp" style="display:none">
@@ -170,12 +172,13 @@ footer{color:#829bad;font-size:12px;text-align:center;padding:15px}
 </section>
 
 <!-- REVENUE AND EARNINGS CENTRE -->
+
 <section id="revenue" class="panel">
 <h2>💰 PENIBON Revenue & Earnings Centre</h2>
 <p class="muted">Record real financial transactions and monitor platform revenue, creator earnings, payouts and expenses.</p>
 
 <div class="notice">
-<strong>Financial accuracy:</strong> These figures are based only on records entered by the administrator. An expected advertisement payment is not revenue received. A creator earning is not a payout until it is marked as paid.
+<strong>Financial accuracy:</strong> These figures are based only on records entered by the administrator. Expected advertisement payments are not revenue received. A creator earning is not a payout until it is marked as paid.
 </div>
 
 <div class="stats">
@@ -195,7 +198,9 @@ footer{color:#829bad;font-size:12px;text-align:center;padding:15px}
 <p class="muted">Use this form only after a transaction has genuinely occurred or an actual creator earning has been approved.</p>
 
 <form id="financialForm">
+
 <div class="form-grid">
+
 <div>
 <label for="financialType">Transaction type</label>
 <select class="field" id="financialType" required>
@@ -205,6 +210,7 @@ footer{color:#829bad;font-size:12px;text-align:center;padding:15px}
 <option value="expense">Platform expense</option>
 </select>
 </div>
+
 <div>
 <label for="financialCategory">Category</label>
 <select class="field" id="financialCategory" required>
@@ -219,26 +225,33 @@ footer{color:#829bad;font-size:12px;text-align:center;padding:15px}
 <option value="other_expense">Other expense</option>
 </select>
 </div>
+
 <div>
 <label for="financialAmount">Amount (KSh)</label>
 <input class="field" id="financialAmount" type="number" min="0.01" step="0.01" placeholder="e.g. 500" required>
 </div>
+
 <div>
 <label for="financialCreator">Creator UID (required for creator transactions)</label>
 <input class="field" id="financialCreator" type="text" placeholder="Enter creator UID">
 </div>
+
 <div>
-<label for="financialPayoutStatus">Payout status (payout transactions)</label>
+<label for="financialPayoutStatus">Payout status</label>
 <select class="field" id="financialPayoutStatus">
 <option value="pending">Pending</option>
 <option value="paid">Paid</option>
 </select>
 </div>
+
 </div>
+
 <label for="financialDescription">Transaction description / reference</label>
 <input class="field" id="financialDescription" type="text" maxlength="300" placeholder="Describe the real transaction or payment reference" required>
+
 <button class="approve" id="saveFinancialBtn" type="submit">Save Financial Record</button>
 </form>
+
 <p class="muted">Creator UID is required for creator earnings and payouts. Do not enter passwords, PINs or full payment credentials here.</p>
 </div>
 
@@ -298,8 +311,10 @@ const firebaseConfig={
 };
 
 firebase.initializeApp(firebaseConfig);
+
 const auth=firebase.auth();
 const db=firebase.firestore();
+
 const ADMIN_UID="gqv9QYEqhKSpKgXYaBLXLyYUgqq2";
 const $=id=>document.getElementById(id);
 
@@ -313,45 +328,75 @@ const refreshBtn=$("refreshBtn");
 const logoutBtn=$("logoutBtn");
 
 function requireAdmin(){
- return !!currentAdmin && currentAdmin.uid===ADMIN_UID && currentAdmin.emailVerified;
+ return !!currentAdmin &&
+ currentAdmin.uid===ADMIN_UID &&
+ currentAdmin.emailVerified;
 }
+
 function showMessage(text,isError=false){
  message.textContent=text;
  message.className=isError?"error":"muted";
 }
+
 function makeText(tag,text,className=""){
  const el=document.createElement(tag);
  el.textContent=text;
  if(className)el.className=className;
  return el;
 }
+
 function formatDate(timestamp){
  if(!timestamp||!timestamp.toDate)return "Not available";
  return timestamp.toDate().toLocaleString();
 }
+
 function displayCount(id,count){
  $(id).textContent=count===null?"N/A":Number(count).toLocaleString();
 }
+
 function money(value){
- return "KSh "+Number(value||0).toLocaleString("en-KE",{minimumFractionDigits:2,maximumFractionDigits:2});
+ return "KSh "+Number(value||0).toLocaleString("en-KE",{
+  minimumFractionDigits:2,
+  maximumFractionDigits:2
+ });
 }
+
 async function getCollectionCount(name){
- try{return (await db.collection(name).get()).size;}
- catch(e){console.warn("Count failed",name,e);return null;}
+ try{
+  return (await db.collection(name).get()).size;
+ }catch(e){
+  console.warn("Count failed",name,e);
+  return null;
+ }
 }
+
 async function getRequestCount(status){
- try{return (await db.collection("verificationRequests").where("status","==",status).get()).size;}
- catch(e){console.warn(e);return null;}
+ try{
+  return (await db.collection("verificationRequests")
+   .where("status","==",status).get()).size;
+ }catch(e){
+  console.warn(e);
+  return null;
+ }
 }
+
 async function getSuspendedCount(){
- try{return (await db.collection("memberStatus").where("status","==","suspended").get()).size;}
- catch(e){console.warn(e);return null;}
+ try{
+  return (await db.collection("memberStatus")
+   .where("status","==","suspended").get()).size;
+ }catch(e){
+  console.warn(e);
+  return null;
+ }
 }
 
 // OVERVIEW
+
 async function loadOverview(){
  if(!requireAdmin())return;
+
  $("statsMessage").textContent="Loading platform statistics...";
+
  const r=await Promise.all([
   getCollectionCount("publicProfiles"),
   getRequestCount("pending"),
@@ -360,50 +405,99 @@ async function loadOverview(){
   getCollectionCount("videos"),
   getSuspendedCount()
  ]);
+
  if(!requireAdmin())return;
- ["totalMembers","pendingCount","approvedCount","rejectedCount","totalVideos","suspendedCount"]
-  .forEach((id,i)=>displayCount(id,r[i]));
+
+ [
+  "totalMembers","pendingCount","approvedCount",
+  "rejectedCount","totalVideos","suspendedCount"
+ ].forEach((id,i)=>displayCount(id,r[i]));
+
  $("statsMessage").textContent=r.some(x=>x===null)
   ?"Some statistics could not be loaded. Check Firestore permissions."
   :"Platform statistics updated successfully.";
 }
+
 async function getAnalyticsCollection(name){
- try{return await db.collection(name).get();}
- catch(e){console.warn("Read failed for "+name,e);return null;}
+ try{
+  return await db.collection(name).get();
+ }catch(e){
+  console.warn("Read failed for "+name,e);
+  return null;
+ }
 }
 
 // ANALYTICS CHART
+
 function renderGrowthChart(snapshot){
  const chart=$("analyticsChart");
  chart.replaceChildren();
- if(!snapshot){chart.textContent="Member growth data unavailable.";return;}
- const today=new Date();today.setHours(0,0,0,0);
- const days=[];
- for(let i=6;i>=0;i--){
-  const date=new Date(today);date.setDate(today.getDate()-i);
-  days.push({date,label:date.toLocaleDateString(undefined,{weekday:"short"}),count:0});
+
+ if(!snapshot){
+  chart.textContent="Member growth data unavailable.";
+  return;
  }
+
+ const today=new Date();
+ today.setHours(0,0,0,0);
+
+ const days=[];
+
+ for(let i=6;i>=0;i--){
+  const date=new Date(today);
+  date.setDate(today.getDate()-i);
+  days.push({
+   date,
+   label:date.toLocaleDateString(undefined,{weekday:"short"}),
+   count:0
+  });
+ }
+
  snapshot.forEach(doc=>{
   const d=doc.data();
+
   if(!d.createdAt||!d.createdAt.toDate)return;
-  const joined=d.createdAt.toDate();joined.setHours(0,0,0,0);
+
+  const joined=d.createdAt.toDate();
+  joined.setHours(0,0,0,0);
+
   const day=days.find(x=>x.date.getTime()===joined.getTime());
+
   if(day)day.count++;
  });
+
  const max=Math.max(1,...days.map(x=>x.count));
+
  days.forEach(day=>{
-  const row=document.createElement("div");row.className="chart-row";
-  const track=document.createElement("div");track.className="chart-track";
-  const fill=document.createElement("div");fill.className="chart-fill";
-  fill.style.width=(day.count/max*100)+"%";track.appendChild(fill);
-  row.append(makeText("span",day.label),track,makeText("strong",String(day.count)));
+  const row=document.createElement("div");
+  row.className="chart-row";
+
+  const track=document.createElement("div");
+  track.className="chart-track";
+
+  const fill=document.createElement("div");
+  fill.className="chart-fill";
+  fill.style.width=(day.count/max*100)+"%";
+
+  track.appendChild(fill);
+
+  row.append(
+   makeText("span",day.label),
+   track,
+   makeText("strong",String(day.count))
+  );
+
   chart.appendChild(row);
  });
 }
+
 async function loadAnalytics(){
  if(!requireAdmin())return;
+
  $("analyticsMessage").textContent="Loading analytics...";
- const [views,likes,comments,referrals,requests,profiles]=await Promise.all([
+
+ const [views,likes,comments,referrals,requests,profiles]=
+ await Promise.all([
   getAnalyticsCollection("videoViews"),
   getAnalyticsCollection("likes"),
   getAnalyticsCollection("comments"),
@@ -411,216 +505,502 @@ async function loadAnalytics(){
   getAnalyticsCollection("verificationRequests"),
   getAnalyticsCollection("publicProfiles")
  ]);
+
  if(!requireAdmin())return;
+
  displayCount("analyticsViews",views?.size??null);
  displayCount("analyticsLikes",likes?.size??null);
  displayCount("analyticsComments",comments?.size??null);
  displayCount("analyticsReferrals",referrals?.size??null);
+
  if(referrals&&requests){
   const approved=new Set();
-  requests.forEach(d=>{const x=d.data();if(x.status==="approved"&&x.userId)approved.add(x.userId);});
+
+  requests.forEach(d=>{
+   const x=d.data();
+   if(x.status==="approved"&&x.userId)approved.add(x.userId);
+  });
+
   const verified=new Set();
-  referrals.forEach(d=>{const x=d.data();const uid=x.referredUserId||d.id;if(approved.has(uid))verified.add(uid);});
+
+  referrals.forEach(d=>{
+   const x=d.data();
+   const uid=x.referredUserId||d.id;
+   if(approved.has(uid))verified.add(uid);
+  });
+
   displayCount("analyticsVerified",verified.size);
- }else displayCount("analyticsVerified",null);
+ }else{
+  displayCount("analyticsVerified",null);
+ }
+
  renderGrowthChart(profiles);
- $("analyticsMessage").textContent=[views,likes,comments,referrals,requests,profiles].some(x=>x===null)
-  ?"Some analytics could not be loaded."
-  :"Analytics updated successfully.";
+
+ $("analyticsMessage").textContent=
+ [views,likes,comments,referrals,requests,profiles].some(x=>x===null)
+ ?"Some analytics could not be loaded."
+ :"Analytics updated successfully.";
 }
 
 // CREATOR REPORTS
-function clearReport(id){$(id).replaceChildren();}
-function showEmptyReport(id,text){$(id).replaceChildren(makeText("p",text,"empty-report"));}
-function addMetric(card,label,value){
- const p=document.createElement("p"),s=document.createElement("strong");
- s.className="report-metric";s.textContent=value;
- p.append(document.createTextNode(label+": "),s);card.appendChild(p);
+
+function clearReport(id){
+ $(id).replaceChildren();
 }
+
+function showEmptyReport(id,text){
+ $(id).replaceChildren(makeText("p",text,"empty-report"));
+}
+
+function addMetric(card,label,value){
+ const p=document.createElement("p");
+ const s=document.createElement("strong");
+
+ s.className="report-metric";
+ s.textContent=value;
+
+ p.append(document.createTextNode(label+": "),s);
+ card.appendChild(p);
+}
+
 function engagementRate(likes,comments,views){
  return views?((likes+comments)/views)*100:0;
 }
+
 function makeReportCard(rank,title,metrics,url){
- const card=document.createElement("div");card.className="report-card";
- card.append(makeText("div","#"+rank,"report-rank"),makeText("h3",title||"Untitled video"));
+ const card=document.createElement("div");
+ card.className="report-card";
+
+ card.append(
+  makeText("div","#"+rank,"report-rank"),
+  makeText("h3",title||"Untitled video")
+ );
+
  metrics.forEach(x=>addMetric(card,x.label,x.value));
+
  if(url){
   try{
    const u=new URL(url);
+
    if(u.protocol==="https:"||u.protocol==="http:"){
-    const a=document.createElement("a");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Open Video";card.appendChild(a);
+    const a=document.createElement("a");
+    a.href=u.href;
+    a.target="_blank";
+    a.rel="noopener noreferrer";
+    a.textContent="Open Video";
+    card.appendChild(a);
    }
   }catch(e){}
  }
+
  return card;
 }
+
 async function loadCreatorReports(){
  if(!requireAdmin())return;
+
  $("creatorReportMessage").textContent="Loading creator reports...";
  $("refreshCreatorReportsBtn").disabled=true;
+
  const [vs,ws,ls,cs,ps]=await Promise.all([
-  getAnalyticsCollection("videos"),getAnalyticsCollection("videoViews"),
-  getAnalyticsCollection("likes"),getAnalyticsCollection("comments"),
+  getAnalyticsCollection("videos"),
+  getAnalyticsCollection("videoViews"),
+  getAnalyticsCollection("likes"),
+  getAnalyticsCollection("comments"),
   getAnalyticsCollection("publicProfiles")
  ]);
+
  if(!requireAdmin())return;
+
  if([vs,ws,ls,cs,ps].some(x=>x===null)){
-  $("creatorReportMessage").textContent="Creator reports unavailable. Check admin read permissions.";
-  ["topViewedVideos","topLikedVideos","topCommentedVideos","topCreators","creatorPerformanceList"]
-   .forEach(id=>showEmptyReport(id,"Report unavailable because a collection could not be read."));
-  ["reportCreators","reportVideos","reportTopViews","reportEngagement"].forEach(id=>displayCount(id,null));
-  $("refreshCreatorReportsBtn").disabled=false;return;
+  $("creatorReportMessage").textContent=
+   "Creator reports unavailable. Check admin read permissions.";
+
+  [
+   "topViewedVideos","topLikedVideos","topCommentedVideos",
+   "topCreators","creatorPerformanceList"
+  ].forEach(id=>showEmptyReport(
+   id,"Report unavailable because a collection could not be read."
+  ));
+
+  [
+   "reportCreators","reportVideos","reportTopViews","reportEngagement"
+  ].forEach(id=>displayCount(id,null));
+
+  $("refreshCreatorReportsBtn").disabled=false;
+  return;
  }
+
  const profiles=new Map();
- ps.forEach(d=>{const x=d.data();profiles.set(d.id,{name:x.displayName||"PENIBON Member"});});
+
+ ps.forEach(d=>{
+  const x=d.data();
+  profiles.set(d.id,{
+   name:x.displayName||"PENIBON Member"
+  });
+ });
+
  const videos=new Map();
+
  vs.forEach(d=>{
   const x=d.data();
-  videos.set(d.id,{id:d.id,title:x.title||"Untitled video",creatorId:x.creatorId||"",videoUrl:x.videoUrl||"",views:0,likes:0,comments:0});
+
+  videos.set(d.id,{
+   id:d.id,
+   title:x.title||"Untitled video",
+   creatorId:x.creatorId||"",
+   videoUrl:x.videoUrl||"",
+   views:0,
+   likes:0,
+   comments:0
+  });
  });
- ws.forEach(d=>{const v=videos.get(d.data().videoId);if(v)v.views++;});
- ls.forEach(d=>{const v=videos.get(d.data().videoId);if(v)v.likes++;});
- cs.forEach(d=>{const v=videos.get(d.data().videoId);if(v)v.comments++;});
- const list=[...videos.values()],creators=new Map();
+
+ ws.forEach(d=>{
+  const v=videos.get(d.data().videoId);
+  if(v)v.views++;
+ });
+
+ ls.forEach(d=>{
+  const v=videos.get(d.data().videoId);
+  if(v)v.likes++;
+ });
+
+ cs.forEach(d=>{
+  const v=videos.get(d.data().videoId);
+  if(v)v.comments++;
+ });
+
+ const list=[...videos.values()];
+ const creators=new Map();
+
  list.forEach(v=>{
   if(!v.creatorId)return;
-  if(!creators.has(v.creatorId))creators.set(v.creatorId,{id:v.creatorId,name:profiles.get(v.creatorId)?.name||"PENIBON Member",videos:0,views:0,likes:0,comments:0});
-  const c=creators.get(v.creatorId);c.videos++;c.views+=v.views;c.likes+=v.likes;c.comments+=v.comments;
+
+  if(!creators.has(v.creatorId)){
+   creators.set(v.creatorId,{
+    id:v.creatorId,
+    name:profiles.get(v.creatorId)?.name||"PENIBON Member",
+    videos:0,
+    views:0,
+    likes:0,
+    comments:0
+   });
+  }
+
+  const c=creators.get(v.creatorId);
+  c.videos++;
+  c.views+=v.views;
+  c.likes+=v.likes;
+  c.comments+=v.comments;
  });
+
  const cl=[...creators.values()];
+
  const totalViews=list.reduce((a,v)=>a+v.views,0);
  const totalLikes=list.reduce((a,v)=>a+v.likes,0);
  const totalComments=list.reduce((a,v)=>a+v.comments,0);
+
  displayCount("reportCreators",cl.length);
  displayCount("reportVideos",list.length);
  displayCount("reportTopViews",Math.max(0,...list.map(v=>v.views)));
- $("reportEngagement").textContent=engagementRate(totalLikes,totalComments,totalViews).toFixed(2)+"%";
+
+ $("reportEngagement").textContent=
+  engagementRate(totalLikes,totalComments,totalViews).toFixed(2)+"%";
+
  const renderVideos=(id,sorted,kind)=>{
   clearReport(id);
-  if(!sorted.length){showEmptyReport(id,"No published videos found yet.");return;}
+
+  if(!sorted.length){
+   showEmptyReport(id,"No published videos found yet.");
+   return;
+  }
+
   sorted.slice(0,10).forEach((v,i)=>{
    const creator=creators.get(v.creatorId);
+
    const metrics=[
     {label:"Creator",value:creator?.name||"Unknown"},
     {label:"Views",value:v.views.toLocaleString()},
     {label:"Likes",value:v.likes.toLocaleString()},
     {label:"Comments",value:v.comments.toLocaleString()}
    ];
-   if(kind==="views")metrics.push({label:"Engagement",value:engagementRate(v.likes,v.comments,v.views).toFixed(2)+"%"});
-   $(id).appendChild(makeReportCard(i+1,v.title,metrics,v.videoUrl));
+
+   if(kind==="views"){
+    metrics.push({
+     label:"Engagement",
+     value:engagementRate(v.likes,v.comments,v.views).toFixed(2)+"%"
+    });
+   }
+
+   $(id).appendChild(
+    makeReportCard(i+1,v.title,metrics,v.videoUrl)
+   );
   });
  };
- renderVideos("topViewedVideos",[...list].sort((a,b)=>b.views-a.views),"views");
- renderVideos("topLikedVideos",[...list].sort((a,b)=>b.likes-a.likes),"likes");
- renderVideos("topCommentedVideos",[...list].sort((a,b)=>b.comments-a.comments),"comments");
+
+ renderVideos(
+  "topViewedVideos",
+  [...list].sort((a,b)=>b.views-a.views),
+  "views"
+ );
+
+ renderVideos(
+  "topLikedVideos",
+  [...list].sort((a,b)=>b.likes-a.likes),
+  "likes"
+ );
+
+ renderVideos(
+  "topCommentedVideos",
+  [...list].sort((a,b)=>b.comments-a.comments),
+  "comments"
+ );
+
  clearReport("topCreators");
+
  [...cl].sort((a,b)=>b.views-a.views).slice(0,10).forEach((c,i)=>{
-  $("topCreators").appendChild(makeReportCard(i+1,c.name,[
-   {label:"Videos",value:c.videos.toLocaleString()},
-   {label:"Views",value:c.views.toLocaleString()},
-   {label:"Likes",value:c.likes.toLocaleString()},
-   {label:"Comments",value:c.comments.toLocaleString()},
-   {label:"Engagement",value:engagementRate(c.likes,c.comments,c.views).toFixed(2)+"%"}
-  ]));
+  $("topCreators").appendChild(
+   makeReportCard(i+1,c.name,[
+    {label:"Videos",value:c.videos.toLocaleString()},
+    {label:"Views",value:c.views.toLocaleString()},
+    {label:"Likes",value:c.likes.toLocaleString()},
+    {label:"Comments",value:c.comments.toLocaleString()},
+    {label:"Engagement",value:engagementRate(c.likes,c.comments,c.views).toFixed(2)+"%"}
+   ])
+  );
  });
- if(!cl.length)showEmptyReport("topCreators","No creators with published videos yet.");
+
+ if(!cl.length){
+  showEmptyReport("topCreators","No creators with published videos yet.");
+ }
+
  clearReport("creatorPerformanceList");
+
  const sorted=[...cl].sort((a,b)=>b.views-a.views);
- if(!sorted.length)showEmptyReport("creatorPerformanceList","No creator data yet.");
+
+ if(!sorted.length){
+  showEmptyReport("creatorPerformanceList","No creator data yet.");
+ }
+
  sorted.forEach((c,i)=>{
-  const card=document.createElement("div");card.className="report-card";
+  const card=document.createElement("div");
+  card.className="report-card";
+
   card.appendChild(makeText("h3","#"+(i+1)+" "+c.name));
   card.appendChild(makeText("p","Creator UID: "+c.id,"member-uid"));
+
   addMetric(card,"Videos",c.videos.toLocaleString());
   addMetric(card,"Views",c.views.toLocaleString());
   addMetric(card,"Likes",c.likes.toLocaleString());
   addMetric(card,"Comments",c.comments.toLocaleString());
   addMetric(card,"Engagement",engagementRate(c.likes,c.comments,c.views).toFixed(2)+"%");
-  const a=document.createElement("a");a.href="./profile.html?uid="+encodeURIComponent(c.id);a.textContent="Open Creator Profile";card.appendChild(a);
+
+  const a=document.createElement("a");
+  a.href="./profile.html?uid="+encodeURIComponent(c.id);
+  a.textContent="Open Creator Profile";
+
+  card.appendChild(a);
   $("creatorPerformanceList").appendChild(card);
  });
- $("creatorReportMessage").textContent="Creator reports updated successfully.";
+
+ $("creatorReportMessage").textContent=
+  "Creator reports updated successfully.";
+
  $("refreshCreatorReportsBtn").disabled=false;
 }
 
 // FINANCIAL CENTRE
+
 function recordTypeLabel(type){
- return ({revenue:"Revenue received",creator_earning:"Creator earning",payout:"Creator payout",expense:"Platform expense"})[type]||type;
+ return ({
+  revenue:"Revenue received",
+  creator_earning:"Creator earning",
+  payout:"Creator payout",
+  expense:"Platform expense"
+ })[type]||type;
 }
+
 function categoryLabel(category){
  return ({
-  advertising:"Advertising",promotion:"Business promotion",other_revenue:"Other revenue",
-  creator_share:"Creator share",creator_payout:"Creator payout",
-  hosting:"Hosting / technology",marketing:"Marketing",operations:"Operations",other_expense:"Other expense"
+  advertising:"Advertising",
+  promotion:"Business promotion",
+  other_revenue:"Other revenue",
+  creator_share:"Creator share",
+  creator_payout:"Creator payout",
+  hosting:"Hosting / technology",
+  marketing:"Marketing",
+  operations:"Operations",
+  other_expense:"Other expense"
  })[category]||category||"Other";
 }
+
 async function loadFinancialReports(){
  if(!requireAdmin())return;
+
  $("financialMessage").textContent="Loading financial records...";
  $("refreshFinancialBtn").disabled=true;
+
  try{
-  const snap=await db.collection("financialRecords").orderBy("createdAt","desc").limit(300).get();
+  const snap=await db.collection("financialRecords")
+   .orderBy("createdAt","desc")
+   .limit(300)
+   .get();
+
   if(!requireAdmin())return;
-  let revenue=0,earnings=0,paid=0,expenses=0;
-  const paidByCreator=new Map(),earnedByCreator=new Map();
+
+  let revenue=0;
+  let earnings=0;
+  let paid=0;
+  let expenses=0;
+
+  const paidByCreator=new Map();
+  const earnedByCreator=new Map();
+
   snap.forEach(doc=>{
-   const x=doc.data(),amount=Number(x.amount)||0;
-   if(x.type==="revenue")revenue+=amount;
+   const x=doc.data();
+   const amount=Number(x.amount)||0;
+
+   if(x.type==="revenue"){
+    revenue+=amount;
+   }
+
    if(x.type==="creator_earning"){
     earnings+=amount;
-    if(x.creatorId)earnedByCreator.set(x.creatorId,(earnedByCreator.get(x.creatorId)||0)+amount);
+
+    if(x.creatorId){
+     earnedByCreator.set(
+      x.creatorId,
+      (earnedByCreator.get(x.creatorId)||0)+amount
+     );
+    }
    }
+
    if(x.type==="payout"&&x.payoutStatus==="paid"){
     paid+=amount;
-    if(x.creatorId)paidByCreator.set(x.creatorId,(paidByCreator.get(x.creatorId)||0)+amount);
+
+    if(x.creatorId){
+     paidByCreator.set(
+      x.creatorId,
+      (paidByCreator.get(x.creatorId)||0)+amount
+     );
+    }
    }
-   if(x.type==="expense")expenses+=amount;
+
+   if(x.type==="expense"){
+    expenses+=amount;
+   }
   });
+
   let pending=0;
+
   earnedByCreator.forEach((amount,uid)=>{
-   pending+=Math.max(0,amount-(paidByCreator.get(uid)||0));
+   pending+=Math.max(
+    0,
+    amount-(paidByCreator.get(uid)||0)
+   );
   });
+
   $("finRevenue").textContent=money(revenue);
   $("finCreatorEarnings").textContent=money(earnings);
   $("finPending").textContent=money(pending);
   $("finPaid").textContent=money(paid);
   $("finExpenses").textContent=money(expenses);
-  $("finProfit").textContent=money(revenue-earnings-expenses);
+
+  $("finProfit").textContent=money(
+   revenue-earnings-expenses
+  );
+
   renderFinancialRecords(snap);
-  $("financialMessage").textContent="Financial reports updated. "+snap.size+" record(s) loaded.";
+
+  $("financialMessage").textContent=
+   "Financial reports updated. "+snap.size+" record(s) loaded.";
+
  }catch(error){
   console.error("Financial records read failed:",error);
-  $("financialMessage").textContent="Could not load financial records: "+error.message;
-  $("financialRecordsList").replaceChildren(makeText("p","Financial records could not be read. Check the financialRecords Firestore rule.","empty-report"));
+
+  $("financialMessage").textContent=
+   "Could not load financial records: "+error.message;
+
+  $("financialRecordsList").replaceChildren(
+   makeText(
+    "p",
+    "Financial records could not be read. Check the financialRecords Firestore rule.",
+    "empty-report"
+   )
+  );
+
  }finally{
   $("refreshFinancialBtn").disabled=!requireAdmin();
  }
 }
+
 function renderFinancialRecords(snap){
- const box=$("financialRecordsList");box.replaceChildren();
- if(snap.empty){box.appendChild(makeText("p","No financial records have been entered yet.","empty-report"));return;}
- const wrap=document.createElement("div");wrap.className="table-wrap";
+ const box=$("financialRecordsList");
+ box.replaceChildren();
+
+ if(snap.empty){
+  box.appendChild(
+   makeText("p","No financial records have been entered yet.","empty-report")
+  );
+  return;
+ }
+
+ const wrap=document.createElement("div");
+ wrap.className="table-wrap";
+
  const table=document.createElement("table");
- const thead=document.createElement("thead"),tr=document.createElement("tr");
- ["Date","Type","Category","Amount","Creator UID","Status","Description"].forEach(t=>tr.appendChild(makeText("th",t)));
- thead.appendChild(tr);table.appendChild(thead);
+ const thead=document.createElement("thead");
+ const tr=document.createElement("tr");
+
+ [
+  "Date","Type","Category","Amount",
+  "Creator UID","Status","Description"
+ ].forEach(t=>{
+  tr.appendChild(makeText("th",t));
+ });
+
+ thead.appendChild(tr);
+ table.appendChild(thead);
+
  const tbody=document.createElement("tbody");
+
  snap.docs.forEach(doc=>{
-  const x=doc.data(),row=document.createElement("tr");
-  const status=x.type==="payout"?(x.payoutStatus||"pending"):"recorded";
+  const x=doc.data();
+  const row=document.createElement("tr");
+
+  const status=x.type==="payout"
+   ?(x.payoutStatus||"pending")
+   :"recorded";
+
   [
-   formatDate(x.createdAt),recordTypeLabel(x.type),categoryLabel(x.category),
-   money(x.amount),x.creatorId||"—",status,x.description||""
-  ].forEach(value=>row.appendChild(makeText("td",String(value))));
+   formatDate(x.createdAt),
+   recordTypeLabel(x.type),
+   categoryLabel(x.category),
+   money(x.amount),
+   x.creatorId||"—",
+   status,
+   x.description||""
+  ].forEach(value=>{
+   row.appendChild(makeText("td",String(value)));
+  });
+
   tbody.appendChild(row);
  });
- table.appendChild(tbody);wrap.appendChild(table);box.appendChild(wrap);
+
+ table.appendChild(tbody);
+ wrap.appendChild(table);
+ box.appendChild(wrap);
 }
-$("financialType").addEventListener("change",()=>{
+
+// FINANCIAL FORM BEHAVIOUR
+
+function updateFinancialForm(){
  const type=$("financialType").value;
  const category=$("financialCategory");
  const creator=$("financialCreator");
  const payout=$("financialPayoutStatus");
+
  if(type==="revenue"){
   category.value="advertising";
   creator.required=false;
@@ -638,55 +1018,134 @@ $("financialType").addEventListener("change",()=>{
   creator.required=false;
   payout.disabled=true;
  }
-});
+}
+
+$("financialType").addEventListener(
+ "change",
+ updateFinancialForm
+);
+
+// FIXED FINANCIAL SAVE HANDLER
+
 $("financialForm").addEventListener("submit",async event=>{
  event.preventDefault();
- if(!requireAdmin()){alert("Admin access required.");return;}
+
+ if(!requireAdmin()){
+  alert("Admin access required.");
+  return;
+ }
+
  const type=$("financialType").value;
  const amount=Number($("financialAmount").value);
  const creatorId=$("financialCreator").value.trim();
  const description=$("financialDescription").value.trim();
  const category=$("financialCategory").value;
- const payoutStatus=$("financialPayoutStatus").value;
- if(!Number.isFinite(amount)||amount<=0){alert("Enter a valid amount greater than zero.");return;}
- if(description.length<2){alert("Enter a transaction description.");return;}
- if((type==="creator_earning"||type==="payout")&&!creatorId){alert("Enter the creator UID for this transaction.");return;}
- if(type==="payout"&&payoutStatus==="paid"&&!confirm("Confirm that this creator payout has genuinely been paid?"))return;
- if(!confirm("Save this financial record for "+money(amount)+"?"))return;
- const button=$("saveFinancialBtn");button.disabled=true;
+
+ const payoutStatus=type==="payout"
+  ?$("financialPayoutStatus").value
+  :"";
+
+ if(!Number.isFinite(amount)||amount<=0){
+  alert("Enter a valid amount greater than zero.");
+  return;
+ }
+
+ if(description.length<2){
+  alert("Enter a transaction description.");
+  return;
+ }
+
+ if(
+  (type==="creator_earning"||type==="payout")
+  &&!creatorId
+ ){
+  alert("Enter the creator UID for this transaction.");
+  return;
+ }
+
+ if(type==="payout"&&payoutStatus==="paid"){
+  if(!confirm(
+   "Confirm that this creator payout has genuinely been paid?"
+  )){
+   return;
+  }
+ }
+
+ if(!confirm(
+  "Save this financial record for "+money(amount)+"?"
+  )){
+  return;
+ }
+
+ const button=$("saveFinancialBtn");
+ button.disabled=true;
+
+ // Every field required by Firestore rules is included.
  const record={
-  type,category,amount,description,
+  type:type,
+  category:category,
+  amount:amount,
+  description:description,
+  creatorId:creatorId,
+  payoutStatus:payoutStatus,
   createdAt:firebase.firestore.FieldValue.serverTimestamp(),
   createdBy:currentAdmin.uid
  };
- if(creatorId)record.creatorId=creatorId;
- if(type==="payout")record.payoutStatus=payoutStatus;
+
  try{
   await db.collection("financialRecords").add(record);
+
   $("financialForm").reset();
-  $("financialType").dispatchEvent(new Event("change"));
+  updateFinancialForm();
+
   alert("Financial record saved successfully.");
+
   await loadFinancialReports();
+
  }catch(error){
-  console.error(error);
-  alert("Could not save financial record: "+error.message);
+  console.error("Financial record error:",error);
+
+  alert(
+   "Could not save financial record: "+error.message
+  );
+
  }finally{
   button.disabled=false;
  }
 });
 
 // VERIFICATION REQUESTS
+
 async function loadRequests(){
  if(!requireAdmin())return;
- requestsBox.replaceChildren();showMessage("Loading pending requests...");
+
+ requestsBox.replaceChildren();
+ showMessage("Loading pending requests...");
+
  try{
-  const snap=await db.collection("verificationRequests").where("status","==","pending").get();
+  const snap=await db.collection("verificationRequests")
+   .where("status","==","pending")
+   .get();
+
   if(!requireAdmin())return;
-  if(snap.empty){showMessage("There are no pending verification requests.");return;}
-  const docs=snap.docs.sort((a,b)=>(a.data().createdAt?.toMillis?.()||0)-(b.data().createdAt?.toMillis?.()||0));
+
+  if(snap.empty){
+   showMessage("There are no pending verification requests.");
+   return;
+  }
+
+  const docs=snap.docs.sort((a,b)=>
+   (a.data().createdAt?.toMillis?.()||0)-
+   (b.data().createdAt?.toMillis?.()||0)
+  );
+
   showMessage("Pending requests: "+docs.length);
+
   docs.forEach(doc=>{
-   const x=doc.data(),card=document.createElement("div");card.className="request";
+   const x=doc.data();
+   const card=document.createElement("div");
+   card.className="request";
+
    card.append(
     makeText("h3","Member verification request"),
     makeText("p","Member UID: "+(x.userId||doc.id)),
@@ -694,145 +1153,364 @@ async function loadRequests(){
     makeText("p","Submitted: "+formatDate(x.createdAt)),
     makeText("p","Status: PENDING","status")
    );
-   const approve=makeText("button","Approve");approve.className="approve";
-   const reject=makeText("button","Reject");reject.className="reject";
-   approve.addEventListener("click",()=>reviewRequest(doc.id,"approved",approve,reject));
-   reject.addEventListener("click",()=>reviewRequest(doc.id,"rejected",approve,reject));
-   card.append(approve,reject);requestsBox.appendChild(card);
+
+   const approve=makeText("button","Approve");
+   approve.className="approve";
+
+   const reject=makeText("button","Reject");
+   reject.className="reject";
+
+   approve.addEventListener(
+    "click",
+    ()=>reviewRequest(doc.id,"approved",approve,reject)
+   );
+
+   reject.addEventListener(
+    "click",
+    ()=>reviewRequest(doc.id,"rejected",approve,reject)
+   );
+
+   card.append(approve,reject);
+   requestsBox.appendChild(card);
   });
- }catch(e){console.error(e);showMessage("Could not load requests: "+e.message,true);}
+
+ }catch(e){
+  console.error(e);
+  showMessage("Could not load requests: "+e.message,true);
+ }
 }
+
 async function reviewRequest(id,decision,approve,reject){
  if(!requireAdmin())return;
- if(!confirm("Are you sure you want to "+decision+" this request?"))return;
- approve.disabled=true;reject.disabled=true;
+
+ if(!confirm("Are you sure you want to "+decision+" this request?")){
+  return;
+ }
+
+ approve.disabled=true;
+ reject.disabled=true;
+
  try{
   await db.collection("verificationRequests").doc(id).update({
    status:decision,
    reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),
    reviewedBy:currentAdmin.uid
   });
+
   alert("Request "+decision+" successfully.");
-  await Promise.all([loadRequests(),loadOverview(),loadAnalytics()]);
- }catch(e){alert("Could not update request: "+e.message);approve.disabled=false;reject.disabled=false;}
+
+  await Promise.all([
+   loadRequests(),
+   loadOverview(),
+   loadAnalytics()
+  ]);
+
+ }catch(e){
+  alert("Could not update request: "+e.message);
+  approve.disabled=false;
+  reject.disabled=false;
+ }
 }
 
 // MEMBERS
+
 async function loadMembers(){
  if(!requireAdmin())return;
+
  $("refreshMembersBtn").disabled=true;
  $("membersList").replaceChildren();
- $("membersMessage").textContent="Loading member profiles and statuses...";
+
+ $("membersMessage").textContent=
+  "Loading member profiles and statuses...";
+
  try{
   const [profiles,statuses]=await Promise.all([
-   db.collection("publicProfiles").get(),db.collection("memberStatus").get()
+   db.collection("publicProfiles").get(),
+   db.collection("memberStatus").get()
   ]);
+
   if(!requireAdmin())return;
-  allMembers=profiles.docs.map(d=>({id:d.id,...d.data()}));
-  memberStatusMap=new Map(statuses.docs.map(d=>[d.id,d.data()]));
-  allMembers.sort((a,b)=>(a.displayName||"").toLowerCase().localeCompare((b.displayName||"").toLowerCase()));
+
+  allMembers=profiles.docs.map(d=>({
+   id:d.id,
+   ...d.data()
+  }));
+
+  memberStatusMap=new Map(
+   statuses.docs.map(d=>[d.id,d.data()])
+  );
+
+  allMembers.sort((a,b)=>
+   (a.displayName||"").toLowerCase().localeCompare(
+    (b.displayName||"").toLowerCase()
+   )
+  );
+
   renderMembers();
- }catch(e){console.error(e);$("membersMessage").textContent="Could not load members: "+e.message;$("membersMessage").className="error";}
- finally{$("refreshMembersBtn").disabled=!requireAdmin();}
+
+ }catch(e){
+  console.error(e);
+
+  $("membersMessage").textContent=
+   "Could not load members: "+e.message;
+
+  $("membersMessage").className="error";
+
+ }finally{
+  $("refreshMembersBtn").disabled=!requireAdmin();
+ }
 }
+
 function renderMembers(){
  if(!requireAdmin())return;
- const box=$("membersList");box.replaceChildren();
+
+ const box=$("membersList");
+ box.replaceChildren();
+
  const term=$("memberSearch").value.trim().toLowerCase();
- const filtered=allMembers.filter(m=>(m.displayName||"").toLowerCase().includes(term)||m.id.toLowerCase().includes(term));
- $("membersMessage").textContent=filtered.length+" member profile(s) found.";
- if(!filtered.length){box.appendChild(makeText("p","No matching members found.","muted"));return;}
+
+ const filtered=allMembers.filter(m=>
+  (m.displayName||"").toLowerCase().includes(term)||
+  m.id.toLowerCase().includes(term)
+ );
+
+ $("membersMessage").textContent=
+  filtered.length+" member profile(s) found.";
+
+ if(!filtered.length){
+  box.appendChild(
+   makeText("p","No matching members found.","muted")
+  );
+  return;
+ }
+
  filtered.forEach(m=>{
-  const status=memberStatusMap.get(m.id),suspended=status?.status==="suspended";
-  const card=document.createElement("div");card.className="member-card";
+  const status=memberStatusMap.get(m.id);
+  const suspended=status?.status==="suspended";
+
+  const card=document.createElement("div");
+  card.className="member-card";
+
   card.append(
    makeText("div",m.displayName||"PENIBON Member","member-name"),
    makeText("p","Member UID: "+m.id,"member-uid"),
    makeText("p","Bio: "+(m.bio||"No bio added.")),
    makeText("p","Joined: "+formatDate(m.createdAt),"muted"),
-   makeText("span",suspended?"SUSPENDED":"ACTIVE","member-status "+(suspended?"suspended-status":"active-status"))
+   makeText(
+    "span",
+    suspended?"SUSPENDED":"ACTIVE",
+    "member-status "+(suspended?"suspended-status":"active-status")
+   )
   );
-  if(suspended&&status.reason)card.appendChild(makeText("p","Suspension reason: "+status.reason,"status-reason"));
-  if(suspended&&status.updatedAt)card.appendChild(makeText("p","Status updated: "+formatDate(status.updatedAt),"muted"));
-  const actions=document.createElement("div");actions.className="actions";
-  const link=document.createElement("a");link.className="action-link";link.href="./profile.html?uid="+encodeURIComponent(m.id);link.textContent="Open Member Profile";actions.appendChild(link);
-  if(m.id===ADMIN_UID)actions.appendChild(makeText("span","Administrator account protected.","success"));
-  else{
-   const btn=makeText("button",suspended?"Reactivate Member":"Suspend Member");
+
+  if(suspended&&status.reason){
+   card.appendChild(
+    makeText("p","Suspension reason: "+status.reason,"status-reason")
+   );
+  }
+
+  if(suspended&&status.updatedAt){
+   card.appendChild(
+    makeText("p","Status updated: "+formatDate(status.updatedAt),"muted")
+   );
+  }
+
+  const actions=document.createElement("div");
+  actions.className="actions";
+
+  const link=document.createElement("a");
+  link.className="action-link";
+  link.href="./profile.html?uid="+encodeURIComponent(m.id);
+  link.textContent="Open Member Profile";
+
+  actions.appendChild(link);
+
+  if(m.id===ADMIN_UID){
+   actions.appendChild(
+    makeText("span","Administrator account protected.","success")
+   );
+  }else{
+   const btn=makeText(
+    "button",
+    suspended?"Reactivate Member":"Suspend Member"
+   );
+
    btn.className=suspended?"reactivate":"suspend";
-   btn.addEventListener("click",()=>changeMemberStatus(m.id,suspended?"active":"suspended",btn));
+
+   btn.addEventListener(
+    "click",
+    ()=>changeMemberStatus(
+     m.id,
+     suspended?"active":"suspended",
+     btn
+    )
+   );
+
    actions.appendChild(btn);
   }
-  card.appendChild(actions);box.appendChild(card);
+
+  card.appendChild(actions);
+  box.appendChild(card);
  });
 }
+
 async function changeMemberStatus(uid,newStatus,button){
- if(!requireAdmin()||uid===ADMIN_UID){alert("This account cannot be suspended.");return;}
+ if(!requireAdmin()||uid===ADMIN_UID){
+  alert("This account cannot be suspended.");
+  return;
+ }
+
  let reason="";
+
  if(newStatus==="suspended"){
   reason=prompt("Enter the reason for suspending this member:");
-  if(reason===null)return;reason=reason.trim();
-  if(!reason||reason.length>500){alert("Enter a reason of 1–500 characters.");return;}
+
+  if(reason===null)return;
+
+  reason=reason.trim();
+
+  if(!reason||reason.length>500){
+   alert("Enter a reason of 1–500 characters.");
+   return;
+  }
+
   if(!confirm("Suspend this member?\n\n"+reason))return;
+
  }else{
   if(!confirm("Reactivate this member?"))return;
+
   reason="Account reactivated by PENIBON administrator.";
  }
+
  button.disabled=true;
+
  try{
   await db.collection("memberStatus").doc(uid).set({
-   status:newStatus,reason,
+   status:newStatus,
+   reason:reason,
    updatedAt:firebase.firestore.FieldValue.serverTimestamp(),
    updatedBy:currentAdmin.uid
   });
-  alert("Member status updated.");
-  await Promise.all([loadMembers(),loadOverview()]);
- }catch(e){alert("Could not update status: "+e.message);button.disabled=false;}
-}
 
-// REFRESH
-async function refreshDashboard(){
- if(!requireAdmin())return;
- [refreshBtn,$("refreshAnalyticsBtn"),$("refreshCreatorReportsBtn"),$("refreshFinancialBtn")].forEach(b=>b.disabled=true);
- try{
+  alert("Member status updated.");
+
   await Promise.all([
-   loadOverview(),loadRequests(),loadMembers(),loadAnalytics(),
-   loadCreatorReports(),loadFinancialReports()
+   loadMembers(),
+   loadOverview()
   ]);
- }finally{
-  [refreshBtn,logoutBtn,$("refreshMembersBtn"),$("refreshAnalyticsBtn"),
-   $("refreshCreatorReportsBtn"),$("refreshFinancialBtn")].forEach(b=>b.disabled=!requireAdmin());
+
+ }catch(e){
+  alert("Could not update status: "+e.message);
+  button.disabled=false;
  }
 }
+
+// REFRESH DASHBOARD
+
+async function refreshDashboard(){
+ if(!requireAdmin())return;
+
+ [
+  refreshBtn,
+  $("refreshAnalyticsBtn"),
+  $("refreshCreatorReportsBtn"),
+  $("refreshFinancialBtn")
+ ].forEach(b=>b.disabled=true);
+
+ try{
+  await Promise.all([
+   loadOverview(),
+   loadRequests(),
+   loadMembers(),
+   loadAnalytics(),
+   loadCreatorReports(),
+   loadFinancialReports()
+  ]);
+
+ }finally{
+  [
+   refreshBtn,
+   logoutBtn,
+   $("refreshMembersBtn"),
+   $("refreshAnalyticsBtn"),
+   $("refreshCreatorReportsBtn"),
+   $("refreshFinancialBtn")
+  ].forEach(b=>{
+   b.disabled=!requireAdmin();
+  });
+ }
+}
+
 refreshBtn.addEventListener("click",refreshDashboard);
-$("refreshAnalyticsBtn").addEventListener("click",loadAnalytics);
-$("refreshCreatorReportsBtn").addEventListener("click",loadCreatorReports);
-$("refreshFinancialBtn").addEventListener("click",loadFinancialReports);
-$("refreshMembersBtn").addEventListener("click",loadMembers);
-$("memberSearch").addEventListener("input",renderMembers);
+
+$("refreshAnalyticsBtn").addEventListener(
+ "click",loadAnalytics
+);
+
+$("refreshCreatorReportsBtn").addEventListener(
+ "click",loadCreatorReports
+);
+
+$("refreshFinancialBtn").addEventListener(
+ "click",loadFinancialReports
+);
+
+$("refreshMembersBtn").addEventListener(
+ "click",loadMembers
+);
+
+$("memberSearch").addEventListener(
+ "input",renderMembers
+);
+
 logoutBtn.addEventListener("click",async()=>{
  if(!requireAdmin()||!confirm("Sign out?"))return;
- try{await auth.signOut();location.href="./account.html";}
- catch(e){alert("Sign out failed: "+e.message);}
+
+ try{
+  await auth.signOut();
+  location.href="./account.html";
+ }catch(e){
+  alert("Sign out failed: "+e.message);
+ }
 });
 
 // AUTHENTICATION
+
 auth.onAuthStateChanged(async user=>{
  $("adminApp").style.display="none";
  $("accessDenied").style.display="none";
+
  currentAdmin=null;
- [refreshBtn,logoutBtn,$("refreshMembersBtn"),$("refreshAnalyticsBtn"),
-  $("refreshCreatorReportsBtn"),$("refreshFinancialBtn")].forEach(b=>b.disabled=true);
+
+ [
+  refreshBtn,
+  logoutBtn,
+  $("refreshMembersBtn"),
+  $("refreshAnalyticsBtn"),
+  $("refreshCreatorReportsBtn"),
+  $("refreshFinancialBtn")
+ ].forEach(b=>b.disabled=true);
+
  if(!user||user.uid!==ADMIN_UID||!user.emailVerified){
-  $("accessDenied").style.display="block";return;
+  $("accessDenied").style.display="block";
+  return;
  }
+
  currentAdmin=user;
+
  $("adminApp").style.display="block";
- $("accountStatus").textContent="Admin account recognized. Access granted.";
+
+ $("accountStatus").textContent=
+  "Admin account recognized. Access granted.";
+
  $("accountStatus").className="success";
  $("adminEmail").textContent=user.email||"";
+
+ updateFinancialForm();
+
  await refreshDashboard();
 });
+
 </script>
 </body>
 </html>
