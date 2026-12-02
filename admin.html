@@ -30,8 +30,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .logout{background:#263c50;color:#fff}
 .suspend{background:#b83245;color:#fff}
 .reactivate{background:#42e8c5;color:#07111f}
-.request,.member-card{border:1px solid #25465b;border-radius:13px;padding:16px;margin-top:13px;background:#102337;overflow-wrap:anywhere}
-.request p,.member-card p{line-height:1.5}
+.request,.member-card,.report-card{border:1px solid #25465b;border-radius:13px;padding:16px;margin-top:13px;background:#102337;overflow-wrap:anywhere}
+.request p,.member-card p,.report-card p{line-height:1.5}
 .status{color:#42e8c5;font-weight:bold}
 .error{color:#ff8294}
 .success{color:#42e8c5}
@@ -59,6 +59,16 @@ a{color:#42d6ff}
 .chart-row{display:grid;grid-template-columns:75px 1fr 35px;gap:10px;align-items:center;margin:13px 0;font-size:13px;color:#a9bdcc}
 .chart-track{height:13px;background:#071827;border-radius:20px;overflow:hidden}
 .chart-fill{height:100%;background:linear-gradient(90deg,#42d6ff,#42e8c5);border-radius:20px;min-width:0}
+.report-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.report-card{margin:0}
+.report-card h3{color:#42e8c5;margin:0 0 10px;font-size:16px}
+.report-card p{margin:7px 0;color:#c3d2dd;font-size:13px}
+.report-rank{color:#42d6ff;font-weight:bold;font-size:19px}
+.report-metric{color:#42e8c5;font-weight:bold}
+.report-card a{display:inline-block;margin-top:9px;text-decoration:none;background:#18364b;padding:9px 12px;border-radius:8px;font-size:12px;font-weight:bold}
+.report-section{margin-top:24px}
+.report-section h3{color:#42d6ff}
+.empty-report{color:#a9bdcc;background:#102337;border-radius:10px;padding:14px}
 footer{color:#829bad;font-size:12px;text-align:center;padding:15px}
 @media(max-width:450px){body{padding:12px}header{padding:18px}.stat{padding:14px}}
 </style>
@@ -75,6 +85,7 @@ footer{color:#829bad;font-size:12px;text-align:center;padding:15px}
 <nav>
 <a href="#overview">Overview</a>
 <a href="#analytics">Analytics</a>
+<a href="#creatorReports">Creator Reports</a>
 <a href="#verification">Verification</a>
 <a href="#members">Manage Members</a>
 <a href="./videos.html">Published Videos</a>
@@ -129,7 +140,6 @@ footer{color:#829bad;font-size:12px;text-align:center;padding:15px}
 <p id="statsMessage" class="muted">Statistics will appear after admin access is confirmed.</p>
 </section>
 
-<!-- ANALYTICS CENTRE -->
 <section id="analytics" class="panel">
 <h2>📊 PENIBON Reports & Analytics</h2>
 <p class="muted">Monitor video activity, engagement, referrals and platform growth.</p>
@@ -147,6 +157,58 @@ footer{color:#829bad;font-size:12px;text-align:center;padding:15px}
 
 <p id="analyticsMessage" class="muted">Analytics have not loaded yet.</p>
 <button class="refresh" id="refreshAnalyticsBtn" disabled>Refresh Analytics</button>
+</section>
+
+<!-- CREATOR PERFORMANCE REPORTS -->
+<section id="creatorReports" class="panel">
+<h2>🏆 PENIBON Creator Performance Reports</h2>
+<p class="muted">Rankings are calculated from your videos, videoViews, likes and comments collections.</p>
+
+<div class="stats">
+<div class="stat"><h3>Creators With Videos</h3><strong id="reportCreators">—</strong><small>Creators with published videos</small></div>
+<div class="stat"><h3>Videos Analysed</h3><strong id="reportVideos">—</strong><small>Published video records</small></div>
+<div class="stat"><h3>Top Video Views</h3><strong id="reportTopViews">—</strong><small>Highest views on one video</small></div>
+<div class="stat"><h3>Average Engagement</h3><strong id="reportEngagement">—</strong><small>Across videos with recorded views</small></div>
+</div>
+
+<p id="creatorReportMessage" class="muted">Waiting for creator reports...</p>
+<button class="refresh" id="refreshCreatorReportsBtn" disabled>Refresh Creator Reports</button>
+
+<div class="report-section">
+<h3>🔥 Top 10 Most-Viewed Videos</h3>
+<div id="topViewedVideos" class="report-grid">
+<p class="empty-report">Reports will appear here.</p>
+</div>
+</div>
+
+<div class="report-section">
+<h3>❤️ Top 10 Most-Liked Videos</h3>
+<div id="topLikedVideos" class="report-grid">
+<p class="empty-report">Reports will appear here.</p>
+</div>
+</div>
+
+<div class="report-section">
+<h3>💬 Top 10 Most-Commented Videos</h3>
+<div id="topCommentedVideos" class="report-grid">
+<p class="empty-report">Reports will appear here.</p>
+</div>
+</div>
+
+<div class="report-section">
+<h3>🌟 Top 10 Creators by Views</h3>
+<div id="topCreators" class="report-grid">
+<p class="empty-report">Reports will appear here.</p>
+</div>
+</div>
+
+<div class="report-section">
+<h3>📈 Creator Performance Table</h3>
+<p class="muted">Views, likes, comments and engagement for each creator.</p>
+<div id="creatorPerformanceList">
+<p class="empty-report">Creator statistics will appear here.</p>
+</div>
+</div>
 </section>
 
 <section id="verification" class="panel">
@@ -244,7 +306,9 @@ function displayCount(id,count){
 }
 
 function requireAdmin(){
-  return !!currentAdmin && currentAdmin.uid===ADMIN_UID;
+  return !!currentAdmin &&
+    currentAdmin.uid===ADMIN_UID &&
+    currentAdmin.emailVerified;
 }
 
 // COLLECTION COUNTS
@@ -378,7 +442,7 @@ function renderGrowthChart(profileSnapshot){
   });
 }
 
-// LOAD ANALYTICS
+// LOAD GENERAL ANALYTICS
 async function loadAnalytics(){
   if(!requireAdmin())return;
 
@@ -402,7 +466,6 @@ async function loadAnalytics(){
   displayCount("analyticsComments",comments?comments.size:null);
   displayCount("analyticsReferrals",referrals?referrals.size:null);
 
-  // Match referred member IDs to approved verification requests.
   if(referrals && approvedRequests){
     const approvedUIDs=new Set();
 
@@ -438,6 +501,361 @@ async function loadAnalytics(){
   $("analyticsMessage").textContent=failed
     ?"Some analytics could not be loaded. N/A means Firestore did not permit that read."
     :"Analytics updated successfully.";
+}
+
+// SAFE REPORT CARD HELPERS
+function clearReport(id){
+  $(id).replaceChildren();
+}
+
+function showEmptyReport(id,text){
+  const box=$(id);
+  box.replaceChildren(makeText("p",text,"empty-report"));
+}
+
+function addReportMetric(card,label,value){
+  const p=document.createElement("p");
+  const strong=document.createElement("strong");
+  strong.className="report-metric";
+  strong.textContent=value;
+  p.append(document.createTextNode(label+": "),strong);
+  card.appendChild(p);
+}
+
+function makeReportCard(rank,title,metrics,videoUrl){
+  const card=document.createElement("div");
+  card.className="report-card";
+
+  const rankElement=makeText("div","#"+rank,"report-rank");
+  const heading=makeText("h3",title||"Untitled video");
+
+  card.append(rankElement,heading);
+
+  metrics.forEach(metric=>{
+    addReportMetric(card,metric.label,metric.value);
+  });
+
+  if(videoUrl){
+    try{
+      const url=new URL(videoUrl);
+      if(url.protocol==="https:" || url.protocol==="http:"){
+        const link=document.createElement("a");
+        link.href=url.href;
+        link.target="_blank";
+        link.rel="noopener noreferrer";
+        link.textContent="Open Video";
+        card.appendChild(link);
+      }
+    }catch(error){
+      console.warn("Invalid video URL in report");
+    }
+  }
+
+  return card;
+}
+
+function formatNumber(number){
+  return Number(number||0).toLocaleString();
+}
+
+function engagementRate(likes,comments,views){
+  if(!views)return 0;
+  return ((likes+comments)/views)*100;
+}
+
+// CREATOR PERFORMANCE REPORTS
+async function loadCreatorReports(){
+  if(!requireAdmin())return;
+
+  const messageBox=$("creatorReportMessage");
+  messageBox.textContent="Loading creator performance reports...";
+
+  $("refreshCreatorReportsBtn").disabled=true;
+
+  const [videosSnapshot,viewsSnapshot,likesSnapshot,
+    commentsSnapshot,profilesSnapshot]=await Promise.all([
+      getAnalyticsCollection("videos"),
+      getAnalyticsCollection("videoViews"),
+      getAnalyticsCollection("likes"),
+      getAnalyticsCollection("comments"),
+      getAnalyticsCollection("publicProfiles")
+    ]);
+
+  if(!requireAdmin())return;
+
+  const snapshots=[
+    videosSnapshot,
+    viewsSnapshot,
+    likesSnapshot,
+    commentsSnapshot,
+    profilesSnapshot
+  ];
+
+  if(snapshots.some(snapshot=>snapshot===null)){
+    messageBox.textContent=
+      "Creator reports could not be fully loaded. Check admin Firestore read permissions for videos, videoViews, likes, comments and publicProfiles.";
+
+    ["topViewedVideos","topLikedVideos","topCommentedVideos",
+      "topCreators","creatorPerformanceList"].forEach(id=>{
+        showEmptyReport(id,"Report unavailable because a collection could not be read.");
+      });
+
+    ["reportCreators","reportVideos","reportTopViews","reportEngagement"]
+      .forEach(id=>displayCount(id,null));
+
+    $("refreshCreatorReportsBtn").disabled=!requireAdmin();
+    return;
+  }
+
+  // Creator profile lookup
+  const profiles=new Map();
+
+  profilesSnapshot.forEach(doc=>{
+    const data=doc.data();
+    profiles.set(doc.id,{
+      name:data.displayName || "PENIBON Member",
+      photoURL:data.photoURL || "",
+      bio:data.bio || ""
+    });
+  });
+
+  // Video lookup
+  const videos=new Map();
+
+  videosSnapshot.forEach(doc=>{
+    const data=doc.data();
+
+    videos.set(doc.id,{
+      id:doc.id,
+      title:data.title || "Untitled video",
+      creatorId:data.creatorId || "",
+      category:data.category || "Other",
+      videoUrl:data.videoUrl || "",
+      createdAt:data.createdAt || null,
+      views:0,
+      likes:0,
+      comments:0
+    });
+  });
+
+  // Count views by video document ID
+  viewsSnapshot.forEach(doc=>{
+    const data=doc.data();
+    const video=videos.get(data.videoId);
+    if(video)video.views++;
+  });
+
+  // Count likes by video document ID
+  likesSnapshot.forEach(doc=>{
+    const data=doc.data();
+    const video=videos.get(data.videoId);
+    if(video)video.likes++;
+  });
+
+  // Count comments by video document ID
+  commentsSnapshot.forEach(doc=>{
+    const data=doc.data();
+    const video=videos.get(data.videoId);
+    if(video)video.comments++;
+  });
+
+  const videoList=Array.from(videos.values());
+
+  // Creator totals
+  const creators=new Map();
+
+  videoList.forEach(video=>{
+    if(!video.creatorId)return;
+
+    if(!creators.has(video.creatorId)){
+      const profile=profiles.get(video.creatorId);
+
+      creators.set(video.creatorId,{
+        id:video.creatorId,
+        name:profile?.name || "PENIBON Member",
+        photoURL:profile?.photoURL || "",
+        videos:0,
+        views:0,
+        likes:0,
+        comments:0
+      });
+    }
+
+    const creator=creators.get(video.creatorId);
+    creator.videos++;
+    creator.views+=video.views;
+    creator.likes+=video.likes;
+    creator.comments+=video.comments;
+  });
+
+  const creatorList=Array.from(creators.values());
+
+  // Overall report statistics
+  const topViews=videoList.reduce(
+    (max,video)=>Math.max(max,video.views),0
+  );
+
+  let totalViews=0;
+  let totalLikes=0;
+  let totalComments=0;
+
+  videoList.forEach(video=>{
+    totalViews+=video.views;
+    totalLikes+=video.likes;
+    totalComments+=video.comments;
+  });
+
+  const overallEngagement=engagementRate(
+    totalLikes,totalComments,totalViews
+  );
+
+  displayCount("reportCreators",creatorList.length);
+  displayCount("reportVideos",videoList.length);
+  displayCount("reportTopViews",topViews);
+
+  $("reportEngagement").textContent=
+    overallEngagement.toFixed(2)+"%";
+
+  // Top 10 most-viewed videos
+  const viewed=[...videoList].sort((a,b)=>b.views-a.views).slice(0,10);
+
+  clearReport("topViewedVideos");
+
+  if(!viewed.length){
+    showEmptyReport("topViewedVideos","No published videos found yet.");
+  }else{
+    viewed.forEach((video,index)=>{
+      const creator=creators.get(video.creatorId);
+      const card=makeReportCard(index+1,video.title,[
+        {label:"Creator",value:creator?.name||"Unknown"},
+        {label:"Views",value:formatNumber(video.views)},
+        {label:"Likes",value:formatNumber(video.likes)},
+        {label:"Comments",value:formatNumber(video.comments)},
+        {label:"Engagement",value:engagementRate(
+          video.likes,video.comments,video.views
+        ).toFixed(2)+"%"}
+      ],video.videoUrl);
+
+      $("topViewedVideos").appendChild(card);
+    });
+  }
+
+  // Top 10 most-liked videos
+  const liked=[...videoList].sort((a,b)=>b.likes-a.likes).slice(0,10);
+
+  clearReport("topLikedVideos");
+
+  if(!liked.length){
+    showEmptyReport("topLikedVideos","No published videos found yet.");
+  }else{
+    liked.forEach((video,index)=>{
+      const creator=creators.get(video.creatorId);
+      const card=makeReportCard(index+1,video.title,[
+        {label:"Creator",value:creator?.name||"Unknown"},
+        {label:"Likes",value:formatNumber(video.likes)},
+        {label:"Views",value:formatNumber(video.views)},
+        {label:"Comments",value:formatNumber(video.comments)}
+      ],video.videoUrl);
+
+      $("topLikedVideos").appendChild(card);
+    });
+  }
+
+  // Top 10 most-commented videos
+  const commented=[...videoList]
+    .sort((a,b)=>b.comments-a.comments).slice(0,10);
+
+  clearReport("topCommentedVideos");
+
+  if(!commented.length){
+    showEmptyReport("topCommentedVideos","No published videos found yet.");
+  }else{
+    commented.forEach((video,index)=>{
+      const creator=creators.get(video.creatorId);
+      const card=makeReportCard(index+1,video.title,[
+        {label:"Creator",value:creator?.name||"Unknown"},
+        {label:"Comments",value:formatNumber(video.comments)},
+        {label:"Views",value:formatNumber(video.views)},
+        {label:"Likes",value:formatNumber(video.likes)}
+      ],video.videoUrl);
+
+      $("topCommentedVideos").appendChild(card);
+    });
+  }
+
+  // Top 10 creators by total views
+  const topCreators=[...creatorList]
+    .sort((a,b)=>b.views-a.views).slice(0,10);
+
+  clearReport("topCreators");
+
+  if(!topCreators.length){
+    showEmptyReport("topCreators","No creators with published videos found.");
+  }else{
+    topCreators.forEach((creator,index)=>{
+      const card=makeReportCard(index+1,creator.name,[
+        {label:"Videos",value:formatNumber(creator.videos)},
+        {label:"Total views",value:formatNumber(creator.views)},
+        {label:"Total likes",value:formatNumber(creator.likes)},
+        {label:"Total comments",value:formatNumber(creator.comments)},
+        {label:"Engagement",value:engagementRate(
+          creator.likes,creator.comments,creator.views
+        ).toFixed(2)+"%"}
+      ],"");
+
+      $("topCreators").appendChild(card);
+    });
+  }
+
+  // Full creator performance list
+  const performance=[...creatorList].sort((a,b)=>b.views-a.views);
+  clearReport("creatorPerformanceList");
+
+  if(!performance.length){
+    showEmptyReport("creatorPerformanceList","No creator performance data available yet.");
+  }else{
+    performance.forEach((creator,index)=>{
+      const card=document.createElement("div");
+      card.className="report-card";
+
+      card.appendChild(makeText(
+        "h3",
+        "#"+(index+1)+" "+creator.name
+      ));
+
+      card.appendChild(makeText(
+        "p",
+        "Creator UID: "+creator.id,
+        "member-uid"
+      ));
+
+      addReportMetric(card,"Published videos",formatNumber(creator.videos));
+      addReportMetric(card,"Total views",formatNumber(creator.views));
+      addReportMetric(card,"Total likes",formatNumber(creator.likes));
+      addReportMetric(card,"Total comments",formatNumber(creator.comments));
+      addReportMetric(
+        card,
+        "Engagement rate",
+        engagementRate(
+          creator.likes,creator.comments,creator.views
+        ).toFixed(2)+"%"
+      );
+
+      const profileLink=document.createElement("a");
+      profileLink.href="./profile.html?uid="+encodeURIComponent(creator.id);
+      profileLink.textContent="Open Creator Profile";
+      card.appendChild(profileLink);
+
+      $("creatorPerformanceList").appendChild(card);
+    });
+  }
+
+  messageBox.textContent=
+    "Creator reports updated successfully. Analysed "+
+    formatNumber(videoList.length)+" videos and "+
+    formatNumber(creatorList.length)+" creators.";
+
+  $("refreshCreatorReportsBtn").disabled=!requireAdmin();
 }
 
 // LOAD VERIFICATION REQUESTS
@@ -724,22 +1142,26 @@ async function refreshDashboard(){
 
   refreshBtn.disabled=true;
   $("refreshAnalyticsBtn").disabled=true;
+  $("refreshCreatorReportsBtn").disabled=true;
 
   try{
     await Promise.all([
       loadOverview(),
       loadRequests(),
       loadMembers(),
-      loadAnalytics()
+      loadAnalytics(),
+      loadCreatorReports()
     ]);
   }finally{
     refreshBtn.disabled=!requireAdmin();
     $("refreshAnalyticsBtn").disabled=!requireAdmin();
+    $("refreshCreatorReportsBtn").disabled=!requireAdmin();
   }
 }
 
 refreshBtn.addEventListener("click",refreshDashboard);
 $("refreshAnalyticsBtn").addEventListener("click",loadAnalytics);
+$("refreshCreatorReportsBtn").addEventListener("click",loadCreatorReports);
 $("memberSearch").addEventListener("input",renderMembers);
 $("refreshMembersBtn").addEventListener("click",loadMembers);
 
@@ -769,6 +1191,7 @@ auth.onAuthStateChanged(async user=>{
   logoutBtn.disabled=true;
   $("refreshMembersBtn").disabled=true;
   $("refreshAnalyticsBtn").disabled=true;
+  $("refreshCreatorReportsBtn").disabled=true;
 
   if(!user || user.uid!==ADMIN_UID || !user.emailVerified){
     accessDenied.style.display="block";
@@ -786,6 +1209,7 @@ auth.onAuthStateChanged(async user=>{
   logoutBtn.disabled=false;
   $("refreshMembersBtn").disabled=false;
   $("refreshAnalyticsBtn").disabled=false;
+  $("refreshCreatorReportsBtn").disabled=false;
 
   try{
     await refreshDashboard();
