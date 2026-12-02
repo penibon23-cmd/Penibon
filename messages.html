@@ -1,0 +1,552 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07111f">
+<title>PENIBON | Messages</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#07111f;
+ color:white;
+}
+header{
+ padding:17px;
+ background:#101d30;
+ border-bottom:1px solid #263b50;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+.logo{font-size:23px;font-weight:bold;color:#42e8c5}
+header a{color:#42d6ff;text-decoration:none}
+.container{max-width:1000px;margin:auto;padding:15px}
+h2{margin:10px 0 15px}
+.panel{
+ background:#101d30;
+ border:1px solid #263b50;
+ border-radius:14px;
+ padding:15px;
+ margin-bottom:15px;
+}
+input{
+ width:100%;
+ padding:13px;
+ border-radius:9px;
+ border:1px solid #344a60;
+ background:#07111f;
+ color:white;
+ outline:none;
+ font-size:15px;
+}
+button{
+ border:0;
+ padding:12px 15px;
+ border-radius:9px;
+ background:#42e8c5;
+ color:#07111f;
+ font-weight:bold;
+ cursor:pointer;
+}
+button:disabled{opacity:.5}
+.searchrow{display:flex;gap:8px}
+.searchrow input{flex:1;min-width:0}
+.member,.chat{
+ padding:12px;
+ border-bottom:1px solid #263b50;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+}
+.member:last-child,.chat:last-child{border:0}
+.member button,.chat button{
+ padding:9px 12px;
+}
+.small{font-size:12px;color:#9eb2c7}
+#chatArea{display:none}
+#messages{
+ height:380px;
+ overflow-y:auto;
+ display:flex;
+ flex-direction:column;
+ gap:10px;
+ padding:10px 0;
+}
+.bubble{
+ max-width:82%;
+ padding:11px 13px;
+ border-radius:13px;
+ background:#20334a;
+ overflow-wrap:anywhere;
+}
+.mine{
+ align-self:flex-end;
+ background:#075c54;
+}
+.theirs{align-self:flex-start}
+.bubble .small{margin-top:6px}
+.sendrow{display:flex;gap:8px}
+.sendrow input{flex:1;min-width:0}
+#status{color:#42e8c5;font-size:13px;margin-top:10px}
+.empty{color:#9eb2c7;text-align:center;padding:20px}
+.back{
+ background:#20334a;
+ color:white;
+ margin-bottom:12px;
+}
+@media(max-width:600px){
+ .container{padding:10px}
+ #messages{height:55vh}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">PENIBON</div>
+ <a href="dashboard.html">Dashboard</a>
+</header>
+
+<div class="container">
+
+ <h2>💬 Messages</h2>
+
+ <div class="panel">
+  <h3>Find people</h3>
+  <div class="searchrow">
+   <input id="searchInput"
+    placeholder="Search members by name...">
+   <button onclick="searchPeople()">Search</button>
+  </div>
+  <div id="searchResults">
+   <div class="empty">Search for PENIBON members.</div>
+  </div>
+ </div>
+
+ <div class="panel" id="chatListPanel">
+  <h3>Your conversations</h3>
+  <div id="chatList">
+   <div class="empty">Loading conversations...</div>
+  </div>
+ </div>
+
+ <div class="panel" id="chatArea">
+  <button class="back" onclick="closeChat()">← Back to conversations</button>
+  <h3 id="chatTitle">Conversation</h3>
+  <div class="small" id="chatStatus">Private conversation</div>
+
+  <div id="messages">
+   <div class="empty">Loading messages...</div>
+  </div>
+
+  <div class="sendrow">
+   <input id="messageInput"
+    maxlength="2000"
+    placeholder="Write a message..."
+    onkeydown="if(event.key==='Enter')sendMessage()">
+   <button id="sendButton" onclick="sendMessage()">Send</button>
+  </div>
+ </div>
+
+ <div id="status"></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+const firebaseConfig={
+ apiKey:"AIzaSyBjN2BDH1ol2ziowFQegJRnyZINCZhijHU",
+ authDomain:"penibon-b9f0f.firebaseapp.com",
+ projectId:"penibon-b9f0f",
+ storageBucket:"penibon-b9f0f.firebasestorage.app",
+ messagingSenderId:"770060676311",
+ appId:"1:770060676311:web:7b8ef4506e64465d1e1492"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const auth=firebase.auth();
+const db=firebase.firestore();
+const serverTime=firebase.firestore.FieldValue.serverTimestamp;
+
+let currentUser=null;
+let currentChatId=null;
+let currentRecipient=null;
+let currentRecipientName="";
+let chatListener=null;
+let messageListener=null;
+let chatCache=[];
+
+const $=id=>document.getElementById(id);
+
+function showStatus(message){
+ $("status").textContent=message;
+}
+
+function escapeHTML(value){
+ return String(value||"").replace(/[&<>"']/g,char=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#039;"
+ }[char]));
+}
+
+auth.onAuthStateChanged(async user=>{
+ if(!user){
+  showStatus("Please sign in to use PENIBON Messages.");
+  $("chatList").innerHTML=
+   '<div class="empty">Sign in to continue.</div>';
+  return;
+ }
+
+ currentUser=user;
+
+ try{
+  const statusDoc=await db.collection("memberStatus")
+   .doc(user.uid).get();
+
+  if(statusDoc.exists &&
+     statusDoc.data().status==="suspended"){
+   showStatus("Your account is suspended.");
+   return;
+  }
+
+  showStatus("Welcome to PENIBON Messages ❤️");
+  loadChats();
+
+ }catch(error){
+  console.error(error);
+  showStatus("Unable to verify your account.");
+ }
+});
+
+function chatIdFor(uid1,uid2){
+ return [uid1,uid2].sort().join("__");
+}
+
+async function getProfile(uid){
+ const doc=await db.collection("publicProfiles")
+  .doc(uid).get();
+
+ if(!doc.exists){
+  return {displayName:"PENIBON Member"};
+ }
+
+ return doc.data();
+}
+
+// =====================================
+// SEARCH MEMBERS
+// =====================================
+
+async function searchPeople(){
+ if(!currentUser)return;
+
+ const term=$("searchInput").value.trim().toLowerCase();
+
+ if(!term){
+  showStatus("Enter a member name to search.");
+  return;
+ }
+
+ $("searchResults").innerHTML=
+  '<div class="empty">Searching...</div>';
+
+ try{
+  const snapshot=await db.collection("publicProfiles").get();
+
+  const results=[];
+
+  snapshot.forEach(doc=>{
+   if(doc.id===currentUser.uid)return;
+
+   const data=doc.data();
+   const name=(data.displayName||"").toLowerCase();
+
+   if(name.includes(term)){
+    results.push({
+     uid:doc.id,
+     name:data.displayName||"PENIBON Member"
+    });
+   }
+  });
+
+  if(!results.length){
+   $("searchResults").innerHTML=
+    '<div class="empty">No members found.</div>';
+   return;
+  }
+
+  $("searchResults").innerHTML=results.slice(0,30)
+   .map(person=>`
+    <div class="member">
+     <div>
+      <strong>${escapeHTML(person.name)}</strong>
+      <div class="small">PENIBON member</div>
+     </div>
+     <button onclick="startChat('${person.uid}')">
+      Message
+     </button>
+    </div>
+   `).join("");
+
+ }catch(error){
+  console.error(error);
+  showStatus("Search failed. Please try again.");
+ }
+}
+
+// =====================================
+// START CONVERSATION
+// =====================================
+
+async function startChat(uid){
+ if(!currentUser || uid===currentUser.uid)return;
+
+ try{
+  const chatId=chatIdFor(currentUser.uid,uid);
+  const chatRef=db.collection("chats").doc(chatId);
+  const existing=await chatRef.get();
+
+  if(!existing.exists){
+   await chatRef.set({
+    participants:[currentUser.uid,uid],
+    createdAt:serverTime(),
+    lastMessage:"",
+    lastMessageAt:serverTime(),
+    lastSenderId:""
+   });
+  }
+
+  currentRecipient=uid;
+
+  const profile=await getProfile(uid);
+  currentRecipientName=profile.displayName||"PENIBON Member";
+
+  openChat(chatId,uid,currentRecipientName);
+
+ }catch(error){
+  console.error(error);
+  showStatus("Unable to start conversation: "+error.message);
+ }
+}
+
+// =====================================
+// LOAD CONVERSATIONS
+// =====================================
+
+function loadChats(){
+ if(chatListener)chatListener();
+
+ chatListener=db.collection("chats")
+  .where("participants","array-contains",currentUser.uid)
+  .onSnapshot(async snapshot=>{
+
+   const chats=snapshot.docs.map(doc=>({
+    id:doc.id,
+    ...doc.data()
+   }));
+
+   chats.sort((a,b)=>{
+    const ta=a.lastMessageAt?.toMillis?.()||0;
+    const tb=b.lastMessageAt?.toMillis?.()||0;
+    return tb-ta;
+   });
+
+   chatCache=chats;
+
+   if(!chats.length){
+    $("chatList").innerHTML=
+     '<div class="empty">No conversations yet. Find someone to message!</div>';
+    return;
+   }
+
+   const html=[];
+
+   for(const chat of chats){
+    const other=(chat.participants||[])
+     .find(uid=>uid!==currentUser.uid);
+
+    if(!other)continue;
+
+    let profile={displayName:"PENIBON Member"};
+
+    try{
+     profile=await getProfile(other);
+    }catch(error){
+     console.error(error);
+    }
+
+    html.push(`
+     <div class="chat">
+      <div>
+       <strong>${escapeHTML(profile.displayName||"PENIBON Member")}</strong>
+       <div class="small">
+        ${escapeHTML(chat.lastMessage||"Start a conversation")}
+       </div>
+      </div>
+      <button onclick="openChat('${chat.id}','${other}',
+       '${escapeHTML(profile.displayName||"PENIBON Member")}')">
+       Open
+      </button>
+     </div>
+    `);
+   }
+
+   $("chatList").innerHTML=html.join("")||
+    '<div class="empty">No conversations found.</div>';
+
+  },error=>{
+   console.error(error);
+   showStatus("Unable to load conversations.");
+  });
+}
+
+// =====================================
+// OPEN CHAT
+// =====================================
+
+function openChat(chatId,recipientId,recipientName){
+ currentChatId=chatId;
+ currentRecipient=recipientId;
+ currentRecipientName=recipientName;
+
+ $("chatTitle").textContent=recipientName;
+ $("chatArea").style.display="block";
+ $("chatListPanel").style.display="none";
+ $("chatArea").scrollIntoView({behavior:"smooth"});
+
+ if(messageListener)messageListener();
+
+ messageListener=db.collection("messages")
+  .where("chatId","==",chatId)
+  .orderBy("createdAt","asc")
+  .onSnapshot(async snapshot=>{
+
+   const html=[];
+
+   for(const doc of snapshot.docs){
+    const message=doc.data();
+    const mine=message.senderId===currentUser.uid;
+
+    const time=message.createdAt?.toDate
+     ?message.createdAt.toDate().toLocaleString()
+     :"Sending...";
+
+    html.push(`
+     <div class="bubble ${mine?"mine":"theirs"}">
+      ${escapeHTML(message.text)}
+      <div class="small">
+       ${escapeHTML(time)}
+       ${mine?(message.read?" • Read":" • Sent"):""}
+      </div>
+     </div>
+    `);
+
+    if(!mine &&
+       message.recipientId===currentUser.uid &&
+       message.read===false){
+     doc.ref.update({read:true}).catch(console.error);
+    }
+   }
+
+   $("messages").innerHTML=html.join("")||
+    '<div class="empty">Say hello! 👋</div>';
+
+   $("messages").scrollTop=$("messages").scrollHeight;
+
+  },error=>{
+   console.error(error);
+   showStatus("Unable to load messages. Check Firestore permissions.");
+  });
+}
+
+// =====================================
+// SEND MESSAGE
+// =====================================
+
+async function sendMessage(){
+ if(!currentUser || !currentChatId || !currentRecipient)return;
+
+ const text=$("messageInput").value.trim();
+
+ if(!text)return;
+
+ const button=$("sendButton");
+ button.disabled=true;
+
+ try{
+  const chatRef=db.collection("chats").doc(currentChatId);
+  const chatDoc=await chatRef.get();
+
+  if(!chatDoc.exists){
+   throw new Error("Conversation does not exist.");
+  }
+
+  const participants=chatDoc.data().participants||[];
+
+  if(!participants.includes(currentUser.uid) ||
+     !participants.includes(currentRecipient)){
+   throw new Error("You are not allowed to message this user.");
+  }
+
+  $("messageInput").value="";
+
+  await db.collection("messages").add({
+   chatId:currentChatId,
+   senderId:currentUser.uid,
+   recipientId:currentRecipient,
+   text:text,
+   createdAt:serverTime(),
+   read:false
+  });
+
+  await chatRef.update({
+   lastMessage:text,
+   lastMessageAt:serverTime(),
+   lastSenderId:currentUser.uid
+  });
+
+  showStatus("Message sent ❤️");
+
+ }catch(error){
+  console.error(error);
+  $("messageInput").value=text;
+  showStatus("Message failed: "+error.message);
+ }finally{
+  button.disabled=false;
+ }
+}
+
+// =====================================
+// CLOSE CHAT
+// =====================================
+
+function closeChat(){
+ if(messageListener){
+  messageListener();
+  messageListener=null;
+ }
+
+ currentChatId=null;
+ currentRecipient=null;
+
+ $("chatArea").style.display="none";
+ $("chatListPanel").style.display="block";
+ $("messages").innerHTML="";
+}
+
+</script>
+</body>
+</html>
