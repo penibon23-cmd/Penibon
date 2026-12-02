@@ -22,16 +22,9 @@ header{
   text-align:center;
 }
 
-header h1{
-  color:#48d6c5;
-  margin:0;
-}
+header h1{color:#48d6c5;margin:0}
 
-.container{
-  max-width:900px;
-  margin:auto;
-  padding:18px;
-}
+.container{max-width:900px;margin:auto;padding:18px}
 
 .card{
   background:#151d35;
@@ -80,20 +73,10 @@ button,.action{
   text-decoration:none;
 }
 
-button:disabled{
-  opacity:.6;
-  cursor:wait;
-}
+button:disabled{opacity:.6;cursor:wait}
 
-.secondary{
-  background:#293653;
-  color:white;
-}
-
-.logout{
-  background:#a83245;
-  color:white;
-}
+.secondary{background:#293653;color:white}
+.logout{background:#a83245;color:white}
 
 .email,.small{color:#aab6ce}
 .email{overflow-wrap:anywhere}
@@ -110,15 +93,9 @@ input,textarea{
   font-size:15px;
 }
 
-textarea{
-  min-height:90px;
-  resize:vertical;
-}
+textarea{min-height:90px;resize:vertical}
 
-label{
-  display:block;
-  font-weight:bold;
-}
+label{display:block;font-weight:bold}
 
 .profile{
   display:flex;
@@ -136,10 +113,7 @@ label{
   background:#293653;
 }
 
-.profile-name{
-  font-size:23px;
-  font-weight:bold;
-}
+.profile-name{font-size:23px;font-weight:bold}
 
 .profile-stats{
   display:grid;
@@ -195,15 +169,8 @@ nav a{
   text-align:center;
 }
 
-.creator-message h3{
-  color:#48d6c5;
-  margin-top:0;
-}
-
-.creator-message p{
-  margin-bottom:0;
-  line-height:1.7;
-}
+.creator-message h3{color:#48d6c5;margin-top:0}
+.creator-message p{margin-bottom:0;line-height:1.7}
 
 .notification-link{position:relative}
 
@@ -225,8 +192,6 @@ nav a{
 
 .notification-badge:empty{display:none}
 
-/* MEMBER VERIFICATION */
-
 .verification-status{
   background:#202c49;
   border:1px solid #48d6c5;
@@ -235,24 +200,37 @@ nav a{
   margin-bottom:18px;
 }
 
-.verification-status h3{
-  color:#48d6c5;
-  margin-top:0;
+.verification-status h3{color:#48d6c5;margin-top:0}
+
+.verified{color:#42e8c5;font-weight:bold}
+.pending{color:#ffd166;font-weight:bold}
+.not-verified{color:#ff8795;font-weight:bold}
+
+/* ADMIN CONTROL CENTRE */
+
+.admin-card{
+  background:linear-gradient(135deg,#102d40,#151d35);
+  border:1px solid #42e8c5;
+  border-radius:15px;
+  padding:20px;
+  margin-bottom:18px;
 }
 
-.verified{
+.admin-card h2{color:#42e8c5}
+
+.admin-label{
+  display:inline-block;
+  background:#163f45;
   color:#42e8c5;
+  padding:6px 11px;
+  border-radius:20px;
+  font-size:12px;
   font-weight:bold;
 }
 
-.pending{
-  color:#ffd166;
-  font-weight:bold;
-}
-
-.not-verified{
-  color:#ff8795;
-  font-weight:bold;
+.admin-action{
+  background:#42e8c5;
+  color:#07131c;
 }
 
 </style>
@@ -286,6 +264,25 @@ class="action"
 href="./verification.html"
 style="display:none">
 Complete Member Verification
+</a>
+
+</div>
+
+<!-- ADMIN CONTROL CENTRE -->
+
+<div class="admin-card" id="adminControlCard" style="display:none">
+
+<span class="admin-label">AUTHORIZED ADMIN</span>
+
+<h2>🛡️ PENIBON Admin Control Centre</h2>
+
+<p>
+Welcome to your PENIBON administration area.
+Manage member verification and monitor your platform.
+</p>
+
+<a class="action admin-action" href="./admin.html">
+Open Admin Control Centre →
 </a>
 
 </div>
@@ -410,15 +407,12 @@ when the programme is funded.
 </div>
 
 <div class="creator-message">
-
 <h3>🌟 Keep Growing with PENIBON!</h3>
-
 <p>
 The more followers you gain, the more views you can attract,
 and the more money you can earn.
 Keep creating, keep growing, and keep shining with PENIBON! 🩵
 </p>
-
 </div>
 
 <p class="small">
@@ -464,15 +458,12 @@ Creator earnings and withdrawals will be connected when the payment system is de
 </div>
 
 <div class="stat" style="margin-top:14px">
-
 <h3>Successful Referral Reward</h3>
 <div class="amount">KSh 20</div>
-
 <p class="small">
 For each genuine new user who registers and completes phone
 and identity verification, subject to programme terms and funding.
 </p>
-
 </div>
 
 <div class="stat" style="margin-top:14px">
@@ -483,20 +474,11 @@ and identity verification, subject to programme terms and funding.
 Invite friends to join PENIBON using your personal link.
 </p>
 
-<input
-id="referralLink"
-type="text"
-readonly
-value="Generating your link..."
-aria-label="Your personal referral link">
+<input id="referralLink" type="text" readonly
+value="Generating your link..." aria-label="Your personal referral link">
 
-<button id="copyReferralButton">
-📋 Copy Referral Link
-</button>
-
-<button id="shareReferralButton" class="secondary">
-💬 Share on WhatsApp
-</button>
+<button id="copyReferralButton">📋 Copy Referral Link</button>
+<button id="shareReferralButton" class="secondary">💬 Share on WhatsApp</button>
 
 <p id="referralMessage" class="small"></p>
 <p id="referralStatsMessage" class="small"></p>
@@ -579,6 +561,8 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
+const ADMIN_UID = "gqv9QYEqhKSpKgXYaBLXLyYUgqq2";
+
 let currentUser = null;
 let selectedPhoto = null;
 let savedBio = "";
@@ -611,9 +595,7 @@ async function loadMemberVerification(){
   try{
 
     const verificationRef = doc(
-      db,
-      "verificationRequests",
-      currentUser.uid
+      db,"verificationRequests",currentUser.uid
     );
 
     const verificationSnapshot = await getDoc(verificationRef);
@@ -686,9 +668,7 @@ function startVerificationListener(){
   }
 
   const verificationRef = doc(
-    db,
-    "verificationRequests",
-    currentUser.uid
+    db,"verificationRequests",currentUser.uid
   );
 
   unsubscribeVerification = onSnapshot(
@@ -748,7 +728,7 @@ function startVerificationListener(){
 
       console.error("Live verification listener error:",error);
 
-      statusElement.textContent =
+      $("memberVerificationStatus").textContent =
         "Could not load verification status. Please refresh.";
 
     }
@@ -760,10 +740,7 @@ function startVerificationListener(){
 
 function createReferralLink(){
 
-  const referralURL = new URL(
-    "./account.html",
-    window.location.href
-  );
+  const referralURL = new URL("./account.html",window.location.href);
 
   referralURL.searchParams.set("ref",currentUser.uid);
 
@@ -830,10 +807,6 @@ async function loadReferralStats(){
     const referralsSnapshot = await getDocs(referralsQuery);
 
     const total = referralsSnapshot.size;
-
-    // Do not automatically count a registration as verified.
-    // Referral rewards are not yet connected to payments.
-
     let verified = 0;
 
     for(const referralDoc of referralsSnapshot.docs){
@@ -857,12 +830,11 @@ async function loadReferralStats(){
     }
 
     const pending = total - verified;
-    const earnings = 0;
 
     $("totalReferrals").textContent = total;
     $("pendingReferrals").textContent = pending;
     $("verifiedReferrals").textContent = verified;
-    $("referralEarnings").textContent = "KSh " + earnings;
+    $("referralEarnings").textContent = "KSh 0";
 
     $("referralStatsMessage").textContent =
       "Your referral statistics have been updated successfully. 🩵";
@@ -899,9 +871,7 @@ function displayProfile(){
     currentUser.photoURL ||
     "https://placehold.co/200x200/293653/ffffff?text=PROFILE";
 
-  $("nameInput").value =
-    currentUser.displayName || "";
-
+  $("nameInput").value = currentUser.displayName || "";
   $("bioInput").value = savedBio;
 
 }
@@ -912,10 +882,10 @@ async function syncPublicProfile(){
   const publicSnapshot = await getDoc(publicRef);
 
   const publicData = {
-    displayName: currentUser.displayName || "PENIBON User",
-    bio: savedBio || "",
-    photoURL: currentUser.photoURL || "",
-    updatedAt: serverTimestamp()
+    displayName:currentUser.displayName || "PENIBON User",
+    bio:savedBio || "",
+    photoURL:currentUser.photoURL || "",
+    updatedAt:serverTimestamp()
   };
 
   if(!publicSnapshot.exists()){
@@ -953,7 +923,7 @@ async function loadFollowCounts(){
 
 }
 
-/* LOAD CREATOR VIDEO AND VIEW COUNTS */
+/* CREATOR VIDEO AND VIEW COUNTS */
 
 async function loadCreatorStats(){
 
@@ -978,11 +948,8 @@ async function loadCreatorStats(){
         getDocs(myViewsQuery)
       ]);
 
-    $("myVideosCount").textContent =
-      videosSnapshot.size;
-
-    $("creatorTotalViews").textContent =
-      viewsSnapshot.size;
+    $("myVideosCount").textContent = videosSnapshot.size;
+    $("creatorTotalViews").textContent = viewsSnapshot.size;
 
   }catch(error){
 
@@ -1106,12 +1073,18 @@ onAuthStateChanged(auth,async user=>{
       unsubscribeVerification = null;
     }
 
-    window.location.replace("account.html");
+    window.location.replace("./account.html");
     return;
 
   }
 
   currentUser = user;
+
+  // ADMIN CONTROL CENTRE CONNECTION
+  // The shortcut is visible only to your authorized admin UID.
+
+  $("adminControlCard").style.display =
+    user.uid === ADMIN_UID ? "block" : "none";
 
   $("loading").style.display = "block";
   $("dashboard").style.display = "none";
@@ -1119,11 +1092,9 @@ onAuthStateChanged(auth,async user=>{
   try{
 
     await loadProfile();
-
     await loadMemberVerification();
 
     startVerificationListener();
-
     startNotificationBadge(user);
 
     $("loading").style.display = "none";
@@ -1213,11 +1184,9 @@ $("photoInput").addEventListener("change",event=>{
       canvas.height = height;
 
       const ctx = canvas.getContext("2d");
-
       ctx.drawImage(image,0,0,width,height);
 
       selectedPhoto = canvas.toDataURL("image/jpeg",0.75);
-
       $("profilePicture").src = selectedPhoto;
 
     };
@@ -1252,9 +1221,7 @@ $("saveProfile").addEventListener("click",async()=>{
 
   try{
 
-    await updateProfile(currentUser,{
-      displayName:name
-    });
+    await updateProfile(currentUser,{displayName:name});
 
     await setDoc(userDocument(),{
       displayName:name,
@@ -1313,7 +1280,7 @@ $("logoutButton").addEventListener("click",async()=>{
 
     await signOut(auth);
 
-    window.location.replace("account.html");
+    window.location.replace("./account.html");
 
   }catch(error){
 
