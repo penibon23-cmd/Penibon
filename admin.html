@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07111f">
 <title>PENIBON | Admin Control Centre</title>
 
 <style>
@@ -60,6 +61,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .approve{background:#42e8c5;color:#07111f}
 .reject{background:#ff647c;color:#fff}
 .logout{background:#263c50;color:#fff}
+.suspend{background:#b83245;color:#fff}
+.reactivate{background:#42e8c5;color:#07111f}
 
 .request,.member-card{
   border:1px solid #25465b;border-radius:13px;
@@ -129,6 +132,36 @@ a{color:#42d6ff}
   border-radius:8px;
   font-size:13px;
   font-weight:bold;
+}
+
+.member-actions button{margin:0}
+
+.member-status{
+  display:inline-block;
+  padding:7px 12px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:bold;
+  margin:8px 0;
+}
+
+.active-status{
+  color:#42e8c5;
+  background:#123b34;
+  border:1px solid #287b68;
+}
+
+.suspended-status{
+  color:#ff8294;
+  background:#451e2a;
+  border:1px solid #a83b53;
+}
+
+.status-reason{
+  color:#ffbdc8;
+  font-size:13px;
+  line-height:1.5;
+  overflow-wrap:anywhere;
 }
 
 footer{color:#829bad;font-size:12px;text-align:center;padding:15px}
@@ -207,7 +240,6 @@ footer{color:#829bad;font-size:12px;text-align:center;padding:15px}
   <h2>Platform Overview</h2>
 
   <div class="stats">
-
     <div class="stat">
       <h3>Member Profiles</h3>
       <strong id="totalMembers">—</strong>
@@ -238,6 +270,11 @@ footer{color:#829bad;font-size:12px;text-align:center;padding:15px}
       <small>Videos collection</small>
     </div>
 
+    <div class="stat">
+      <h3>Suspended Members</h3>
+      <strong id="suspendedCount">—</strong>
+      <small>Suspension records</small>
+    </div>
   </div>
 
   <p id="statsMessage" class="muted">
@@ -262,7 +299,7 @@ footer{color:#829bad;font-size:12px;text-align:center;padding:15px}
   <h2>Manage Members 👥</h2>
 
   <p class="muted">
-    Search and open individual PENIBON member profiles.
+    Search members, open profiles and manage account status.
   </p>
 
   <input
@@ -292,6 +329,12 @@ footer{color:#829bad;font-size:12px;text-align:center;padding:15px}
     A submitted phone number alone does not prove phone ownership
     or identity. Only approve a request after the required checks
     have genuinely been completed.
+
+    <br><br>
+
+    Member suspension currently records account status in Firestore.
+    Website-wide access enforcement is a separate step and is not
+    yet active.
   </div>
 </div>
 
@@ -339,6 +382,7 @@ const logoutBtn = $("logoutBtn");
 
 let currentAdmin = null;
 let allMembers = [];
+let memberStatusMap = new Map();
 
 function showMessage(text, isError=false){
   message.textContent = text;
@@ -396,7 +440,8 @@ async function loadOverview(){
     getRequestCount("pending"),
     getRequestCount("approved"),
     getRequestCount("rejected"),
-    getCollectionCount("videos")
+    getCollectionCount("videos"),
+    getSuspendedCount()
   ]);
 
   displayCount("totalMembers", results[0]);
@@ -404,10 +449,22 @@ async function loadOverview(){
   displayCount("approvedCount", results[2]);
   displayCount("rejectedCount", results[3]);
   displayCount("totalVideos", results[4]);
+  displayCount("suspendedCount", results[5]);
 
   $("statsMessage").textContent = results.some(value => value === null)
     ? "Some statistics could not be loaded. Check Firestore permissions."
     : "Platform statistics updated successfully.";
+}
+
+async function getSuspendedCount(){
+  try{
+    const snapshot = await db.collection("memberStatus")
+      .where("status", "==", "suspended").get();
+    return snapshot.size;
+  }catch(error){
+    console.warn("Could not count suspended members", error);
+    return null;
+  }
 }
 
 // LOAD VERIFICATION REQUESTS
@@ -509,7 +566,7 @@ async function reviewRequest(requestId, decision, approveBtn, rejectBtn){
   }
 }
 
-// MANAGE MEMBERS
+// LOAD MEMBER PROFILES AND STATUS RECORDS
 async function loadMembers(){
 
   if(!currentAdmin) return;
@@ -520,16 +577,25 @@ async function loadMembers(){
 
   refreshMembersBtn.disabled = true;
   membersList.replaceChildren();
-  membersMessage.textContent = "Loading member profiles...";
+  membersMessage.textContent = "Loading member profiles and account statuses...";
 
   try{
 
-    const snapshot = await db.collection("publicProfiles").get();
+    const [profilesSnapshot, statusSnapshot] = await Promise.all([
+      db.collection("publicProfiles").get(),
+      db.collection("memberStatus").get()
+    ]);
 
-    allMembers = snapshot.docs.map(doc=>({
+    allMembers = profilesSnapshot.docs.map(doc=>({
       id: doc.id,
       ...doc.data()
     }));
+
+    memberStatusMap = new Map();
+
+    statusSnapshot.docs.forEach(doc=>{
+      memberStatusMap.set(doc.id, doc.data());
+    });
 
     allMembers.sort((a,b)=>{
       const nameA = (a.displayName || "").toLowerCase();
@@ -543,7 +609,7 @@ async function loadMembers(){
 
     console.error(error);
     membersMessage.textContent =
-      "Could not load members: " + error.message;
+      "Could not load members or statuses: " + error.message;
 
     membersMessage.className = "error";
 
@@ -554,6 +620,7 @@ async function loadMembers(){
   }
 }
 
+// RENDER MEMBER CARDS
 function renderMembers(){
 
   const membersList = $("membersList");
@@ -587,6 +654,9 @@ function renderMembers(){
     const card = document.createElement("div");
     card.className = "member-card";
 
+    const memberStatus = memberStatusMap.get(member.id);
+    const isSuspended = memberStatus?.status === "suspended";
+
     card.appendChild(makeText(
       "div",
       member.displayName || "PENIBON Member",
@@ -611,6 +681,28 @@ function renderMembers(){
       "muted"
     ));
 
+    card.appendChild(makeText(
+      "span",
+      isSuspended ? "SUSPENDED" : "ACTIVE",
+      "member-status " + (isSuspended ? "suspended-status" : "active-status")
+    ));
+
+    if(isSuspended && memberStatus.reason){
+      card.appendChild(makeText(
+        "p",
+        "Suspension reason: " + memberStatus.reason,
+        "status-reason"
+      ));
+    }
+
+    if(isSuspended && memberStatus.updatedAt){
+      card.appendChild(makeText(
+        "p",
+        "Status updated: " + formatDate(memberStatus.updatedAt),
+        "muted"
+      ));
+    }
+
     const actions = document.createElement("div");
     actions.className = "member-actions";
 
@@ -619,14 +711,129 @@ function renderMembers(){
     profileLink.textContent = "Open Member Profile";
 
     actions.appendChild(profileLink);
-    card.appendChild(actions);
 
+    if(member.id === ADMIN_UID){
+
+      actions.appendChild(makeText(
+        "span",
+        "Your administrator account is protected.",
+        "success"
+      ));
+
+    }else if(isSuspended){
+
+      const reactivateBtn = makeText("button", "Reactivate Member");
+      reactivateBtn.className = "reactivate";
+      reactivateBtn.type = "button";
+
+      reactivateBtn.addEventListener("click", ()=>{
+        changeMemberStatus(member.id, "active", reactivateBtn);
+      });
+
+      actions.appendChild(reactivateBtn);
+
+    }else{
+
+      const suspendBtn = makeText("button", "Suspend Member");
+      suspendBtn.className = "suspend";
+      suspendBtn.type = "button";
+
+      suspendBtn.addEventListener("click", ()=>{
+        changeMemberStatus(member.id, "suspended", suspendBtn);
+      });
+
+      actions.appendChild(suspendBtn);
+    }
+
+    card.appendChild(actions);
     membersList.appendChild(card);
   });
 }
 
-$("memberSearch").addEventListener("input", renderMembers);
-$("refreshMembersBtn").addEventListener("click", loadMembers);
+// SUSPEND OR REACTIVATE MEMBER
+async function changeMemberStatus(userId, newStatus, button){
+
+  if(!currentAdmin || currentAdmin.uid !== ADMIN_UID){
+    alert("Admin access required.");
+    return;
+  }
+
+  if(userId === ADMIN_UID){
+    alert("You cannot suspend your own administrator account.");
+    return;
+  }
+
+  let reason = "";
+
+  if(newStatus === "suspended"){
+
+    reason = prompt(
+      "Enter the reason for suspending this PENIBON member:"
+    );
+
+    if(reason === null) return;
+
+    reason = reason.trim();
+
+    if(!reason){
+      alert("Please provide a suspension reason.");
+      return;
+    }
+
+    if(reason.length > 500){
+      alert("The reason must be 500 characters or fewer.");
+      return;
+    }
+
+    if(!confirm(
+      "Suspend this member?\n\nReason: " + reason
+    )){
+      return;
+    }
+
+  }else{
+
+    if(!confirm("Reactivate this PENIBON member?")){
+      return;
+    }
+
+    reason = "Account reactivated by PENIBON administrator.";
+  }
+
+  button.disabled = true;
+
+  try{
+
+    await db.collection("memberStatus").doc(userId).set({
+      status: newStatus,
+      reason: reason,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      updatedBy: currentAdmin.uid
+    });
+
+    alert(
+      newStatus === "suspended"
+        ? "Member suspension status saved successfully."
+        : "Member reactivation status saved successfully."
+    );
+
+    await Promise.all([
+      loadMembers(),
+      loadOverview()
+    ]);
+
+  }catch(error){
+
+    console.error("Member status update failed:", error);
+
+    alert(
+      "Could not update member status.\n\n" +
+      error.message
+    );
+
+    button.disabled = false;
+  }
+}
 
 // REFRESH DASHBOARD
 async function refreshDashboard(){
@@ -651,6 +858,9 @@ async function refreshDashboard(){
 }
 
 refreshBtn.addEventListener("click", refreshDashboard);
+
+$("memberSearch").addEventListener("input", renderMembers);
+$("refreshMembersBtn").addEventListener("click", loadMembers);
 
 // SIGN OUT
 logoutBtn.addEventListener("click", async ()=>{
