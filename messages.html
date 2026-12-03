@@ -3,157 +3,78 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07111f">
 <title>PENIBON | Messages</title>
 
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- background:#07111f;
- color:white;
- font-family:Arial,sans-serif;
-}
-header{
- padding:17px;
- background:#0b1b2d;
- border-bottom:1px solid #18344b;
- display:flex;
- justify-content:space-between;
- align-items:center;
-}
+body{margin:0;background:#07111f;color:white;font-family:Arial,sans-serif}
+header{padding:17px;background:#0b1b2d;border-bottom:1px solid #18344b;display:flex;justify-content:space-between;align-items:center}
 .logo{font-size:23px;font-weight:bold;color:#42e8c5}
 header a{color:#42d6ff;text-decoration:none}
 main{max-width:900px;margin:auto;padding:15px}
-.panel{
- background:#102338;
- border:1px solid #1d4057;
- border-radius:14px;
- padding:15px;
- margin-bottom:15px;
-}
+.panel{background:#102338;border:1px solid #1d4057;border-radius:14px;padding:15px;margin-bottom:15px}
 h2{font-size:18px;margin-top:0}
-input{
- width:100%;
- padding:13px;
- border-radius:9px;
- border:1px solid #31516a;
- background:#071727;
- color:white;
- outline:none;
- margin:7px 0;
-}
-button{
- border:0;
- border-radius:9px;
- padding:11px 15px;
- background:#42e8c5;
- color:#061522;
- font-weight:bold;
- cursor:pointer;
-}
+input{width:100%;padding:13px;border-radius:9px;border:1px solid #31516a;background:#071727;color:white;outline:none;margin:7px 0}
+button{border:0;border-radius:9px;padding:11px 15px;background:#42e8c5;color:#061522;font-weight:bold;cursor:pointer}
 button.secondary{background:#23435a;color:white}
 button:disabled{opacity:.5}
-.status{font-size:13px;color:#42d6ff;margin:10px 0}
-.user,.chat{
- padding:12px;
- border-bottom:1px solid #254158;
- cursor:pointer;
- display:flex;
- align-items:center;
- gap:11px;
-}
+.status{font-size:13px;color:#42d6ff;margin:10px 0;overflow-wrap:anywhere}
+.user,.chat{padding:12px;border-bottom:1px solid #254158;cursor:pointer;display:flex;align-items:center;gap:11px}
 .user:hover,.chat:hover{background:#173149}
-.avatar{
- width:42px;height:42px;
- border-radius:50%;
- background:#24516a;
- display:flex;
- align-items:center;
- justify-content:center;
- color:#42e8c5;
- font-weight:bold;
- flex-shrink:0;
- overflow:hidden;
-}
+.avatar{width:42px;height:42px;border-radius:50%;background:#24516a;display:flex;align-items:center;justify-content:center;color:#42e8c5;font-weight:bold;flex-shrink:0;overflow:hidden}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .details{flex:1;min-width:0}
 .details strong{display:block}
-.details small{color:#a9bdca}
+.details small{color:#a9bdca;display:block;overflow-wrap:anywhere}
 #chatArea{display:none}
-#messagesList{
- height:48vh;
- min-height:250px;
- overflow-y:auto;
- padding:10px 0;
-}
-.bubble{
- max-width:82%;
- padding:11px 13px;
- border-radius:13px;
- margin:8px 0;
- overflow-wrap:anywhere;
-}
+#messagesList{height:48vh;min-height:250px;overflow-y:auto;padding:10px 0}
+.bubble{max-width:82%;padding:11px 13px;border-radius:13px;margin:8px 0;overflow-wrap:anywhere}
 .mine{background:#087d72;margin-left:auto}
 .theirs{background:#203c54;margin-right:auto}
-.bubble small{
- display:block;
- font-size:10px;
- opacity:.7;
- margin-top:6px;
-}
+.bubble small{display:block;font-size:10px;opacity:.7;margin-top:6px}
 .sendrow{display:flex;gap:8px}
 .sendrow input{flex:1;min-width:0}
 #peopleList{max-height:280px;overflow-y:auto}
 .empty{color:#a9bdca;text-align:center;padding:25px}
-.hidden{display:none}
 </style>
 </head>
 
 <body>
-
 <header>
  <div class="logo">PENIBON</div>
  <a href="dashboard.html">Dashboard</a>
 </header>
 
 <main>
-
 <section class="panel">
- <h2>❤️ Messages</h2>
- <div id="accountStatus" class="status">Connecting to PENIBON...</div>
+ <h2>❤️ PENIBON Messages</h2>
+ <div id="accountStatus" class="status">Connecting...</div>
  <button class="secondary" id="refreshBtn">Refresh</button>
 </section>
 
 <section class="panel">
- <h2>Start a conversation</h2>
+ <h2>Find PENIBON Members</h2>
  <input id="searchInput" placeholder="Search members by name...">
- <div id="peopleList">
-  <div class="empty">Loading members...</div>
- </div>
+ <div id="peopleList"><div class="empty">Loading members...</div></div>
 </section>
 
 <section class="panel">
- <h2>Your conversations</h2>
- <div id="chatList">
-  <div class="empty">Loading conversations...</div>
- </div>
+ <h2>Your Conversations</h2>
+ <div id="chatList"><div class="empty">Loading conversations...</div></div>
 </section>
 
 <section class="panel" id="chatArea">
- <button class="secondary" id="backBtn">← Back to conversations</button>
+ <button class="secondary" id="backBtn">← Back</button>
  <h2 id="chatTitle">Conversation</h2>
  <div id="chatStatus" class="status"></div>
  <div id="messagesList"></div>
-
  <div class="sendrow">
-  <input id="messageInput" maxlength="2000"
-   placeholder="Write a message...">
+  <input id="messageInput" maxlength="2000" placeholder="Write a message...">
   <button id="sendBtn">Send</button>
  </div>
 </section>
-
 </main>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -193,8 +114,10 @@ function chatStatus(message){
  $("chatStatus").textContent=message;
 }
 
-function escapeText(value){
- return String(value||"");
+function formatTime(timestamp){
+ if(!timestamp)return "";
+ try{return timestamp.toDate().toLocaleString()}
+ catch(e){return ""}
 }
 
 function makeAvatar(profile){
@@ -212,20 +135,6 @@ function makeAvatar(profile){
  return div;
 }
 
-function formatTime(timestamp){
- if(!timestamp)return "";
- try{
-  return timestamp.toDate().toLocaleString();
- }catch(e){
-  return "";
- }
-}
-
-function showError(error){
- console.error(error);
- status("Error: "+error.message);
-}
-
 async function loadProfiles(){
  $("peopleList").innerHTML='<div class="empty">Loading members...</div>';
 
@@ -235,18 +144,14 @@ async function loadProfiles(){
 
   snapshot.forEach(doc=>{
    if(doc.id!==currentUser.uid){
-    profiles.push({
-     uid:doc.id,
-     ...doc.data()
-    });
+    profiles.push({uid:doc.id,...doc.data()});
    }
   });
 
   renderProfiles(profiles);
  }catch(error){
-  $("peopleList").innerHTML=
-   '<div class="empty">Could not load members.</div>';
-  console.error("Profile loading error:",error);
+  console.error("Profiles error:",error);
+  $("peopleList").innerHTML='<div class="empty">Could not load members: '+error.message+'</div>';
  }
 }
 
@@ -262,7 +167,6 @@ function renderProfiles(list){
  list.forEach(profile=>{
   const item=document.createElement("div");
   item.className="user";
-
   item.appendChild(makeAvatar(profile));
 
   const details=document.createElement("div");
@@ -271,12 +175,11 @@ function renderProfiles(list){
   const name=document.createElement("strong");
   name.textContent=profile.displayName||"PENIBON member";
 
-  const small=document.createElement("small");
-  small.textContent=profile.bio||"PENIBON member";
+  const bio=document.createElement("small");
+  bio.textContent=profile.bio||"PENIBON member";
 
-  details.append(name,small);
+  details.append(name,bio);
   item.appendChild(details);
-
   item.addEventListener("click",()=>startChat(profile));
   area.appendChild(item);
  });
@@ -284,16 +187,17 @@ function renderProfiles(list){
 
 $("searchInput").addEventListener("input",()=>{
  const term=$("searchInput").value.trim().toLowerCase();
-
- const filtered=profiles.filter(profile=>
-  (profile.displayName||"").toLowerCase().includes(term)
- );
-
- renderProfiles(filtered);
+ renderProfiles(profiles.filter(p=>
+  (p.displayName||"").toLowerCase().includes(term)
+ ));
 });
 
+/* ==================================
+   START OR OPEN PRIVATE CONVERSATION
+================================== */
+
 async function startChat(profile){
- if(!currentUser||!profile.uid)return;
+ if(!currentUser || !profile.uid) return;
 
  try{
   status("Opening conversation...");
@@ -303,26 +207,42 @@ async function startChat(profile){
    profile.uid
   ].sort();
 
-  const chatId=participants.join("__");
+  const snapshot=await db.collection("chats")
+   .where("participants","array-contains",currentUser.uid)
+   .get();
 
-  const ref=db.collection("chats").doc(chatId);
-  const existing=await ref.get();
+  let existingChat=null;
 
-  if(!existing.exists){
-   const now=firebase.firestore.FieldValue.serverTimestamp();
+  snapshot.forEach(doc=>{
+   const data=doc.data();
 
-   await ref.set({
-    participants:participants,
-    createdAt:now,
-    lastMessage:"",
-    lastMessageAt:now,
-    lastSenderId:""
-   });
+   if(
+    Array.isArray(data.participants) &&
+    data.participants.length===2 &&
+    data.participants.includes(profile.uid)
+   ){
+    existingChat={id:doc.id,...data};
+   }
+  });
+
+  if(existingChat){
+   openChat(existingChat.id,profile);
+   status("Conversation opened ❤️");
+   return;
   }
 
-  status("Conversation ready ❤️");
+  const now=firebase.firestore.FieldValue.serverTimestamp();
 
-  openChat(chatId,profile);
+  const newChat=await db.collection("chats").add({
+   participants:participants,
+   createdAt:now,
+   lastMessage:"",
+   lastMessageAt:now,
+   lastSenderId:""
+  });
+
+  openChat(newChat.id,profile);
+  status("New conversation created ❤️");
 
  }catch(error){
   console.error("Start chat error:",error);
@@ -330,11 +250,14 @@ async function startChat(profile){
  }
 }
 
+/* ==================================
+   LOAD CONVERSATIONS
+================================== */
+
 function loadChats(){
  if(chatListener)chatListener();
 
- $("chatList").innerHTML=
-  '<div class="empty">Loading conversations...</div>';
+ $("chatList").innerHTML='<div class="empty">Loading conversations...</div>';
 
  chatListener=db.collection("chats")
   .where("participants","array-contains",currentUser.uid)
@@ -342,25 +265,20 @@ function loadChats(){
    chatCache=[];
 
    snapshot.forEach(doc=>{
-    chatCache.push({
-     id:doc.id,
-     ...doc.data()
-    });
+    chatCache.push({id:doc.id,...doc.data()});
    });
 
-   chatCache.sort((a,b)=>{
-    const at=a.lastMessageAt?.toMillis?.()||0;
-    const bt=b.lastMessageAt?.toMillis?.()||0;
-    return bt-at;
-   });
+   chatCache.sort((a,b)=>
+    (b.lastMessageAt?.toMillis?.()||0)-
+    (a.lastMessageAt?.toMillis?.()||0)
+   );
 
    renderChats();
    status("Connected to PENIBON Messages ❤️");
 
   },error=>{
-   console.error("Conversation listener error:",error);
-   $("chatList").innerHTML=
-    '<div class="empty">Could not load conversations. '+error.message+'</div>';
+   console.error("Conversation error:",error);
+   $("chatList").innerHTML='<div class="empty">Conversation error: '+error.message+'</div>';
    status("Conversation loading failed.");
   });
 }
@@ -370,8 +288,7 @@ function renderChats(){
  area.innerHTML="";
 
  if(!chatCache.length){
-  area.innerHTML=
-   '<div class="empty">No conversations yet. Start one above ❤️</div>';
+  area.innerHTML='<div class="empty">No conversations yet. Start one above ❤️</div>';
   return;
  }
 
@@ -384,7 +301,6 @@ function renderChats(){
 
   const item=document.createElement("div");
   item.className="chat";
-
   item.appendChild(makeAvatar(profile));
 
   const details=document.createElement("div");
@@ -407,16 +323,17 @@ function renderChats(){
  });
 }
 
+/* ==================================
+   OPEN CONVERSATION
+================================== */
+
 function openChat(chatId,profile){
  activeChat=chatId;
  activePartner=profile;
 
  $("chatArea").style.display="block";
- $("chatTitle").textContent=
-  profile.displayName||"PENIBON member";
-
- $("messagesList").innerHTML=
-  '<div class="empty">Loading messages...</div>';
+ $("chatTitle").textContent=profile.displayName||"PENIBON member";
+ $("messagesList").innerHTML='<div class="empty">Loading messages...</div>';
 
  chatStatus("Loading conversation...");
 
@@ -428,26 +345,21 @@ function openChat(chatId,profile){
    const messages=[];
 
    snapshot.forEach(doc=>{
-    messages.push({
-     id:doc.id,
-     ...doc.data()
-    });
+    messages.push({id:doc.id,...doc.data()});
    });
 
-   messages.sort((a,b)=>{
-    const at=a.createdAt?.toMillis?.()||0;
-    const bt=b.createdAt?.toMillis?.()||0;
-    return at-bt;
-   });
+   messages.sort((a,b)=>
+    (a.createdAt?.toMillis?.()||0)-
+    (b.createdAt?.toMillis?.()||0)
+   );
 
    renderMessages(messages);
    chatStatus("Conversation active ❤️");
-
    markMessagesRead(messages);
 
   },error=>{
-   console.error("Message listener error:",error);
-   chatStatus("Could not load messages: "+error.message);
+   console.error("Messages error:",error);
+   chatStatus("Message loading error: "+error.message);
   });
 
  $("chatArea").scrollIntoView({behavior:"smooth"});
@@ -458,8 +370,7 @@ function renderMessages(messages){
  area.innerHTML="";
 
  if(!messages.length){
-  area.innerHTML=
-   '<div class="empty">Say hello and start your conversation ❤️</div>';
+  area.innerHTML='<div class="empty">Say hello and start chatting ❤️</div>';
   return;
  }
 
@@ -472,11 +383,9 @@ function renderMessages(messages){
   content.textContent=message.text||"";
 
   const meta=document.createElement("small");
-  meta.textContent=
-   formatTime(message.createdAt)+
-   (message.senderId===currentUser.uid
-    ?(message.read?" · Seen":" · Sent")
-    :"");
+  meta.textContent=formatTime(message.createdAt)+
+   (message.senderId===currentUser.uid?
+    (message.read?" · Seen":" · Sent"):"");
 
   bubble.append(content,meta);
   area.appendChild(bubble);
@@ -486,31 +395,28 @@ function renderMessages(messages){
 }
 
 async function markMessagesRead(messages){
- const unread=messages.filter(message=>
-  message.recipientId===currentUser.uid&&message.read===false
+ const unread=messages.filter(m=>
+  m.recipientId===currentUser.uid&&m.read===false
  );
 
  for(const message of unread){
   try{
-   await db.collection("messages")
-    .doc(message.id)
-    .update({read:true});
+   await db.collection("messages").doc(message.id).update({read:true});
   }catch(error){
    console.error("Read receipt error:",error);
   }
  }
 }
 
+/* ==================================
+   SEND MESSAGE
+================================== */
+
 async function sendMessage(){
  if(!activeChat||!activePartner)return;
 
  const text=$("messageInput").value.trim();
  if(!text)return;
-
- if(text.length>2000){
-  chatStatus("Message is too long.");
-  return;
- }
 
  $("sendBtn").disabled=true;
 
@@ -536,7 +442,7 @@ async function sendMessage(){
   chatStatus("Message sent ❤️");
 
  }catch(error){
-  console.error("Send message error:",error);
+  console.error("Send error:",error);
   chatStatus("Message failed: "+error.message);
  }finally{
   $("sendBtn").disabled=false;
@@ -568,12 +474,15 @@ $("refreshBtn").addEventListener("click",async()=>{
  loadChats();
 });
 
+/* ==================================
+   AUTHENTICATION
+================================== */
+
 auth.onAuthStateChanged(async user=>{
  if(!user){
   currentUser=null;
   status("Please sign in to use PENIBON Messages.");
-  $("chatList").innerHTML=
-   '<div class="empty">Sign in to continue.</div>';
+  $("chatList").innerHTML='<div class="empty">Sign in to continue.</div>';
   return;
  }
 
