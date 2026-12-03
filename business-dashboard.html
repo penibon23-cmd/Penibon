@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07111f">
+<title>PENIBON | Business Dashboard</title>
+<style>
+:root{--bg:#07111f;--panel:#101e30;--panel2:#0c1929;--line:#20364d;--text:#eef7ff;--muted:#9bb0c5;--cyan:#42e8c5;--blue:#42d6ff;--red:#ff6b7d;--gold:#ffd166}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top right,#102c3a 0,#07111f 38%);color:var(--text);font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+header{position:sticky;top:0;z-index:5;background:#07111fee;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:14px 16px}
+.head{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:900;letter-spacing:1.5px;font-size:21px}.brand span{color:var(--cyan)}
+.small{font-size:12px;color:var(--muted);margin-top:4px}
+button,.btn{border:0;border-radius:10px;padding:11px 14px;font-weight:700;cursor:pointer;background:linear-gradient(100deg,var(--cyan),var(--blue));color:#04121b}
+button.secondary{background:#1b3046;color:var(--text);border:1px solid #2b4964}
+button.danger{background:#512635;color:#ffdce1;border:1px solid #8b3c50}
+button:disabled{opacity:.5;cursor:not-allowed}
+main{max-width:1100px;margin:22px auto;padding:0 14px 50px}
+.card{background:linear-gradient(145deg,#102136,#0b1828);border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:16px;box-shadow:0 12px 35px #0002}
+h1{font-size:24px;margin:0 0 6px}h2{font-size:18px;margin:0 0 14px}h3{font-size:15px;margin:0 0 8px}
+p{color:var(--muted);line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.stat{background:#0a1726;border:1px solid var(--line);padding:14px;border-radius:13px}
+.stat strong{display:block;font-size:24px;color:var(--cyan);margin-top:7px}
+label{display:block;font-size:13px;color:#c7d8e8;margin:12px 0 6px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #2a435b;border-radius:10px;background:#071522;color:var(--text);font:inherit;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--cyan)}
+textarea{min-height:86px;resize:vertical}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.tabs{display:flex;gap:8px;overflow:auto;margin:15px 0}
+.tab{white-space:nowrap;background:#12253a;color:var(--muted);border:1px solid var(--line)}
+.tab.active{background:#123d43;color:var(--cyan);border-color:#267c78}
+.item{border:1px solid var(--line);background:#091726;border-radius:12px;padding:13px;margin-top:10px}
+.itemtop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.item p{margin:7px 0;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.status{font-size:11px;font-weight:800;padding:5px 8px;border-radius:20px;background:#26374a;color:#d4e5f4;text-transform:uppercase;white-space:nowrap}
+.status.approved{background:#123d34;color:#7ff2ce}.status.pending{background:#493b1d;color:#ffe09a}.status.rejected,.status.removed{background:#4a2430;color:#ffb2bf}.status.paused,.status.completed{background:#26374a;color:#b9d3eb}
+.item img{width:100%;max-height:180px;object-fit:cover;border-radius:9px;margin-top:8px}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.actions button{padding:8px 10px;font-size:12px}
+.notice{padding:12px;border-radius:10px;background:#122a3d;border:1px solid #28506a;color:#cce9f7;font-size:13px;line-height:1.5}
+.error{color:#ff9eaa}.success{color:#8ff0cb}
+.hidden{display:none!important}
+#message{margin:12px 0;font-size:13px;min-height:18px}
+footer{text-align:center;color:#7890a8;font-size:12px;padding:20px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.head{align-items:flex-start}.brand{font-size:18px}main{margin-top:15px}}
+</style>
+</head>
+<body>
+<header><div class="head"><div><div class="brand">PENI<span>BON</span></div><div class="small">Business Centre · Watch • Play • Discover</div></div><button class="secondary" id="logoutBtn">Sign out</button></div></header>
+<main>
+<section class="card">
+  <h1>Business Dashboard</h1>
+  <p>Manage your business information, products and promotions from one place.</p>
+  <div id="message" role="status"></div>
+  <div id="loading" class="notice">Checking your PENIBON account…</div>
+  <div id="notApproved" class="notice hidden"></div>
+</section>
+
+<div id="dashboard" class="hidden">
+  <section class="card">
+    <div class="itemtop"><div><h2 id="businessTitle">Your business</h2><div class="small" id="businessMeta"></div></div><span id="businessStatus" class="status">—</span></div>
+    <div class="stats">
+      <div class="stat"><span class="small">Products</span><strong id="productCount">0</strong></div>
+      <div class="stat"><span class="small">Approved products</span><strong id="approvedProducts">0</strong></div>
+      <div class="stat"><span class="small">Promotions</span><strong id="promotionCount">0</strong></div>
+      <div class="stat"><span class="small">Approved promotions</span><strong id="approvedPromotions">0</strong></div>
+    </div>
+    <div class="notice">New products and promotions may require PENIBON administrative review before they become publicly visible. Approval does not guarantee sales or earnings.</div>
+  </section>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="profilePanel">Business profile</button>
+    <button class="tab" data-tab="productsPanel">Products</button>
+    <button class="tab" data-tab="promotionsPanel">Promotions</button>
+  </nav>
+
+  <section class="card tabPanel" id="profilePanel">
+    <h2>Business information</h2>
+    <form id="profileForm">
+      <label for="businessName">Business name</label><input id="businessName" maxlength="100" required>
+      <div class="grid">
+        <div><label for="category">Category</label><input id="category" maxlength="60" required></div>
+        <div><label for="location">Location</label><input id="location" maxlength="120" required></div>
+      </div>
+      <label for="phone">Business phone</label><input id="phone" type="tel" maxlength="30" required>
+      <label for="description">Description</label><textarea id="description" maxlength="1000" required></textarea>
+      <label for="website">Website or social link (optional)</label><input id="website" type="url" maxlength="300" placeholder="https://">
+      <button type="submit" id="saveProfileBtn">Save business information</button>
+    </form>
+  </section>
+
+  <section class="card tabPanel hidden" id="productsPanel">
+    <h2>Add a product</h2>
+    <form id="productForm">
+      <label for="productName">Product name</label><input id="productName" maxlength="100" required>
+      <label for="productDescription">Description</label><textarea id="productDescription" maxlength="1000" required></textarea>
+      <div class="grid">
+        <div><label for="productPrice">Price</label><input id="productPrice" type="number" min="0" step="0.01" required></div>
+        <div><label for="productCurrency">Currency</label><select id="productCurrency"><option value="KES">KES (Kenyan Shilling)</option><option value="USD">USD</option></select></div>
+      </div>
+      <label for="productImage">Product image URL (optional)</label><input id="productImage" type="url" maxlength="1000" placeholder="https://…">
+      <button type="submit" id="addProductBtn">Submit product for review</button>
+    </form>
+    <div class="small" style="margin-top:9px">Only use an image link you have permission to use. Product status is controlled by PENIBON administrators.</div>
+    <div class="divider"></div><h2 style="margin-top:18px">Your products</h2><div id="productsList"><p>Loading products…</p></div>
+  </section>
+
+  <section class="card tabPanel hidden" id="promotionsPanel">
+    <h2>Create a promotion</h2>
+    <form id="promotionForm">
+      <label for="promotionTitle">Promotion title</label><input id="promotionTitle" maxlength="100" required>
+      <label for="promotionDescription">Promotion details</label><textarea id="promotionDescription" maxlength="1200" required></textarea>
+      <label for="promotionImage">Image URL (optional)</label><input id="promotionImage" type="url" maxlength="1000" placeholder="https://…">
+      <label for="targetUrl">Link customers should visit (optional)</label><input id="targetUrl" type="url" maxlength="1000" placeholder="https://…">
+      <label for="promotionBudget">Promotion budget (KES, optional)</label><input id="promotionBudget" type="number" min="0" step="1" placeholder="0">
+      <button type="submit" id="addPromotionBtn">Submit promotion for review</button>
+    </form>
+    <div class="notice" style="margin-top:12px">Do not enter card details, M-PESA PINs, passwords or other secret information here. A budget entered here is a record only; this page does not charge you.</div>
+    <h2 style="margin-top:20px">Your promotions</h2><div id="promotionsList"><p>Loading promotions…</p></div>
+  </section>
+</div>
+</main>
+<footer>PENIBON · Business Centre</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig={
+ apiKey:"AIzaSyBjN2BDH1ol2ziowFQegJRnyZINCZhijHU",
+ authDomain:"penibon-b9f0f.firebaseapp.com",
+ projectId:"penibon-b9f0f",
+ storageBucket:"penibon-b9f0f.firebasestorage.app",
+ messagingSenderId:"770060676311",
+ appId:"1:770060676311:web:7b8ef4506e64465d1e1492"
+};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const db=firebase.firestore();
+const ADMIN_UID="gqv9QYEqhKSpKgXYaBLXLyYUgqq2";
+let currentUser=null,business=null,products=[],promotions=[];
+const $=id=>document.getElementById(id);
+function message(text,type=""){ $("message").textContent=text; $("message").className=type; }
+function safeText(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function safeUrl(value){try{const u=new URL(value);return ["http:","https:"].includes(u.protocol)?u.href:"";}catch(e){return "";}}
+function setBusy(id,busy,label){const b=$(id);b.disabled=busy;if(busy)b.dataset.old=b.textContent;b.textContent=busy?label:(b.dataset.old||b.textContent);}
+function statusClass(s){return ["approved","pending","rejected","removed","paused","completed"].includes(s)?s:"";}
+function renderStatus(s){return '<span class="status '+statusClass(s)+'">'+safeText(s||"pending")+'</span>';}
+function showTab(id){document.querySelectorAll(".tabPanel").forEach(p=>p.classList.toggle("hidden",p.id!==id));document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+$("logoutBtn").addEventListener("click",()=>auth.signOut().then(()=>location.href="index.html"));
+function validateWebUrl(value){if(!value)return "";const clean=safeUrl(value);if(!clean)throw new Error("Please enter a valid link beginning with https://");return clean;}
+async function loadBusiness(user){
+ const ref=db.collection("businessProfiles").doc(user.uid);
+ const snap=await ref.get();
+ if(!snap.exists){$("loading").classList.add("hidden");$("notApproved").classList.remove("hidden");$("notApproved").textContent="We could not find a business application linked to this account. Please register your business first.";return;}
+ business={id:snap.id,...snap.data()};
+ $("loading").classList.add("hidden");
+ if(business.status!=="approved" && user.uid!==ADMIN_UID){
+  $("notApproved").classList.remove("hidden");
+  $("notApproved").innerHTML="Your business status is "+renderStatus(business.status)+". You can open the dashboard after your business is approved. If you believe this is an error, contact PENIBON support.";
+  return;
+ }
+ $("dashboard").classList.remove("hidden");
+ $("businessTitle").textContent=business.businessName||"Your business";
+ $("businessMeta").textContent=(business.category||"Business")+" · "+(business.location||"Location not set");
+ $("businessStatus").textContent=business.status||"pending";
+ $("businessStatus").className="status "+statusClass(business.status);
+ ["businessName","category","location","phone","description","website"].forEach(k=>$(k).value=business[k]||"");
+ await Promise.all([loadProducts(),loadPromotions()]);
+}
+async function loadProducts(){
+ const snap=await db.collection("businessProducts").where("ownerId","==",currentUser.uid).get();
+ products=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>toMillis(b.createdAt)-toMillis(a.createdAt));
+ renderProducts();updateStats();
+}
+async function loadPromotions(){
+ const snap=await db.collection("businessPromotions").where("ownerId","==",currentUser.uid).get();
+ promotions=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>toMillis(b.createdAt)-toMillis(a.createdAt));
+ renderPromotions();updateStats();
+}
+function toMillis(v){if(v&&typeof v.toMillis==="function")return v.toMillis();if(v instanceof Date)return v.getTime();return 0;}
+function renderProducts(){
+ if(!products.length){$("productsList").innerHTML="<p>You have not added any products yet.</p>";return;}
+ $("productsList").innerHTML=products.map(p=>{
+  const img=safeUrl(p.imageUrl||"");
+  return '<article class="item"><div class="itemtop"><div><h3>'+safeText(p.name||"Untitled product")+'</h3><div class="small">'+safeText(p.currency||"KES")+" "+safeText(p.price??"")+'</div></div>'+renderStatus(p.status)+'</div><p>'+safeText(p.description||"")+'</p>'+(img?'<img src="'+safeText(img)+'" alt="Product image" loading="lazy" onerror="this.style.display=\'none\'">':"")+'<div class="small">Submitted '+formatDate(p.createdAt)+'</div></article>';
+ }).join("");
+}
+function renderPromotions(){
+ if(!promotions.length){$("promotionsList").innerHTML="<p>You have not created any promotions yet.</p>";return;}
+ $("promotionsList").innerHTML=promotions.map(p=>{
+  const img=safeUrl(p.imageUrl||""),link=safeUrl(p.targetUrl||"");
+  return '<article class="item"><div class="itemtop"><h3>'+safeText(p.title||"Untitled promotion")+'</h3>'+renderStatus(p.status)+'</div><p>'+safeText(p.description||"")+'</p>'+(img?'<img src="'+safeText(img)+'" alt="Promotion image" loading="lazy" onerror="this.style.display=\'none\'">':"")+(link?'<p><a href="'+safeText(link)+'" target="_blank" rel="noopener" style="color:var(--blue)">Open promotion link</a></p>':"")+'<div class="small">Budget record: KES '+safeText(p.budget??0)+' · Submitted '+formatDate(p.createdAt)+'</div></article>';
+ }).join("");
+}
+function formatDate(v){if(!v)return "date unavailable";let d=v.toDate?v.toDate():new Date(v);return isNaN(d.getTime())?"date unavailable":d.toLocaleDateString();}
+function updateStats(){
+ $("productCount").textContent=products.length;
+ $("approvedProducts").textContent=products.filter(x=>x.status==="approved").length;
+ $("promotionCount").textContent=promotions.length;
+ $("approvedPromotions").textContent=promotions.filter(x=>x.status==="approved").length;
+}
+$("profileForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!currentUser||!business)return;
+ try{
+  const website=validateWebUrl($("website").value.trim());
+  setBusy("saveProfileBtn",true,"Saving…");
+  const updates={businessName:$("businessName").value.trim(),category:$("category").value.trim(),location:$("location").value.trim(),phone:$("phone").value.trim(),description:$("description").value.trim(),website,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  await db.collection("businessProfiles").doc(currentUser.uid).update(updates);
+  business={...business,...updates};
+  $("businessTitle").textContent=updates.businessName;
+  $("businessMeta").textContent=updates.category+" · "+updates.location;
+  message("Business information saved successfully.","success");
+ }catch(err){console.error(err);message("Could not save business information: "+(err.message||"Please try again."),"error");}
+ finally{setBusy("saveProfileBtn",false);}
+});
+$("productForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!currentUser||!business||business.status!=="approved")return;
+ try{
+  const imageUrl=validateWebUrl($("productImage").value.trim());
+  const price=Number($("productPrice").value);
+  if(!Number.isFinite(price)||price<0)throw new Error("Enter a valid product price.");
+  setBusy("addProductBtn",true,"Submitting…");
+  const data={businessId:business.id,ownerId:currentUser.uid,name:$("productName").value.trim(),description:$("productDescription").value.trim(),price,currency:$("productCurrency").value,imageUrl,status:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  await db.collection("businessProducts").add(data);
+  $("productForm").reset();await loadProducts();message("Product submitted. It is pending administrative review.","success");
+ }catch(err){console.error(err);message("Could not submit product: "+(err.message||"Check your Firestore rules and try again."),"error");}
+ finally{setBusy("addProductBtn",false);}
+});
+$("promotionForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!currentUser||!business||business.status!=="approved")return;
+ try{
+  const imageUrl=validateWebUrl($("promotionImage").value.trim());
+  const targetUrl=validateWebUrl($("targetUrl").value.trim());
+  const budgetRaw=$("promotionBudget").value.trim(),budget=budgetRaw===""?0:Number(budgetRaw);
+  if(!Number.isFinite(budget)||budget<0)throw new Error("Enter a valid promotion budget.");
+  setBusy("addPromotionBtn",true,"Submitting…");
+  const data={businessId:business.id,ownerId:currentUser.uid,title:$("promotionTitle").value.trim(),description:$("promotionDescription").value.trim(),imageUrl,targetUrl,budget,status:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  await db.collection("businessPromotions").add(data);
+  $("promotionForm").reset();await loadPromotions();message("Promotion submitted. It is pending administrative review.","success");
+ }catch(err){console.error(err);message("Could not submit promotion: "+(err.message||"Check your Firestore rules and try again."),"error");}
+ finally{setBusy("addPromotionBtn",false);}
+});
+auth.onAuthStateChanged(async user=>{
+ currentUser=user;
+ if(!user){$("loading").textContent="Please sign in to PENIBON first.";setTimeout(()=>location.href="index.html",1400);return;}
+ try{await loadBusiness(user);}catch(err){console.error(err);$("loading").classList.add("hidden");message("Could not load your business dashboard: "+(err.message||"Please refresh and try again."),"error");}
+});
+</script>
+</body>
+</html>
