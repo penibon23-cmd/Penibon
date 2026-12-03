@@ -1,0 +1,286 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07111f">
+<title>PENIBON | Business Admin</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ padding:16px;
+ background:#07111f;
+ color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:18px;
+ background:#101e31;
+ border:1px solid #20364c;
+ border-radius:15px;
+ margin-bottom:18px;
+}
+h1{margin:0;color:#42e8c5;font-size:23px}
+.subtitle{color:#aab8c8;font-size:13px}
+.card{
+ background:#101e31;
+ border:1px solid #20364c;
+ border-radius:14px;
+ padding:16px;
+ margin-bottom:14px;
+}
+h3{margin-top:0}
+p{color:#c5d1df;line-height:1.5;overflow-wrap:anywhere}
+small{color:#9eafc2}
+button{
+ border:0;
+ padding:12px 16px;
+ border-radius:9px;
+ font-weight:bold;
+ margin:5px 5px 0 0;
+ cursor:pointer;
+}
+.approve{background:#42e8c5;color:#07111f}
+.reject{background:#ff6577;color:white}
+.refresh{background:#20364c;color:white}
+.status{
+ display:inline-block;
+ padding:6px 10px;
+ border-radius:20px;
+ background:#344052;
+ font-size:12px;
+ font-weight:bold;
+}
+.pending{color:#ffd166}
+.approved{color:#42e8c5}
+.rejected{color:#ff8290}
+#message{color:#42e8c5;margin:12px 0}
+input{
+ width:100%;
+ padding:12px;
+ border-radius:9px;
+ border:1px solid #29445c;
+ background:#07111f;
+ color:white;
+ margin:8px 0;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <h1>PENIBON ADMIN</h1>
+ <p class="subtitle">Business Application Approval Centre</p>
+ <p id="adminEmail">Checking administrator...</p>
+ <button class="refresh" onclick="loadBusinesses()">Refresh Applications</button>
+</header>
+
+<div id="message">Loading...</div>
+
+<div class="card">
+ <h3>Application Summary</h3>
+ <p>Total: <strong id="total">0</strong></p>
+ <p>Pending: <strong id="pendingCount">0</strong></p>
+ <p>Approved: <strong id="approvedCount">0</strong></p>
+ <p>Rejected: <strong id="rejectedCount">0</strong></p>
+</div>
+
+<div id="applications"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+ apiKey:"AIzaSyBjN2BDH1ol2ziowFQegJRnyZINCZhijHU",
+ authDomain:"penibon-b9f0f.firebaseapp.com",
+ projectId:"penibon-b9f0f",
+ storageBucket:"penibon-b9f0f.firebasestorage.app",
+ messagingSenderId:"770060676311",
+ appId:"1:770060676311:web:7b8ef4506e64465d1e1492"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+const ADMIN_UID = "gqv9QYEqhKSpKgXYaBLXLyYUgqq2";
+
+let businesses = [];
+
+function message(text){
+ document.getElementById("message").textContent = text;
+}
+
+auth.onAuthStateChanged(async user => {
+ if(!user){
+  message("Please sign in with your administrator account.");
+  return;
+ }
+
+ if(user.uid !== ADMIN_UID || !user.emailVerified){
+  document.getElementById("adminEmail").textContent = "Access denied";
+  message("You are not authorized to access this page.");
+  return;
+ }
+
+ document.getElementById("adminEmail").textContent =
+  "Administrator: " + (user.email || "Verified admin");
+
+ await loadBusinesses();
+});
+
+async function loadBusinesses(){
+ const user = auth.currentUser;
+
+ if(!user || user.uid !== ADMIN_UID || !user.emailVerified){
+  message("Administrator access required.");
+  return;
+ }
+
+ message("Loading business applications...");
+
+ try{
+  const snapshot = await db.collection("businessProfiles").get();
+
+  businesses = snapshot.docs.map(doc => ({
+   id:doc.id,
+   ...doc.data()
+  }));
+
+  businesses.sort((a,b)=>{
+   const aTime = a.createdAt?.toMillis?.() || 0;
+   const bTime = b.createdAt?.toMillis?.() || 0;
+   return bTime-aTime;
+  });
+
+  updateSummary();
+  displayBusinesses();
+
+  message(businesses.length
+   ? "Applications loaded successfully."
+   : "No business applications found.");
+
+ }catch(error){
+  console.error(error);
+  message("Could not load applications: " + error.message);
+ }
+}
+
+function updateSummary(){
+ document.getElementById("total").textContent = businesses.length;
+ document.getElementById("pendingCount").textContent =
+  businesses.filter(x=>x.status==="pending").length;
+ document.getElementById("approvedCount").textContent =
+  businesses.filter(x=>x.status==="approved").length;
+ document.getElementById("rejectedCount").textContent =
+  businesses.filter(x=>x.status==="rejected").length;
+}
+
+function displayBusinesses(){
+ const container = document.getElementById("applications");
+ container.innerHTML = "";
+
+ if(!businesses.length){
+  container.innerHTML = '<div class="card">No applications yet.</div>';
+  return;
+ }
+
+ businesses.forEach(b=>{
+  const card = document.createElement("div");
+  card.className = "card";
+
+  const heading = document.createElement("h3");
+  heading.textContent = b.businessName || "Unnamed Business";
+
+  const status = document.createElement("span");
+  status.className = "status " + (b.status || "pending");
+  status.textContent = (b.status || "unknown").toUpperCase();
+
+  const details = document.createElement("div");
+
+  function addLine(label,value){
+   const p = document.createElement("p");
+   p.textContent = label + ": " + (value || "Not provided");
+   details.appendChild(p);
+  }
+
+  addLine("Category",b.category);
+  addLine("Location",b.location);
+  addLine("Phone",b.phone);
+  addLine("Website",b.website);
+  addLine("Description",b.description);
+  addLine("Owner UID",b.ownerId);
+  
+  card.appendChild(heading);
+  card.appendChild(status);
+  card.appendChild(details);
+
+  if(b.status === "pending"){
+   const approve = document.createElement("button");
+   approve.className = "approve";
+   approve.textContent = "Approve";
+   approve.onclick = ()=>reviewBusiness(b.id,"approved");
+
+   const reject = document.createElement("button");
+   reject.className = "reject";
+   reject.textContent = "Reject";
+   reject.onclick = ()=>reviewBusiness(b.id,"rejected");
+
+   card.appendChild(approve);
+   card.appendChild(reject);
+  }
+
+  container.appendChild(card);
+ });
+}
+
+async function reviewBusiness(id,newStatus){
+ const user = auth.currentUser;
+
+ if(!user || user.uid !== ADMIN_UID || !user.emailVerified){
+  message("Administrator access required.");
+  return;
+ }
+
+ const business = businesses.find(b=>b.id===id);
+
+ if(!business || business.status!=="pending"){
+  message("This application is no longer pending.");
+  return;
+ }
+
+ const confirmed = confirm(
+  "Are you sure you want to " + newStatus + " this business?"
+ );
+
+ if(!confirmed) return;
+
+ try{
+  message("Updating application...");
+
+  await db.collection("businessProfiles").doc(id).update({
+   status:newStatus,
+   reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),
+   reviewedBy:user.uid
+  });
+
+  message("Business application " + newStatus + " successfully.");
+
+  await loadBusinesses();
+
+ }catch(error){
+  console.error(error);
+  message("Update failed: " + error.message);
+ }
+}
+</script>
+
+</body>
+</html>
