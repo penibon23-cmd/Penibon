@@ -1,0 +1,408 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07111f">
+<title>PENIBON | Business Registration</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ padding:18px;
+ background:#07111f;
+ color:#fff;
+ font-family:Arial,sans-serif;
+}
+.container{max-width:650px;margin:25px auto}
+header{text-align:center;margin-bottom:25px}
+.logo{
+ color:#42e8c5;
+ font-size:30px;
+ font-weight:900;
+ letter-spacing:2px;
+}
+.tagline{color:#9bb0c5;font-size:13px;margin-top:7px}
+.card{
+ background:#101f32;
+ border:1px solid #263d54;
+ border-radius:18px;
+ padding:22px;
+ margin-bottom:18px;
+}
+h2{margin:0 0 10px;color:#42e8c5}
+.intro{color:#b8c8d8;line-height:1.6;font-size:14px}
+label{
+ display:block;
+ margin:16px 0 7px;
+ color:#dce9f5;
+ font-size:13px;
+ font-weight:bold;
+}
+input,select,textarea{
+ width:100%;
+ padding:13px;
+ border-radius:10px;
+ border:1px solid #344b62;
+ background:#071726;
+ color:white;
+ outline:none;
+ font-size:15px;
+}
+input:focus,select:focus,textarea:focus{
+ border-color:#42e8c5;
+}
+textarea{min-height:100px;resize:vertical}
+button{
+ width:100%;
+ padding:15px;
+ margin-top:20px;
+ border:0;
+ border-radius:11px;
+ background:#42e8c5;
+ color:#07111f;
+ font-weight:bold;
+ font-size:16px;
+ cursor:pointer;
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.status{
+ display:none;
+ padding:13px;
+ margin:15px 0;
+ border-radius:10px;
+ line-height:1.5;
+ font-size:14px;
+}
+.success{display:block;background:#123b32;color:#9bffe4}
+.error{display:block;background:#421f2a;color:#ffc4cf}
+.pending{display:block;background:#49391b;color:#ffe2a1}
+.approved{display:block;background:#123b32;color:#9bffe4}
+.rejected{display:block;background:#421f2a;color:#ffc4cf}
+.small{color:#9bb0c5;font-size:12px;line-height:1.6}
+a{color:#42e8c5;text-decoration:none}
+footer{text-align:center;color:#71869b;font-size:12px;padding:20px}
+.hidden{display:none}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+ <div class="logo">PENIBON</div>
+ <div class="tagline">Watch • Play • Discover</div>
+</header>
+
+<div class="card">
+ <h2>Business Account</h2>
+ <p class="intro">
+ Register your business on PENIBON and introduce your products
+ and services to our growing community.
+ </p>
+
+ <div id="authStatus" class="status pending">
+ Checking your account...
+ </div>
+
+ <div id="applicationStatus" class="status"></div>
+
+ <form id="businessForm" class="hidden">
+
+  <label for="businessName">Business name *</label>
+  <input id="businessName" maxlength="100"
+   placeholder="Example: Tendro Fashion Store" required>
+
+  <label for="category">Business category *</label>
+  <select id="category" required>
+   <option value="">Select category</option>
+   <option>Fashion and Clothing</option>
+   <option>Food and Restaurant</option>
+   <option>Beauty and Cosmetics</option>
+   <option>Electronics</option>
+   <option>Technology</option>
+   <option>Education</option>
+   <option>Transport</option>
+   <option>Travel and Tourism</option>
+   <option>Health and Wellness</option>
+   <option>Agriculture</option>
+   <option>Retail and Shopping</option>
+   <option>Professional Services</option>
+   <option>Entertainment</option>
+   <option>Other</option>
+  </select>
+
+  <label for="location">Business location *</label>
+  <input id="location" maxlength="150"
+   placeholder="Town, county, country" required>
+
+  <label for="phone">Business phone number *</label>
+  <input id="phone" type="tel" maxlength="30"
+   placeholder="Example: +2547XXXXXXXX" required>
+
+  <label for="description">Business description *</label>
+  <textarea id="description" maxlength="1000"
+   placeholder="Describe your products or services..."
+   required></textarea>
+
+  <label for="website">Website or social media link (optional)</label>
+  <input id="website" type="text" maxlength="200"
+   placeholder="https://example.com">
+
+  <button id="submitButton" type="submit">
+   Submit Business Application
+  </button>
+
+  <p class="small">
+   Your application will be reviewed by PENIBON administration.
+   Submitting an application does not guarantee approval or
+   paid promotional services.
+  </p>
+ </form>
+
+ <div id="loginMessage" class="hidden">
+  <p>Please sign in to your PENIBON account to register your business.</p>
+  <a href="index.html">Return to PENIBON</a>
+ </div>
+
+</div>
+
+<div class="card">
+ <h2>How it works</h2>
+ <p class="intro">
+  1. Complete your business information.<br><br>
+  2. Submit your application.<br><br>
+  3. PENIBON administration reviews it.<br><br>
+  4. Check your application status here.
+ </p>
+</div>
+
+<footer>
+ PENIBON Business Platform<br>
+ Watch • Play • Discover
+</footer>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+ apiKey: "AIzaSyBjN2BDH1ol2ziowFQegJRnyZINCZhijHU",
+ authDomain: "penibon-b9f0f.firebaseapp.com",
+ projectId: "penibon-b9f0f",
+ storageBucket: "penibon-b9f0f.firebasestorage.app",
+ messagingSenderId: "770060676311",
+ appId: "1:770060676311:web:7b8ef4506e64465d1e1492"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+const form = document.getElementById("businessForm");
+const authStatus = document.getElementById("authStatus");
+const applicationStatus = document.getElementById("applicationStatus");
+const loginMessage = document.getElementById("loginMessage");
+const submitButton = document.getElementById("submitButton");
+
+let currentUser = null;
+let existingApplication = false;
+
+function showStatus(element, message, type){
+ element.textContent = message;
+ element.className = "status " + type;
+}
+
+function hideStatus(element){
+ element.className = "status";
+ element.textContent = "";
+}
+
+function setFormValues(data){
+ document.getElementById("businessName").value = data.businessName || "";
+ document.getElementById("category").value = data.category || "";
+ document.getElementById("location").value = data.location || "";
+ document.getElementById("phone").value = data.phone || "";
+ document.getElementById("description").value = data.description || "";
+ document.getElementById("website").value = data.website || "";
+}
+
+function showApplicationStatus(data){
+ const status = data.status || "pending";
+
+ if(status === "approved"){
+  showStatus(
+   applicationStatus,
+   "APPROVED: Your business application has been approved by PENIBON.",
+   "approved"
+  );
+ }else if(status === "rejected"){
+  showStatus(
+   applicationStatus,
+   "REJECTED: Your application was not approved. You may update your details and contact PENIBON administration.",
+   "rejected"
+  );
+ }else{
+  showStatus(
+   applicationStatus,
+   "PENDING: Your business application is waiting for administrative review.",
+   "pending"
+  );
+ }
+}
+
+async function loadBusiness(user){
+ currentUser = user;
+
+ hideStatus(applicationStatus);
+ form.classList.add("hidden");
+ loginMessage.classList.add("hidden");
+
+ showStatus(authStatus,"Loading your business account...","pending");
+
+ try{
+  const docRef = db.collection("businessProfiles").doc(user.uid);
+  const snapshot = await docRef.get();
+
+  if(snapshot.exists){
+   existingApplication = true;
+   const data = snapshot.data();
+
+   setFormValues(data);
+   showApplicationStatus(data);
+
+   if(data.status === "approved"){
+    submitButton.textContent = "Update Business Details";
+   }else{
+    submitButton.textContent = "Update Business Application";
+   }
+
+  }else{
+   existingApplication = false;
+   form.reset();
+   submitButton.textContent = "Submit Business Application";
+  }
+
+  authStatus.className = "status";
+  authStatus.textContent = "";
+  form.classList.remove("hidden");
+
+ }catch(error){
+  console.error(error);
+  showStatus(
+   authStatus,
+   "Could not load your business account: " + error.message,
+   "error"
+  );
+ }
+}
+
+auth.onAuthStateChanged(async user => {
+ if(user){
+  loginMessage.classList.add("hidden");
+  await loadBusiness(user);
+ }else{
+  currentUser = null;
+  form.classList.add("hidden");
+  showStatus(authStatus,"You are not signed in.","error");
+  loginMessage.classList.remove("hidden");
+ }
+});
+
+form.addEventListener("submit", async event => {
+ event.preventDefault();
+
+ if(!currentUser){
+  showStatus(authStatus,"Please sign in first.","error");
+  return;
+ }
+
+ const businessName = document.getElementById("businessName").value.trim();
+ const category = document.getElementById("category").value;
+ const location = document.getElementById("location").value.trim();
+ const phone = document.getElementById("phone").value.trim();
+ const description = document.getElementById("description").value.trim();
+ const website = document.getElementById("website").value.trim();
+
+ if(!businessName || !category || !location || !phone || !description){
+  showStatus(applicationStatus,"Please complete all required fields.","error");
+  return;
+ }
+
+ if(businessName.length > 100 || description.length > 1000){
+  showStatus(applicationStatus,"Some information is too long.","error");
+  return;
+ }
+
+ submitButton.disabled = true;
+ submitButton.textContent = "Submitting...";
+
+ try{
+  const docRef = db.collection("businessProfiles").doc(currentUser.uid);
+  const snapshot = await docRef.get();
+
+  const businessData = {
+   ownerId: currentUser.uid,
+   businessName,
+   category,
+   location,
+   phone,
+   description,
+   website,
+   updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+  };
+
+  if(snapshot.exists){
+   await docRef.update(businessData);
+   showStatus(
+    applicationStatus,
+    "Your business details have been updated successfully. Your existing application status has not been changed.",
+    "success"
+   );
+  }else{
+   businessData.status = "pending";
+   businessData.createdAt =
+    firebase.firestore.FieldValue.serverTimestamp();
+
+   await docRef.set(businessData);
+
+   existingApplication = true;
+
+   showStatus(
+    applicationStatus,
+    "Your business application has been submitted successfully. It is now pending review.",
+    "success"
+   );
+  }
+
+  const updated = await docRef.get();
+
+  if(updated.exists){
+   const data = updated.data();
+   showApplicationStatus(data);
+  }
+
+  submitButton.textContent = "Update Business Details";
+
+ }catch(error){
+  console.error(error);
+  showStatus(
+   applicationStatus,
+   "Submission failed: " + error.message,
+   "error"
+  );
+ }finally{
+  submitButton.disabled = false;
+ }
+});
+</script>
+
+</body>
+</html>
