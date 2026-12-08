@@ -9,238 +9,39 @@
 
 <style>
 *{box-sizing:border-box}
-
-body{
- margin:0;
- background:#07111f;
- color:white;
- font-family:Arial,sans-serif;
-}
-
-header{
- padding:16px;
- background:#0b1b2d;
- border-bottom:1px solid #18344b;
- display:flex;
- justify-content:space-between;
- align-items:center;
- position:sticky;
- top:0;
- z-index:10;
-}
-
-.logo{
- font-size:23px;
- font-weight:bold;
- color:#42e8c5;
-}
-
-header a{
- color:#42d6ff;
- text-decoration:none;
- font-size:14px;
-}
-
-main{
- max-width:900px;
- margin:auto;
- padding:15px;
-}
-
-.panel{
- background:#102338;
- border:1px solid #1d4057;
- border-radius:14px;
- padding:15px;
- margin-bottom:15px;
-}
-
-h2{
- font-size:18px;
- margin-top:0;
-}
-
-input{
- width:100%;
- padding:13px;
- border-radius:9px;
- border:1px solid #31516a;
- background:#071727;
- color:white;
- outline:none;
- margin:7px 0;
- font-size:15px;
-}
-
-input:focus{
- border-color:#42e8c5;
-}
-
-button{
- border:0;
- border-radius:9px;
- padding:11px 15px;
- background:#42e8c5;
- color:#061522;
- font-weight:bold;
- cursor:pointer;
-}
-
-button.secondary{
- background:#23435a;
- color:white;
-}
-
-button:disabled{
- opacity:.5;
- cursor:not-allowed;
-}
-
-.status{
- font-size:13px;
- color:#42d6ff;
- margin:10px 0;
- overflow-wrap:anywhere;
-}
-
-.user,.chat{
- padding:12px;
- border-bottom:1px solid #254158;
- cursor:pointer;
- display:flex;
- align-items:center;
- gap:11px;
-}
-
-.user:hover,.chat:hover{
- background:#173149;
-}
-
-.avatar{
- width:43px;
- height:43px;
- border-radius:50%;
- background:#24516a;
- display:flex;
- align-items:center;
- justify-content:center;
- color:#42e8c5;
- font-weight:bold;
- flex-shrink:0;
- overflow:hidden;
-}
-
-.avatar img{
- width:100%;
- height:100%;
- object-fit:cover;
-}
-
-.details{
- flex:1;
- min-width:0;
-}
-
-.details strong{
- display:block;
- overflow:hidden;
- text-overflow:ellipsis;
- white-space:nowrap;
-}
-
-.details small{
- color:#a9bdca;
- display:block;
- overflow:hidden;
- text-overflow:ellipsis;
- white-space:nowrap;
- margin-top:4px;
-}
-
-#peopleList{
- max-height:280px;
- overflow-y:auto;
-}
-
-#chatArea{
- display:none;
-}
-
-#messagesList{
- height:48vh;
- min-height:250px;
- max-height:600px;
- overflow-y:auto;
- padding:10px;
- display:flex;
- flex-direction:column;
-}
-
-.bubble{
- max-width:82%;
- padding:11px 13px;
- border-radius:13px;
- margin:7px 0;
- overflow-wrap:anywhere;
- white-space:pre-wrap;
-}
-
-.mine{
- background:#087d72;
- margin-left:auto;
- border-bottom-right-radius:3px;
-}
-
-.theirs{
- background:#203c54;
- margin-right:auto;
- border-bottom-left-radius:3px;
-}
-
-.bubble small{
- display:block;
- font-size:10px;
- opacity:.75;
- margin-top:6px;
-}
-
-.sendrow{
- display:flex;
- gap:8px;
- align-items:center;
-}
-
-.sendrow input{
- flex:1;
- min-width:0;
-}
-
-.empty{
- color:#a9bdca;
- text-align:center;
- padding:25px 12px;
- font-size:14px;
-}
-
-.chatHeader{
- display:flex;
- align-items:center;
- gap:10px;
- margin:15px 0;
-}
-
-.chatHeader h2{
- margin:0;
-}
-
-#chatStatus{
- min-height:18px;
-}
-
-#chatArea{
- scroll-margin-top:75px;
-}
-
+body{margin:0;background:#07111f;color:white;font-family:Arial,sans-serif}
+header{padding:16px;background:#0b1b2d;border-bottom:1px solid #18344b;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.logo{font-size:23px;font-weight:bold;color:#42e8c5}
+header a{color:#42d6ff;text-decoration:none;font-size:14px}
+main{max-width:900px;margin:auto;padding:15px}
+.panel{background:#102338;border:1px solid #1d4057;border-radius:14px;padding:15px;margin-bottom:15px}
+h2{font-size:18px;margin-top:0}
+input{width:100%;padding:13px;border-radius:9px;border:1px solid #31516a;background:#071727;color:white;outline:none;margin:7px 0;font-size:15px}
+input:focus{border-color:#42e8c5}
+button{border:0;border-radius:9px;padding:11px 15px;background:#42e8c5;color:#061522;font-weight:bold;cursor:pointer}
+button.secondary{background:#23435a;color:white}
+button:disabled{opacity:.5;cursor:not-allowed}
+.status{font-size:13px;color:#42d6ff;margin:10px 0;overflow-wrap:anywhere}
+.user,.chat{padding:12px;border-bottom:1px solid #254158;cursor:pointer;display:flex;align-items:center;gap:11px}
+.user:hover,.chat:hover{background:#173149}
+.avatar{width:43px;height:43px;border-radius:50%;background:#24516a;display:flex;align-items:center;justify-content:center;color:#42e8c5;font-weight:bold;flex-shrink:0;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.details{flex:1;min-width:0}
+.details strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.details small{color:#a9bdca;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px}
+#peopleList{max-height:280px;overflow-y:auto}
+#chatArea{display:none;scroll-margin-top:75px}
+#messagesList{height:48vh;min-height:250px;max-height:600px;overflow-y:auto;padding:10px;display:flex;flex-direction:column}
+.bubble{max-width:82%;padding:11px 13px;border-radius:13px;margin:7px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+.mine{background:#087d72;margin-left:auto;border-bottom-right-radius:3px}
+.theirs{background:#203c54;margin-right:auto;border-bottom-left-radius:3px}
+.bubble small{display:block;font-size:10px;opacity:.75;margin-top:6px}
+.sendrow{display:flex;gap:8px;align-items:center}
+.sendrow input{flex:1;min-width:0}
+.empty{color:#a9bdca;text-align:center;padding:25px 12px;font-size:14px}
+.chatHeader{display:flex;align-items:center;gap:10px;margin:15px 0}
+.chatHeader h2{margin:0}
+#chatStatus{min-height:18px}
 @media(max-width:480px){
  main{padding:10px}
  .panel{padding:12px}
@@ -261,24 +62,14 @@ button:disabled{
 
 <section class="panel">
  <h2>❤️ PENIBON Messages</h2>
- <div id="accountStatus" class="status">
-  Connecting...
- </div>
- <button class="secondary" id="refreshBtn">
-  Refresh
- </button>
+ <div id="accountStatus" class="status">Connecting...</div>
+ <button class="secondary" id="refreshBtn">Refresh</button>
 </section>
 
 <section class="panel">
  <h2>Find PENIBON Members</h2>
-
- <input
-  id="searchInput"
-  type="search"
-  placeholder="Search members by name..."
-  autocomplete="off"
- >
-
+ <input id="searchInput" type="search"
+ placeholder="Search members by name..." autocomplete="off">
  <div id="peopleList">
   <div class="empty">Loading members...</div>
  </div>
@@ -286,7 +77,6 @@ button:disabled{
 
 <section class="panel">
  <h2>Your Conversations</h2>
-
  <div id="chatList">
   <div class="empty">Loading conversations...</div>
  </div>
@@ -303,29 +93,19 @@ button:disabled{
   <h2 id="chatTitle">Conversation</h2>
  </div>
 
- <div id="chatStatus" class="status">
-  Loading conversation...
- </div>
+ <div id="chatStatus" class="status">Loading conversation...</div>
 
  <div id="messagesList">
   <div class="empty">Loading messages...</div>
  </div>
 
  <div class="sendrow">
-  <input
-   id="messageInput"
-   maxlength="2000"
-   placeholder="Write a message..."
-   autocomplete="off"
-  >
-
-  <button id="sendBtn">
-   Send
-  </button>
+  <input id="messageInput" maxlength="2000"
+   placeholder="Write a message..." autocomplete="off">
+  <button id="sendBtn">Send</button>
  </div>
 
 </section>
-
 </main>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -333,7 +113,6 @@ button:disabled{
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
 <script>
-
 /* =========================================
    FIREBASE CONFIGURATION
 ========================================= */
@@ -354,7 +133,6 @@ if(!firebase.apps.length){
 const auth=firebase.auth();
 const db=firebase.firestore();
 
-
 /* =========================================
    APPLICATION STATE
 ========================================= */
@@ -363,18 +141,15 @@ let currentUser=null;
 let profiles=[];
 let activeChat=null;
 let activePartner=null;
-
 let chatListener=null;
 let messageListener=null;
-
 let chatCache=[];
 let loadingDirectLink=false;
 let sendingMessage=false;
+let authGeneration=0;
 
 const readInProgress=new Set();
-
 const $=id=>document.getElementById(id);
-
 
 /* =========================================
    STATUS AND HELPERS
@@ -388,13 +163,8 @@ function chatStatus(message){
  $("chatStatus").textContent=message;
 }
 
-function showError(element,message){
- element.textContent=message;
-}
-
 function formatTime(timestamp){
  if(!timestamp)return "";
-
  try{
   return timestamp.toDate().toLocaleString([],{
    day:"numeric",
@@ -411,38 +181,50 @@ function makeAvatar(profile){
  const div=document.createElement("div");
  div.className="avatar";
 
- if(profile && profile.photoURL){
-  const img=document.createElement("img");
+ const name=profile?.displayName||"P";
+ const initial=name.charAt(0).toUpperCase();
 
+ if(profile?.photoURL){
+  const img=document.createElement("img");
   img.src=profile.photoURL;
   img.alt="Profile picture";
 
   img.onerror=()=>{
-   div.textContent=(profile.displayName||"P")
-    .charAt(0).toUpperCase();
+   div.innerHTML="";
+   div.textContent=initial;
   };
 
   div.appendChild(img);
  }else{
-  div.textContent=(profile?.displayName||"P")
-   .charAt(0).toUpperCase();
+  div.textContent=initial;
  }
 
  return div;
 }
 
 function getProfile(uid){
- return profiles.find(profile=>profile.uid===uid)||{
-  uid:uid,
+ return profiles.find(p=>p.uid===uid)||{
+  uid,
   displayName:"PENIBON member",
   bio:"",
   photoURL:""
  };
 }
 
+function stopListeners(){
+ if(chatListener){
+  chatListener();
+  chatListener=null;
+ }
+
+ if(messageListener){
+  messageListener();
+  messageListener=null;
+ }
+}
 
 /* =========================================
-   LOAD PENIBON MEMBERS
+   LOAD MEMBERS
 ========================================= */
 
 async function loadProfiles(){
@@ -450,9 +232,7 @@ async function loadProfiles(){
   '<div class="empty">Loading members...</div>';
 
  try{
-  const snapshot=await db
-   .collection("publicProfiles")
-   .get();
+  const snapshot=await db.collection("publicProfiles").get();
 
   profiles=[];
 
@@ -466,20 +246,18 @@ async function loadProfiles(){
   });
 
   profiles.sort((a,b)=>
-   (a.displayName||"").localeCompare(
-    b.displayName||""
-   )
+   (a.displayName||"").localeCompare(b.displayName||"")
   );
 
   renderProfiles(profiles);
 
  }catch(error){
   console.error("Profiles error:",error);
-
-  showError(
-   $("peopleList"),
-   "Could not load members: "+error.message
-  );
+  $("peopleList").innerHTML="";
+  const message=document.createElement("div");
+  message.className="empty";
+  message.textContent="Could not load members: "+error.message;
+  $("peopleList").appendChild(message);
  }
 }
 
@@ -488,23 +266,20 @@ function renderProfiles(list){
  area.innerHTML="";
 
  if(!list.length){
-  area.innerHTML=
-   '<div class="empty">No members found.</div>';
+  area.innerHTML='<div class="empty">No members found.</div>';
   return;
  }
 
  list.forEach(profile=>{
   const item=document.createElement("div");
   item.className="user";
-
   item.appendChild(makeAvatar(profile));
 
   const details=document.createElement("div");
   details.className="details";
 
   const name=document.createElement("strong");
-  name.textContent=
-   profile.displayName||"PENIBON member";
+  name.textContent=profile.displayName||"PENIBON member";
 
   const bio=document.createElement("small");
   bio.textContent=profile.bio||"PENIBON member";
@@ -512,45 +287,33 @@ function renderProfiles(list){
   details.append(name,bio);
   item.appendChild(details);
 
-  item.addEventListener("click",()=>{
-   startChat(profile);
-  });
-
+  item.addEventListener("click",()=>startChat(profile));
   area.appendChild(item);
  });
 }
-
 
 /* =========================================
    MEMBER SEARCH
 ========================================= */
 
 $("searchInput").addEventListener("input",()=>{
- const term=$("searchInput")
-  .value.trim().toLowerCase();
+ const term=$("searchInput").value.trim().toLowerCase();
 
  const filtered=profiles.filter(profile=>{
-  const name=(profile.displayName||"")
-   .toLowerCase();
-
-  const bio=(profile.bio||"")
-   .toLowerCase();
-
+  const name=(profile.displayName||"").toLowerCase();
+  const bio=(profile.bio||"").toLowerCase();
   return name.includes(term)||bio.includes(term);
  });
 
  renderProfiles(filtered);
 });
 
-
 /* =========================================
-   START OR OPEN PRIVATE CHAT
+   START OR OPEN CHAT
 ========================================= */
 
 async function startChat(profile){
- if(!currentUser||!profile||!profile.uid){
-  return;
- }
+ if(!currentUser||!profile?.uid)return;
 
  if(profile.uid===currentUser.uid){
   status("You cannot message yourself.");
@@ -558,20 +321,16 @@ async function startChat(profile){
  }
 
  try{
-  status("Opening conversation...");
+  status("Checking conversation...");
 
   const participants=[
    currentUser.uid,
    profile.uid
   ].sort();
 
-  const snapshot=await db
-   .collection("chats")
-   .where(
-    "participants",
-    "array-contains",
-    currentUser.uid
-   )
+  // Find an existing conversation.
+  const snapshot=await db.collection("chats")
+   .where("participants","array-contains",currentUser.uid)
    .get();
 
   let existingChat=null;
@@ -598,32 +357,26 @@ async function startChat(profile){
    return;
   }
 
-  const now=
-   firebase.firestore.FieldValue.serverTimestamp();
+  status("Creating conversation...");
 
-  const newChat=await db
-   .collection("chats")
-   .add({
-    participants:participants,
-    createdAt:now,
-    lastMessage:"",
-    lastMessageAt:now,
-    lastSenderId:""
-   });
+  const now=firebase.firestore.FieldValue.serverTimestamp();
+
+  const newChat=await db.collection("chats").add({
+   participants,
+   createdAt:now,
+   lastMessage:"",
+   lastMessageAt:now,
+   lastSenderId:""
+  });
 
   openChat(newChat.id,profile);
-
   status("New conversation created ❤️");
 
  }catch(error){
   console.error("Start chat error:",error);
-
-  status(
-   "Could not start conversation: "+error.message
-  );
+  status("Could not start conversation: "+error.message);
  }
 }
-
 
 /* =========================================
    LOAD CONVERSATIONS
@@ -638,44 +391,42 @@ function loadChats(){
  $("chatList").innerHTML=
   '<div class="empty">Loading conversations...</div>';
 
- chatListener=db
-  .collection("chats")
-  .where(
-   "participants",
-   "array-contains",
-   currentUser.uid
-  )
+ chatListener=db.collection("chats")
+  .where("participants","array-contains",currentUser.uid)
   .onSnapshot(snapshot=>{
    chatCache=[];
 
    snapshot.forEach(doc=>{
-    chatCache.push({
-     id:doc.id,
-     ...doc.data()
-    });
+    const data=doc.data();
+
+    if(
+     Array.isArray(data.participants)&&
+     data.participants.length===2
+    ){
+     chatCache.push({
+      id:doc.id,
+      ...data
+     });
+    }
    });
 
    chatCache.sort((a,b)=>{
-    const timeA=
-     a.lastMessageAt?.toMillis?.()||0;
-
-    const timeB=
-     b.lastMessageAt?.toMillis?.()||0;
-
+    const timeA=a.lastMessageAt?.toMillis?.()||0;
+    const timeB=b.lastMessageAt?.toMillis?.()||0;
     return timeB-timeA;
    });
 
    renderChats();
-
    status("Connected to PENIBON Messages ❤️");
 
   },error=>{
    console.error("Conversation error:",error);
+   $("chatList").innerHTML="";
 
-   showError(
-    $("chatList"),
-    "Conversation error: "+error.message
-   );
+   const message=document.createElement("div");
+   message.className="empty";
+   message.textContent="Conversation error: "+error.message;
+   $("chatList").appendChild(message);
 
    status("Conversation loading failed.");
   });
@@ -699,7 +450,6 @@ function renderChats(){
   if(!otherId)return;
 
   const profile=getProfile(otherId);
-
   const item=document.createElement("div");
   item.className="chat";
 
@@ -709,18 +459,12 @@ function renderChats(){
   details.className="details";
 
   const name=document.createElement("strong");
-  name.textContent=
-   profile.displayName||"PENIBON member";
+  name.textContent=profile.displayName||"PENIBON member";
 
   const preview=document.createElement("small");
-
-  if(chat.lastSenderId===currentUser.uid){
-   preview.textContent=
-    "You: "+(chat.lastMessage||"Start chatting");
-  }else{
-   preview.textContent=
-    chat.lastMessage||"Start chatting";
-  }
+  preview.textContent=
+   (chat.lastSenderId===currentUser.uid?"You: ":"")+
+   (chat.lastMessage||"Start chatting");
 
   const time=document.createElement("small");
   time.textContent=formatTime(chat.lastMessageAt);
@@ -728,14 +472,10 @@ function renderChats(){
   details.append(name,preview,time);
   item.appendChild(details);
 
-  item.addEventListener("click",()=>{
-   openChat(chat.id,profile);
-  });
-
+  item.addEventListener("click",()=>openChat(chat.id,profile));
   area.appendChild(item);
  });
 }
-
 
 /* =========================================
    OPEN CONVERSATION
@@ -748,9 +488,7 @@ function openChat(chatId,profile){
  activePartner=profile;
 
  $("chatArea").style.display="block";
-
- $("chatTitle").textContent=
-  profile.displayName||"PENIBON member";
+ $("chatTitle").textContent=profile.displayName||"PENIBON member";
 
  const avatarArea=$("activeAvatar");
  avatarArea.innerHTML="";
@@ -768,10 +506,13 @@ function openChat(chatId,profile){
 
  readInProgress.clear();
 
- messageListener=db
-  .collection("messages")
-  .where("chatId","==",chatId)
+ const selectedChat=chatId;
+
+ messageListener=db.collection("messages")
+  .where("chatId","==",selectedChat)
   .onSnapshot(snapshot=>{
+   if(activeChat!==selectedChat)return;
+
    const messages=[];
 
    snapshot.forEach(doc=>{
@@ -782,30 +523,23 @@ function openChat(chatId,profile){
    });
 
    messages.sort((a,b)=>{
-    const timeA=
-     a.createdAt?.toMillis?.()||0;
-
-    const timeB=
-     b.createdAt?.toMillis?.()||0;
-
+    const timeA=a.createdAt?.toMillis?.()||0;
+    const timeB=b.createdAt?.toMillis?.()||0;
     return timeA-timeB;
    });
 
    renderMessages(messages);
-
    chatStatus("Conversation active ❤️");
-
    markMessagesRead(messages);
 
   },error=>{
-   console.error("Messages error:",error);
+   if(activeChat!==selectedChat)return;
 
-   chatStatus(
-    "Message loading error: "+error.message
-   );
+   console.error("Messages error:",error);
+   chatStatus("Message loading error: "+error.message);
 
    $("messagesList").innerHTML=
-    '<div class="empty">Could not load messages. Please check your connection and try Refresh.</div>';
+    '<div class="empty">Could not load messages. Check your permissions and connection.</div>';
   });
 
  $("chatArea").scrollIntoView({
@@ -813,7 +547,6 @@ function openChat(chatId,profile){
   block:"start"
  });
 }
-
 
 /* =========================================
    DISPLAY MESSAGES
@@ -831,18 +564,14 @@ function renderMessages(messages){
 
  messages.forEach(message=>{
   const bubble=document.createElement("div");
+  const mine=message.senderId===currentUser.uid;
 
-  const mine=
-   message.senderId===currentUser.uid;
-
-  bubble.className=
-   "bubble "+(mine?"mine":"theirs");
+  bubble.className="bubble "+(mine?"mine":"theirs");
 
   const content=document.createElement("div");
   content.textContent=message.text||"";
 
   const meta=document.createElement("small");
-
   let label=formatTime(message.createdAt);
 
   if(mine){
@@ -850,7 +579,6 @@ function renderMessages(messages){
   }
 
   meta.textContent=label;
-
   bubble.append(content,meta);
   area.appendChild(bubble);
  });
@@ -858,9 +586,8 @@ function renderMessages(messages){
  area.scrollTop=area.scrollHeight;
 }
 
-
 /* =========================================
-   MESSAGE READ RECEIPTS
+   READ RECEIPTS
 ========================================= */
 
 async function markMessagesRead(messages){
@@ -877,25 +604,18 @@ async function markMessagesRead(messages){
   readInProgress.add(message.id);
 
   try{
-   await db
-    .collection("messages")
+   await db.collection("messages")
     .doc(message.id)
-    .update({
-     read:true
-    });
+    .update({read:true});
 
   }catch(error){
-   console.error(
-    "Read receipt error:",
-    error
-   );
+   console.error("Read receipt error:",error);
 
   }finally{
    readInProgress.delete(message.id);
   }
  }
 }
-
 
 /* =========================================
    SEND MESSAGE
@@ -909,8 +629,7 @@ async function sendMessage(){
   return;
  }
 
- const messageText=
-  $("messageInput").value.trim();
+ const messageText=$("messageInput").value.trim();
 
  if(!messageText)return;
 
@@ -923,25 +642,25 @@ async function sendMessage(){
  $("sendBtn").disabled=true;
 
  try{
-  const now=
-   firebase.firestore.FieldValue.serverTimestamp();
+  const selectedChat=activeChat;
+  const recipient=activePartner.uid;
+  const now=firebase.firestore.FieldValue.serverTimestamp();
 
-  await db
-   .collection("messages")
-   .add({
-    chatId:activeChat,
-    senderId:currentUser.uid,
-    recipientId:activePartner.uid,
-    text:messageText,
-    createdAt:now,
-    read:false
-   });
+  // Create message first.
+  await db.collection("messages").add({
+   chatId:selectedChat,
+   senderId:currentUser.uid,
+   recipientId:recipient,
+   text:messageText,
+   createdAt:now,
+   read:false
+  });
 
   $("messageInput").value="";
 
-  await db
-   .collection("chats")
-   .doc(activeChat)
+  // Update conversation preview.
+  await db.collection("chats")
+   .doc(selectedChat)
    .update({
     lastMessage:messageText,
     lastMessageAt:now,
@@ -952,10 +671,7 @@ async function sendMessage(){
 
  }catch(error){
   console.error("Send error:",error);
-
-  chatStatus(
-   "Message failed: "+error.message
-  );
+  chatStatus("Message failed: "+error.message);
 
  }finally{
   sendingMessage=false;
@@ -964,21 +680,14 @@ async function sendMessage(){
  }
 }
 
-$("sendBtn").addEventListener(
- "click",
- sendMessage
-);
+$("sendBtn").addEventListener("click",sendMessage);
 
-$("messageInput").addEventListener(
- "keydown",
- event=>{
-  if(event.key==="Enter"){
-   event.preventDefault();
-   sendMessage();
-  }
+$("messageInput").addEventListener("keydown",event=>{
+ if(event.key==="Enter"){
+  event.preventDefault();
+  sendMessage();
  }
-);
-
+});
 
 /* =========================================
    BACK BUTTON
@@ -1003,19 +712,15 @@ $("backBtn").addEventListener("click",()=>{
  });
 });
 
-
 /* =========================================
-   DIRECT MESSAGE LINK SUPPORT
-   Example: messages.html?uid=USER_ID
+   DIRECT MESSAGE LINK
+   messages.html?uid=MEMBER_ID
 ========================================= */
 
 async function openDirectConversation(){
  if(loadingDirectLink)return;
 
- const params=new URLSearchParams(
-  window.location.search
- );
-
+ const params=new URLSearchParams(window.location.search);
  const targetUid=params.get("uid");
 
  if(!targetUid)return;
@@ -1028,13 +733,10 @@ async function openDirectConversation(){
  loadingDirectLink=true;
 
  try{
-  let profile=profiles.find(
-   item=>item.uid===targetUid
-  );
+  let profile=profiles.find(p=>p.uid===targetUid);
 
   if(!profile){
-   const doc=await db
-    .collection("publicProfiles")
+   const doc=await db.collection("publicProfiles")
     .doc(targetUid)
     .get();
 
@@ -1057,67 +759,50 @@ async function openDirectConversation(){
 
  }catch(error){
   console.error("Direct message error:",error);
-
-  status(
-   "Could not open this conversation: "+error.message
-  );
+  status("Could not open conversation: "+error.message);
 
  }finally{
   loadingDirectLink=false;
  }
 }
 
-
 /* =========================================
    REFRESH
 ========================================= */
 
-$("refreshBtn").addEventListener(
- "click",
- async()=>{
-  if(!currentUser)return;
+$("refreshBtn").addEventListener("click",async()=>{
+ if(!currentUser)return;
 
-  $("refreshBtn").disabled=true;
-  status("Refreshing PENIBON Messages...");
+ $("refreshBtn").disabled=true;
+ status("Refreshing PENIBON Messages...");
 
-  try{
-   await loadProfiles();
-   loadChats();
+ try{
+  await loadProfiles();
+  loadChats();
 
-   status("Messages refreshed ❤️");
-
-  }catch(error){
-   status("Refresh failed: "+error.message);
-
-  }finally{
-   $("refreshBtn").disabled=false;
+  if(activeChat&&activePartner){
+   const profile=activePartner;
+   const chatId=activeChat;
+   openChat(chatId,profile);
   }
- }
-);
 
+  status("Messages refreshed ❤️");
+
+ }catch(error){
+  status("Refresh failed: "+error.message);
+
+ }finally{
+  $("refreshBtn").disabled=false;
+ }
+});
 
 /* =========================================
-   CLEAN UP LISTENERS
-========================================= */
-
-function stopListeners(){
- if(chatListener){
-  chatListener();
-  chatListener=null;
- }
-
- if(messageListener){
-  messageListener();
-  messageListener=null;
- }
-}
-
-
-/* =========================================
-   FIREBASE AUTHENTICATION
+   AUTHENTICATION
 ========================================= */
 
 auth.onAuthStateChanged(async user=>{
+ const generation=++authGeneration;
+
  stopListeners();
 
  currentUser=user;
@@ -1147,21 +832,19 @@ auth.onAuthStateChanged(async user=>{
  try{
   await loadProfiles();
 
+  if(generation!==authGeneration)return;
+
   loadChats();
 
-  // Automatically open the member from a
-  // Connections page Message button.
   await openDirectConversation();
 
  }catch(error){
-  console.error("Authentication loading error:",error);
+  if(generation!==authGeneration)return;
 
-  status(
-   "Could not load messages: "+error.message
-  );
+  console.error("Authentication loading error:",error);
+  status("Could not load messages: "+error.message);
  }
 });
-
 </script>
 
 </body>
