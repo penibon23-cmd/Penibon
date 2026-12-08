@@ -4,149 +4,39 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0d1020">
 <title>Connections - PENIBON</title>
 
 <style>
 *{box-sizing:border-box}
-
-body{
-margin:0;
-background:#0d1020;
-color:white;
-font-family:Arial,sans-serif
-}
-
-header{
-padding:20px;
-background:#171c32;
-display:flex;
-justify-content:space-between;
-align-items:center
-}
-
+body{margin:0;background:#0d1020;color:white;font-family:Arial,sans-serif}
+header{padding:20px;background:#171c32;display:flex;justify-content:space-between;align-items:center}
 header h2{margin:0;color:#6ee7ff}
-
 a{color:#6ee7ff;text-decoration:none}
-
-main{
-max-width:650px;
-margin:25px auto;
-padding:15px
-}
-
+main{max-width:650px;margin:25px auto;padding:15px}
 .tabs{display:flex;gap:10px;margin-bottom:20px}
-
-button{
-border:0;
-border-radius:10px;
-padding:12px;
-background:#252d49;
-color:white;
-font-weight:bold;
-cursor:pointer
-}
-
-button.active{
-background:#00bcd4;
-color:#07111c
-}
-
-.person{
-background:#171c32;
-border:1px solid #303a5c;
-border-radius:14px;
-padding:13px;
-margin:12px 0;
-display:flex;
-gap:10px;
-align-items:center
-}
-
-.person-link{
-display:flex;
-align-items:center;
-gap:10px;
-flex:1;
-min-width:0;
-color:white
-}
-
-.avatar{
-width:52px;
-height:52px;
-border-radius:50%;
-background:#293657;
-display:flex;
-align-items:center;
-justify-content:center;
-font-size:22px;
-overflow:hidden;
-flex-shrink:0
-}
-
-.avatar img{
-width:100%;
-height:100%;
-object-fit:cover
-}
-
+button{border:0;border-radius:10px;padding:12px;background:#252d49;color:white;font-weight:bold;cursor:pointer}
+button.active{background:#00bcd4;color:#07111c}
+.person{background:#171c32;border:1px solid #303a5c;border-radius:14px;padding:13px;margin:12px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.person-link{display:flex;align-items:center;gap:10px;flex:1;min-width:180px;color:white}
+.avatar{width:52px;height:52px;border-radius:50%;background:#293657;display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden;flex-shrink:0}
+.avatar img{width:100%;height:100%;object-fit:cover}
 .details{flex:1;min-width:0}
-
-.details strong{
-display:block;
-margin-bottom:5px;
-overflow-wrap:anywhere
-}
-
-.details p{
-margin:0;
-color:#b8c2da;
-font-size:13px;
-overflow-wrap:anywhere
-}
-
-.profile{
-display:inline-block;
-margin-top:7px;
-font-size:13px
-}
-
-.follow-btn{
-padding:10px 12px;
-border-radius:9px;
-background:#00bcd4;
-color:#07111c;
-font-size:12px;
-min-width:100px;
-flex-shrink:0
-}
-
-.follow-btn.following{
-background:#293653;
-color:white;
-border:1px solid #526486
-}
-
-.follow-btn:disabled{
-opacity:.6;
-cursor:wait
-}
-
-#message{
-color:#b8c2da;
-text-align:center;
-padding:25px
-}
-
-#count{
-color:#6ee7ff;
-margin-bottom:12px
-}
-
+.details strong{display:block;margin-bottom:5px;overflow-wrap:anywhere}
+.details p{margin:0;color:#b8c2da;font-size:13px;overflow-wrap:anywhere}
+.profile{display:inline-block;margin-top:7px;font-size:13px}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.follow-btn{padding:10px 12px;border-radius:9px;background:#00bcd4;color:#07111c;font-size:12px;min-width:90px}
+.follow-btn.following{background:#293653;color:white;border:1px solid #526486}
+.message-btn{padding:10px 12px;border-radius:9px;background:#168bd2;color:white;font-size:12px;min-width:90px}
+button:disabled{opacity:.6;cursor:wait}
+#message{color:#b8c2da;text-align:center;padding:25px}
+#count{color:#6ee7ff;margin-bottom:12px}
 @media(max-width:390px){
 .person{gap:7px;padding:10px}
 .avatar{width:43px;height:43px}
-.follow-btn{min-width:83px;padding:9px 7px;font-size:11px}
+.actions{width:100%;padding-left:50px}
+.actions button{flex:1}
 }
 </style>
 </head>
@@ -179,206 +69,207 @@ Discover and connect with people on PENIBON.
 
 <script type="module">
 
-import {
-initializeApp
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
-getAuth,
-onAuthStateChanged
+getAuth,onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 import {
-getFirestore,
-collection,
-query,
-where,
-getDocs,
-doc,
-getDoc,
-setDoc,
-deleteDoc,
-addDoc,
-serverTimestamp
+getFirestore,collection,query,where,getDocs,
+doc,getDoc,setDoc,deleteDoc,addDoc,serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const firebaseConfig = {
-apiKey: "AIzaSyBjN2BDH1ol2ziowFQegJRnyZINCZhijHU",
-authDomain: "penibon-b9f0f.firebaseapp.com",
-projectId: "penibon-b9f0f",
-storageBucket: "penibon-b9f0f.firebasestorage.app",
-messagingSenderId: "770060676311",
-appId: "1:770060676311:web:7b8ef4506e64465d1e1492"
+const firebaseConfig={
+apiKey:"AIzaSyBjN2BDH1ol2ziowFQegJRnyZINCZhijHU",
+authDomain:"penibon-b9f0f.firebaseapp.com",
+projectId:"penibon-b9f0f",
+storageBucket:"penibon-b9f0f.firebasestorage.app",
+messagingSenderId:"770060676311",
+appId:"1:770060676311:web:7b8ef4506e64465d1e1492"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
 
-let currentUser = null;
-let activeTab = "followers";
+let currentUser=null;
+let activeTab="followers";
 
-const peopleBox = document.getElementById("people");
-const message = document.getElementById("message");
-const count = document.getElementById("count");
+const peopleBox=document.getElementById("people");
+const message=document.getElementById("message");
+const count=document.getElementById("count");
 
-const followersTab = document.getElementById("followersTab");
-const followingTab = document.getElementById("followingTab");
+const followersTab=document.getElementById("followersTab");
+const followingTab=document.getElementById("followingTab");
 
-followersTab.onclick = () => {
-activeTab = "followers";
+followersTab.onclick=()=>{
+activeTab="followers";
 followersTab.classList.add("active");
 followingTab.classList.remove("active");
 loadConnections();
 };
 
-followingTab.onclick = () => {
-activeTab = "following";
+followingTab.onclick=()=>{
+activeTab="following";
 followingTab.classList.add("active");
 followersTab.classList.remove("active");
 loadConnections();
 };
 
 function followDocument(otherId){
-return doc(
-db,
-"follows",
-currentUser.uid + "_" + otherId
-);
+return doc(db,"follows",currentUser.uid+"_"+otherId);
 }
+
+// OPEN PRIVATE CONVERSATION
+
+function openMessage(otherId){
+window.location.href=
+"./messages.html?uid="+encodeURIComponent(otherId);
+}
+
+// LOAD CONNECTIONS
 
 async function loadConnections(){
 
 if(!currentUser)return;
 
-peopleBox.innerHTML = "";
-message.textContent = "Loading...";
-message.style.display = "block";
-count.textContent = "";
+peopleBox.replaceChildren();
+message.textContent="Loading...";
+message.style.display="block";
+count.textContent="";
 
 try{
 
-const field =
-activeTab === "followers"
-? "followingId"
-: "followerId";
+const field=activeTab==="followers"
+?"followingId":"followerId";
 
-const otherField =
-activeTab === "followers"
-? "followerId"
-: "followingId";
+const otherField=activeTab==="followers"
+?"followerId":"followingId";
 
-const q = query(
+const q=query(
 collection(db,"follows"),
 where(field,"==",currentUser.uid)
 );
 
-const snapshot = await getDocs(q);
+const snapshot=await getDocs(q);
 
-count.textContent = snapshot.size + " " + activeTab;
+count.textContent=snapshot.size+" "+activeTab;
 
 if(snapshot.empty){
-
-message.textContent =
-activeTab === "followers"
-? "Nobody follows you yet."
-: "You are not following anyone yet.";
-
+message.textContent=activeTab==="followers"
+?"Nobody follows you yet."
+:"You are not following anyone yet.";
 return;
 }
 
-let displayed = 0;
+let displayed=0;
 
 for(const followDoc of snapshot.docs){
 
-const otherId = followDoc.data()[otherField];
+const otherId=followDoc.data()[otherField];
 
-if(!otherId)continue;
+if(!otherId||otherId===currentUser.uid)continue;
 
-const profileSnap = await getDoc(
+const profileSnap=await getDoc(
 doc(db,"publicProfiles",otherId)
 );
 
 if(!profileSnap.exists())continue;
 
-const profile = profileSnap.data();
+const profile=profileSnap.data();
+const name=profile.displayName||"PENIBON User";
+const bio=profile.bio||"No bio yet";
 
-const name = profile.displayName || "PENIBON User";
-const bio = profile.bio || "No bio yet";
+const myFollowRef=followDocument(otherId);
+const myFollowSnap=await getDoc(myFollowRef);
+let isFollowing=myFollowSnap.exists();
 
-const myFollowRef = followDocument(otherId);
-const myFollowSnap = await getDoc(myFollowRef);
+const card=document.createElement("div");
+card.className="person";
 
-const isFollowing = myFollowSnap.exists();
+const profileLink=document.createElement("a");
+profileLink.className="person-link";
+profileLink.href="./profile.html?uid="+encodeURIComponent(otherId);
 
-const card = document.createElement("div");
-card.className = "person";
-
-const profileLink = document.createElement("a");
-profileLink.className = "person-link";
-profileLink.href =
-"./profile.html?uid=" + encodeURIComponent(otherId);
-
-const avatarBox = document.createElement("div");
-avatarBox.className = "avatar";
+const avatarBox=document.createElement("div");
+avatarBox.className="avatar";
 
 if(profile.photoURL){
 
-const img = document.createElement("img");
-img.src = profile.photoURL;
-img.alt = name + " profile picture";
+const img=document.createElement("img");
+img.src=profile.photoURL;
+img.alt=name+" profile picture";
+img.onerror=()=>{img.remove();avatarBox.textContent="👤";};
 avatarBox.appendChild(img);
 
 }else{
-
-avatarBox.textContent = "👤";
-
+avatarBox.textContent="👤";
 }
 
-const details = document.createElement("div");
-details.className = "details";
+const details=document.createElement("div");
+details.className="details";
 
-const strong = document.createElement("strong");
-strong.textContent = name;
+const strong=document.createElement("strong");
+strong.textContent=name;
 
-const paragraph = document.createElement("p");
-paragraph.textContent = bio;
+const paragraph=document.createElement("p");
+paragraph.textContent=bio;
 
-const viewLink = document.createElement("span");
-viewLink.className = "profile";
-viewLink.textContent = "View Profile →";
+const viewLink=document.createElement("span");
+viewLink.className="profile";
+viewLink.textContent="View Profile →";
 
 details.append(strong,paragraph,viewLink);
 profileLink.append(avatarBox,details);
 
-const followButton = document.createElement("button");
-followButton.className =
-"follow-btn" + (isFollowing ? " following" : "");
+// ACTION BUTTONS
 
-followButton.textContent =
-isFollowing ? "Following ✓" : "Follow";
+const actions=document.createElement("div");
+actions.className="actions";
 
-followButton.onclick = async () => {
+// MESSAGE BUTTON
 
-followButton.disabled = true;
-followButton.textContent = "Please wait...";
+const messageButton=document.createElement("button");
+messageButton.className="message-btn";
+messageButton.textContent="💬 Message";
+
+messageButton.onclick=()=>{
+openMessage(otherId);
+};
+
+// FOLLOW BUTTON
+
+const followButton=document.createElement("button");
+followButton.className="follow-btn"+
+(isFollowing?" following":"");
+
+followButton.textContent=
+isFollowing?"Following ✓":"Follow";
+
+followButton.onclick=async()=>{
+
+followButton.disabled=true;
+followButton.textContent="Please wait...";
 
 try{
 
 if(isFollowing){
 
 await deleteDoc(myFollowRef);
+isFollowing=false;
 
 }else{
 
-// First create the follow connection.
 await setDoc(myFollowRef,{
 followerId:currentUser.uid,
 followingId:otherId,
 createdAt:serverTimestamp()
 });
 
-// Then send an in-app notification.
+isFollowing=true;
+
 try{
 
 await addDoc(collection(db,"notifications"),{
@@ -390,75 +281,63 @@ read:false
 });
 
 }catch(notificationError){
-
-console.error(
-"Notification could not be created:",
-notificationError
-);
-
-alert(
-"You followed this person, but the notification could not be sent. Please check your connection."
-);
-
+console.error("Notification error:",notificationError);
 }
 
 }
 
-await loadConnections();
+followButton.textContent=
+isFollowing?"Following ✓":"Follow";
+
+followButton.className="follow-btn"+
+(isFollowing?" following":"");
 
 }catch(error){
 
 console.error(error);
+alert("Could not update connection: "+error.message);
 
-alert(
-"Could not update connection: " + error.message
-);
+}finally{
 
-followButton.disabled = false;
-followButton.textContent =
-isFollowing ? "Following ✓" : "Follow";
+followButton.disabled=false;
 
 }
 
 };
 
-card.append(profileLink,followButton);
+actions.append(messageButton,followButton);
+card.append(profileLink,actions);
 peopleBox.appendChild(card);
 
 displayed++;
 
 }
 
-if(displayed === 0){
-
-message.textContent = "No public profiles found yet.";
-
-}else{
-
-message.textContent =
-"Connect with people on PENIBON. 💙";
-
-}
+message.textContent=displayed===0
+?"No public profiles found yet."
+:"Connect and chat with people on PENIBON. 💙";
 
 }catch(error){
 
-console.error(error);
+console.error("Connections error:",error);
 
-message.textContent =
+message.textContent=
 "Could not load connections. Please refresh and try again.";
 
 }
 
 }
 
+// AUTHENTICATION
+
 onAuthStateChanged(auth,user=>{
 
 if(!user){
-window.location.href = "./account.html";
+window.location.href="./account.html";
 return;
 }
 
-currentUser = user;
+currentUser=user;
 loadConnections();
 
 });
