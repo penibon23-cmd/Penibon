@@ -9,34 +9,208 @@
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0d1020;color:white;font-family:Arial,sans-serif}
-header{padding:20px;background:#171c32;display:flex;justify-content:space-between;align-items:center}
-header h2{margin:0;color:#6ee7ff}
-a{color:#6ee7ff;text-decoration:none}
-main{max-width:650px;margin:25px auto;padding:15px}
-.tabs{display:flex;gap:10px;margin-bottom:20px}
-button{border:0;border-radius:10px;padding:12px;background:#252d49;color:white;font-weight:bold;cursor:pointer}
-button.active{background:#00bcd4;color:#07111c}
-.person{background:#171c32;border:1px solid #303a5c;border-radius:14px;padding:13px;margin:12px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.person-link{display:flex;align-items:center;gap:10px;flex:1;min-width:180px;color:white}
-.avatar{width:52px;height:52px;border-radius:50%;background:#293657;display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden;flex-shrink:0}
-.avatar img{width:100%;height:100%;object-fit:cover}
-.details{flex:1;min-width:0}
-.details strong{display:block;margin-bottom:5px;overflow-wrap:anywhere}
-.details p{margin:0;color:#b8c2da;font-size:13px;overflow-wrap:anywhere}
-.profile{display:inline-block;margin-top:7px;font-size:13px}
-.actions{display:flex;gap:7px;flex-wrap:wrap}
-.follow-btn{padding:10px 12px;border-radius:9px;background:#00bcd4;color:#07111c;font-size:12px;min-width:90px}
-.follow-btn.following{background:#293653;color:white;border:1px solid #526486}
-.message-btn{padding:10px 12px;border-radius:9px;background:#168bd2;color:white;font-size:12px;min-width:90px}
-button:disabled{opacity:.6;cursor:wait}
-#message{color:#b8c2da;text-align:center;padding:25px}
-#count{color:#6ee7ff;margin-bottom:12px}
+
+body{
+ margin:0;
+ background:#0d1020;
+ color:white;
+ font-family:Arial,sans-serif;
+}
+
+header{
+ padding:18px;
+ background:#171c32;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+
+header h2{
+ margin:0;
+ color:#6ee7ff;
+}
+
+a{
+ color:#6ee7ff;
+ text-decoration:none;
+}
+
+main{
+ max-width:650px;
+ margin:25px auto;
+ padding:15px;
+}
+
+.tabs{
+ display:flex;
+ gap:10px;
+ margin-bottom:20px;
+}
+
+button{
+ border:0;
+ border-radius:10px;
+ padding:12px;
+ background:#252d49;
+ color:white;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+button.active{
+ background:#00bcd4;
+ color:#07111c;
+}
+
+.person{
+ background:#171c32;
+ border:1px solid #303a5c;
+ border-radius:14px;
+ padding:13px;
+ margin:12px 0;
+ display:flex;
+ gap:10px;
+ align-items:center;
+ flex-wrap:wrap;
+}
+
+.person-link{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ flex:1;
+ min-width:180px;
+ color:white;
+}
+
+.avatar{
+ width:52px;
+ height:52px;
+ border-radius:50%;
+ background:#293657;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-size:22px;
+ overflow:hidden;
+ flex-shrink:0;
+}
+
+.avatar img{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+}
+
+.details{
+ flex:1;
+ min-width:0;
+}
+
+.details strong{
+ display:block;
+ margin-bottom:5px;
+ overflow-wrap:anywhere;
+}
+
+.details p{
+ margin:0;
+ color:#b8c2da;
+ font-size:13px;
+ overflow-wrap:anywhere;
+}
+
+.profile{
+ display:inline-block;
+ margin-top:7px;
+ font-size:13px;
+ color:#6ee7ff;
+}
+
+/* ALWAYS VISIBLE ACTION BUTTONS */
+
+.actions{
+ display:flex;
+ gap:8px;
+ width:100%;
+ padding-left:62px;
+}
+
+.actions button{
+ flex:1;
+ min-width:0;
+ padding:12px 8px;
+ border-radius:9px;
+ font-size:13px;
+ font-weight:bold;
+ display:inline-flex;
+ justify-content:center;
+ align-items:center;
+ visibility:visible;
+ opacity:1;
+}
+
+.message-btn{
+ background:#168bd2 !important;
+ color:white !important;
+}
+
+.follow-btn{
+ background:#00bcd4;
+ color:#07111c;
+}
+
+.follow-btn.following{
+ background:#293653;
+ color:white;
+ border:1px solid #526486;
+}
+
+button:disabled{
+ opacity:.6;
+ cursor:wait;
+}
+
+#message{
+ color:#b8c2da;
+ text-align:center;
+ padding:25px;
+}
+
+#count{
+ color:#6ee7ff;
+ margin-bottom:12px;
+}
+
 @media(max-width:390px){
-.person{gap:7px;padding:10px}
-.avatar{width:43px;height:43px}
-.actions{width:100%;padding-left:50px}
-.actions button{flex:1}
+ main{
+  padding:10px;
+ }
+
+ .person{
+  gap:8px;
+  padding:11px;
+ }
+
+ .avatar{
+  width:43px;
+  height:43px;
+ }
+
+ .person-link{
+  min-width:100%;
+ }
+
+ .actions{
+  padding-left:0;
+  width:100%;
+ }
+
+ .actions button{
+  flex:1;
+  min-height:43px;
+  font-size:12px;
+ }
 }
 </style>
 </head>
@@ -44,8 +218,8 @@ button:disabled{opacity:.6;cursor:wait}
 <body>
 
 <header>
-<h2>💙 PENIBON</h2>
-<a href="./dashboard.html">← Dashboard</a>
+ <h2>💙 PENIBON</h2>
+ <a href="./dashboard.html">← Dashboard</a>
 </header>
 
 <main>
@@ -57,8 +231,8 @@ Discover and connect with people on PENIBON.
 </p>
 
 <div class="tabs">
-<button id="followersTab" class="active">Followers</button>
-<button id="followingTab">Following</button>
+ <button id="followersTab" class="active">Followers</button>
+ <button id="followingTab">Following</button>
 </div>
 
 <div id="count">Loading...</div>
@@ -69,30 +243,49 @@ Discover and connect with people on PENIBON.
 
 <script type="module">
 
-import {initializeApp}
+import {initializeApp,getApps}
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
-getAuth,onAuthStateChanged
+ getAuth,
+ onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 import {
-getFirestore,collection,query,where,getDocs,
-doc,getDoc,setDoc,deleteDoc,addDoc,serverTimestamp
+ getFirestore,
+ collection,
+ query,
+ where,
+ getDocs,
+ doc,
+ getDoc,
+ setDoc,
+ deleteDoc,
+ addDoc,
+ serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+
+/* FIREBASE */
+
 const firebaseConfig={
-apiKey:"AIzaSyBjN2BDH1ol2ziowFQegJRnyZINCZhijHU",
-authDomain:"penibon-b9f0f.firebaseapp.com",
-projectId:"penibon-b9f0f",
-storageBucket:"penibon-b9f0f.firebasestorage.app",
-messagingSenderId:"770060676311",
-appId:"1:770060676311:web:7b8ef4506e64465d1e1492"
+ apiKey:"AIzaSyBjN2BDH1ol2ziowFQegJRnyZINCZhijHU",
+ authDomain:"penibon-b9f0f.firebaseapp.com",
+ projectId:"penibon-b9f0f",
+ storageBucket:"penibon-b9f0f.firebasestorage.app",
+ messagingSenderId:"770060676311",
+ appId:"1:770060676311:web:7b8ef4506e64465d1e1492"
 };
 
-const app=initializeApp(firebaseConfig);
+const app=getApps().length
+ ?getApps()[0]
+ :initializeApp(firebaseConfig);
+
 const auth=getAuth(app);
 const db=getFirestore(app);
+
+
+/* STATE */
 
 let currentUser=null;
 let activeTab="followers";
@@ -104,241 +297,366 @@ const count=document.getElementById("count");
 const followersTab=document.getElementById("followersTab");
 const followingTab=document.getElementById("followingTab");
 
+
+/* TAB BUTTONS */
+
 followersTab.onclick=()=>{
-activeTab="followers";
-followersTab.classList.add("active");
-followingTab.classList.remove("active");
-loadConnections();
+ activeTab="followers";
+
+ followersTab.classList.add("active");
+ followingTab.classList.remove("active");
+
+ loadConnections();
 };
 
 followingTab.onclick=()=>{
-activeTab="following";
-followingTab.classList.add("active");
-followersTab.classList.remove("active");
-loadConnections();
+ activeTab="following";
+
+ followingTab.classList.add("active");
+ followersTab.classList.remove("active");
+
+ loadConnections();
 };
 
+
+/* FOLLOW DOCUMENT */
+
 function followDocument(otherId){
-return doc(db,"follows",currentUser.uid+"_"+otherId);
+ return doc(
+  db,
+  "follows",
+  currentUser.uid+"_"+otherId
+ );
 }
 
-// OPEN PRIVATE CONVERSATION
+
+/* MESSAGE BUTTON */
 
 function openMessage(otherId){
-window.location.href=
-"./messages.html?uid="+encodeURIComponent(otherId);
+
+ if(!otherId||!currentUser){
+  alert("Please sign in first.");
+  return;
+ }
+
+ const destination=
+  "./messages.html?uid="+encodeURIComponent(otherId);
+
+ window.location.href=destination;
 }
 
-// LOAD CONNECTIONS
+
+/* CREATE AVATAR */
+
+function createAvatar(profile,name){
+
+ const avatar=document.createElement("div");
+ avatar.className="avatar";
+
+ if(profile.photoURL){
+
+  const img=document.createElement("img");
+
+  img.src=profile.photoURL;
+  img.alt=name+" profile picture";
+
+  img.onerror=()=>{
+   img.remove();
+   avatar.textContent="👤";
+  };
+
+  avatar.appendChild(img);
+
+ }else{
+  avatar.textContent="👤";
+ }
+
+ return avatar;
+}
+
+
+/* CREATE MESSAGE BUTTON */
+
+function createMessageButton(otherId){
+
+ const button=document.createElement("button");
+
+ button.type="button";
+ button.className="message-btn";
+ button.textContent="💬 Message";
+
+ button.addEventListener("click",()=>{
+  openMessage(otherId);
+ });
+
+ return button;
+}
+
+
+/* CREATE FOLLOW BUTTON */
+
+function createFollowButton(otherId,isFollowing){
+
+ const button=document.createElement("button");
+
+ button.type="button";
+ button.className="follow-btn"+
+  (isFollowing?" following":"");
+
+ button.textContent=
+  isFollowing?"Following ✓":"Follow";
+
+ button.addEventListener("click",async()=>{
+
+  button.disabled=true;
+  button.textContent="Please wait...";
+
+  try{
+
+   const followRef=followDocument(otherId);
+
+   if(isFollowing){
+
+    await deleteDoc(followRef);
+    isFollowing=false;
+
+   }else{
+
+    await setDoc(followRef,{
+     followerId:currentUser.uid,
+     followingId:otherId,
+     createdAt:serverTimestamp()
+    });
+
+    isFollowing=true;
+
+    // Follow notification
+
+    try{
+
+     await addDoc(
+      collection(db,"notifications"),
+      {
+       senderId:currentUser.uid,
+       recipientId:otherId,
+       type:"follow",
+       createdAt:serverTimestamp(),
+       read:false
+      }
+     );
+
+    }catch(notificationError){
+     console.error(
+      "Notification error:",
+      notificationError
+     );
+    }
+
+   }
+
+   button.textContent=
+    isFollowing?"Following ✓":"Follow";
+
+   button.className="follow-btn"+
+    (isFollowing?" following":"");
+
+  }catch(error){
+
+   console.error("Follow error:",error);
+
+   alert(
+    "Could not update connection: "+error.message
+   );
+
+  }finally{
+
+   button.disabled=false;
+
+  }
+
+ });
+
+ return button;
+}
+
+
+/* LOAD CONNECTIONS */
 
 async function loadConnections(){
 
-if(!currentUser)return;
+ if(!currentUser)return;
 
-peopleBox.replaceChildren();
-message.textContent="Loading...";
-message.style.display="block";
-count.textContent="";
+ peopleBox.replaceChildren();
 
-try{
+ message.textContent="Loading...";
+ message.style.display="block";
 
-const field=activeTab==="followers"
-?"followingId":"followerId";
+ count.textContent="";
 
-const otherField=activeTab==="followers"
-?"followerId":"followingId";
+ try{
 
-const q=query(
-collection(db,"follows"),
-where(field,"==",currentUser.uid)
-);
+  const field=activeTab==="followers"
+   ?"followingId"
+   :"followerId";
 
-const snapshot=await getDocs(q);
+  const otherField=activeTab==="followers"
+   ?"followerId"
+   :"followingId";
 
-count.textContent=snapshot.size+" "+activeTab;
+  const q=query(
+   collection(db,"follows"),
+   where(field,"==",currentUser.uid)
+  );
 
-if(snapshot.empty){
-message.textContent=activeTab==="followers"
-?"Nobody follows you yet."
-:"You are not following anyone yet.";
-return;
-}
+  const snapshot=await getDocs(q);
 
-let displayed=0;
+  count.textContent=
+   snapshot.size+" "+activeTab;
 
-for(const followDoc of snapshot.docs){
+  if(snapshot.empty){
 
-const otherId=followDoc.data()[otherField];
+   message.textContent=
+    activeTab==="followers"
+    ?"Nobody follows you yet."
+    :"You are not following anyone yet.";
 
-if(!otherId||otherId===currentUser.uid)continue;
+   return;
+  }
 
-const profileSnap=await getDoc(
-doc(db,"publicProfiles",otherId)
-);
+  let displayed=0;
 
-if(!profileSnap.exists())continue;
+  for(const followDoc of snapshot.docs){
 
-const profile=profileSnap.data();
-const name=profile.displayName||"PENIBON User";
-const bio=profile.bio||"No bio yet";
+   const otherId=followDoc.data()[otherField];
 
-const myFollowRef=followDocument(otherId);
-const myFollowSnap=await getDoc(myFollowRef);
-let isFollowing=myFollowSnap.exists();
+   if(!otherId||otherId===currentUser.uid){
+    continue;
+   }
 
-const card=document.createElement("div");
-card.className="person";
+   const profileSnap=await getDoc(
+    doc(db,"publicProfiles",otherId)
+   );
 
-const profileLink=document.createElement("a");
-profileLink.className="person-link";
-profileLink.href="./profile.html?uid="+encodeURIComponent(otherId);
+   if(!profileSnap.exists())continue;
 
-const avatarBox=document.createElement("div");
-avatarBox.className="avatar";
+   const profile=profileSnap.data();
 
-if(profile.photoURL){
+   const name=
+    profile.displayName||"PENIBON User";
 
-const img=document.createElement("img");
-img.src=profile.photoURL;
-img.alt=name+" profile picture";
-img.onerror=()=>{img.remove();avatarBox.textContent="👤";};
-avatarBox.appendChild(img);
+   const bio=
+    profile.bio||"No bio yet";
 
-}else{
-avatarBox.textContent="👤";
-}
+   const myFollowRef=followDocument(otherId);
 
-const details=document.createElement("div");
-details.className="details";
+   const myFollowSnap=await getDoc(myFollowRef);
 
-const strong=document.createElement("strong");
-strong.textContent=name;
+   const isFollowing=myFollowSnap.exists();
 
-const paragraph=document.createElement("p");
-paragraph.textContent=bio;
 
-const viewLink=document.createElement("span");
-viewLink.className="profile";
-viewLink.textContent="View Profile →";
+   /* PERSON CARD */
 
-details.append(strong,paragraph,viewLink);
-profileLink.append(avatarBox,details);
+   const card=document.createElement("div");
+   card.className="person";
 
-// ACTION BUTTONS
 
-const actions=document.createElement("div");
-actions.className="actions";
+   /* PROFILE LINK */
 
-// MESSAGE BUTTON
+   const profileLink=document.createElement("a");
 
-const messageButton=document.createElement("button");
-messageButton.className="message-btn";
-messageButton.textContent="💬 Message";
+   profileLink.className="person-link";
 
-messageButton.onclick=()=>{
-openMessage(otherId);
-};
+   profileLink.href=
+    "./profile.html?uid="+encodeURIComponent(otherId);
 
-// FOLLOW BUTTON
+   const avatar=createAvatar(profile,name);
 
-const followButton=document.createElement("button");
-followButton.className="follow-btn"+
-(isFollowing?" following":"");
+   const details=document.createElement("div");
+   details.className="details";
 
-followButton.textContent=
-isFollowing?"Following ✓":"Follow";
+   const strong=document.createElement("strong");
+   strong.textContent=name;
 
-followButton.onclick=async()=>{
+   const paragraph=document.createElement("p");
+   paragraph.textContent=bio;
 
-followButton.disabled=true;
-followButton.textContent="Please wait...";
+   const viewLink=document.createElement("span");
+   viewLink.className="profile";
+   viewLink.textContent="View Profile →";
 
-try{
+   details.append(
+    strong,
+    paragraph,
+    viewLink
+   );
 
-if(isFollowing){
+   profileLink.append(
+    avatar,
+    details
+   );
 
-await deleteDoc(myFollowRef);
-isFollowing=false;
 
-}else{
+   /* ACTION BUTTONS */
 
-await setDoc(myFollowRef,{
-followerId:currentUser.uid,
-followingId:otherId,
-createdAt:serverTimestamp()
-});
+   const actions=document.createElement("div");
+   actions.className="actions";
 
-isFollowing=true;
+   // Message button is always created.
 
-try{
+   const messageButton=
+    createMessageButton(otherId);
 
-await addDoc(collection(db,"notifications"),{
-senderId:currentUser.uid,
-recipientId:otherId,
-type:"follow",
-createdAt:serverTimestamp(),
-read:false
-});
+   // Follow / Unfollow button.
 
-}catch(notificationError){
-console.error("Notification error:",notificationError);
-}
+   const followButton=
+    createFollowButton(otherId,isFollowing);
 
-}
+   actions.append(
+    messageButton,
+    followButton
+   );
 
-followButton.textContent=
-isFollowing?"Following ✓":"Follow";
+   card.append(
+    profileLink,
+    actions
+   );
 
-followButton.className="follow-btn"+
-(isFollowing?" following":"");
+   peopleBox.appendChild(card);
 
-}catch(error){
+   displayed++;
 
-console.error(error);
-alert("Could not update connection: "+error.message);
+  }
 
-}finally{
+  message.textContent=displayed===0
+   ?"No public profiles found yet."
+   :"Connect and chat with people on PENIBON. 💙";
 
-followButton.disabled=false;
+ }catch(error){
+
+  console.error("Connections error:",error);
+
+  message.textContent=
+   "Could not load connections: "+error.message;
+
+ }
 
 }
 
-};
 
-actions.append(messageButton,followButton);
-card.append(profileLink,actions);
-peopleBox.appendChild(card);
-
-displayed++;
-
-}
-
-message.textContent=displayed===0
-?"No public profiles found yet."
-:"Connect and chat with people on PENIBON. 💙";
-
-}catch(error){
-
-console.error("Connections error:",error);
-
-message.textContent=
-"Could not load connections. Please refresh and try again.";
-
-}
-
-}
-
-// AUTHENTICATION
+/* AUTHENTICATION */
 
 onAuthStateChanged(auth,user=>{
 
-if(!user){
-window.location.href="./account.html";
-return;
-}
+ if(!user){
 
-currentUser=user;
-loadConnections();
+  window.location.href="./account.html";
+  return;
+
+ }
+
+ currentUser=user;
+
+ loadConnections();
 
 });
 
