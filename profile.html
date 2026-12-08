@@ -121,9 +121,9 @@ button:disabled{opacity:.6;cursor:wait}
 <div class="card" id="editBox">
 <h2>Edit My Profile</h2>
 
-<label>Profile Picture Preview</label>
-<input type="file" id="photoInput" accept="image/*">
-<p class="muted">Photo selection is a preview only until profile photo storage is connected.</p>
+<label>Profile Picture</label>
+<input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp,image/gif">
+<p class="muted">Choose a picture up to 3 MB. It will be uploaded when you save your profile.</p>
 
 <label>Display Name</label>
 <input id="nameInput" type="text" maxlength="40" placeholder="Enter your display name">
@@ -196,10 +196,17 @@ const auth=getAuth(app);
 const db=getFirestore(app);
 const $=id=>document.getElementById(id);
 
+// CLOUDINARY PROFILE IMAGE SETTINGS
+
+const CLOUDINARY_CLOUD_NAME="wmv3quyi";
+const CLOUDINARY_UPLOAD_PRESET="penibon_profile_images";
+const CLOUDINARY_UPLOAD_URL=
+"https://api.cloudinary.com/v1_1/"+CLOUDINARY_CLOUD_NAME+"/image/upload";
+
 let currentUser=null;
 let targetUid=null;
 let isOwnProfile=false;
-let selectedPhoto=null;
+let selectedPhotoFile=null;
 let originalPhotoURL="";
 const placeholder="https://placehold.co/200x200/263d61/ffffff?text=PROFILE";
 const profileCache=new Map();
@@ -207,14 +214,71 @@ const ADMIN_UID="gqv9QYEqhKSpKgXYaBLXLyYUgqq2";
 
 // TIMEOUT HELPER
 
-function withTimeout(promise,label,milliseconds=20000){
+function withTimeout(promise,label,milliseconds=30000){
 let timer;
 return Promise.race([
 promise,
 new Promise((_,reject)=>{
-timer=setTimeout(()=>reject(new Error(label+" timed out. Please refresh and try again.")),milliseconds);
+timer=setTimeout(()=>{
+reject(new Error(label+" timed out. Please check your internet and try again."));
+},milliseconds);
 })
 ]).finally(()=>clearTimeout(timer));
+}
+
+// UPLOAD PROFILE PICTURE TO CLOUDINARY
+
+async function uploadProfilePicture(file){
+
+if(!file) return originalPhotoURL||"";
+
+if(!file.type.startsWith("image/")){
+throw new Error("Please select a valid image.");
+}
+
+if(file.size>3*1024*1024){
+throw new Error("Your picture must be smaller than 3 MB.");
+}
+
+const formData=new FormData();
+formData.append("file",file);
+formData.append("upload_preset",CLOUDINARY_UPLOAD_PRESET);
+
+// The folder is configured in the Cloudinary preset.
+
+const response=await withTimeout(
+fetch(CLOUDINARY_UPLOAD_URL,{
+method:"POST",
+body:formData
+}),
+"Cloudinary image upload",
+60000
+);
+
+let result;
+
+try{
+result=await response.json();
+}catch(error){
+throw new Error("Cloudinary returned an invalid response.");
+}
+
+if(!response.ok||!result.secure_url){
+console.error("Cloudinary upload response:",result);
+throw new Error(
+result.error?.message||
+"Image upload failed. Check your Cloudinary preset settings."
+);
+}
+
+const uploadedURL=new URL(result.secure_url);
+
+if(uploadedURL.protocol!=="https:"||
+uploadedURL.hostname!=="res.cloudinary.com"){
+throw new Error("Cloudinary returned an invalid image URL.");
+}
+
+return uploadedURL.href;
 }
 
 // SUSPENSION CHECK
@@ -699,9 +763,11 @@ $("message").textContent="";
 $("editBox").scrollIntoView({behavior:"smooth"});
 });
 
+// CANCEL EDITING
+
 $("cancelButton").addEventListener("click",()=>{
 $("editBox").style.display="none";
-selectedPhoto=null;
+selectedPhotoFile=null;
 $("photoInput").value="";
 $("avatar").src=originalPhotoURL||placeholder;
 $("message").textContent="";
@@ -712,31 +778,45 @@ $("message").textContent="";
 $("photoInput").addEventListener("change",event=>{
 
 const file=event.target.files[0];
-if(!file)return;
+
+if(!file){
+selectedPhotoFile=null;
+$("avatar").src=originalPhotoURL||placeholder;
+return;
+}
 
 if(!file.type.startsWith("image/")){
 alert("Please select an image.");
+event.target.value="";
+selectedPhotoFile=null;
 return;
 }
 
 if(file.size>3*1024*1024){
 alert("Choose an image smaller than 3 MB.");
+event.target.value="";
+selectedPhotoFile=null;
 return;
 }
+
+selectedPhotoFile=file;
 
 const reader=new FileReader();
 
 reader.onload=()=>{
-selectedPhoto=reader.result;
-$("avatar").src=selectedPhoto;
+$("avatar").src=reader.result;
+};
+
+reader.onerror=()=>{
+alert("Could not preview this picture.");
 };
 
 reader.readAsDataURL(file);
+
+$("message").textContent="Picture selected. Save changes to upload it.";
 });
 
-// =====================================
-// SAVE PROFILE - IMPROVED
-// =====================================
+// SAVE PROFILE
 
 $("saveButton").addEventListener("click",async()=>{
 
@@ -760,18 +840,33 @@ return;
 
 const button=$("saveButton");
 button.disabled=true;
-$("message").textContent="Saving profile...";
 
 let completedStep="Starting";
+
+$("message").textContent="Preparing your profile...";
 
 try{
 
 const uid=currentUser.uid;
-const photoURL=originalPhotoURL||"";
 
-completedStep="Checking public profile";
+// STEP 1: Upload the selected picture if one was chosen.
+
+let photoURL=originalPhotoURL||"";
+
+if(selectedPhotoFile){
+
+completedStep="Uploading profile picture";
+$("message").textContent="Uploading your profile picture to PENIBON...";
+
+photoURL=await uploadProfilePicture(selectedPhotoFile);
+
+}
+
+// STEP 2: Save public profile.
 
 const publicProfileRef=doc(db,"publicProfiles",uid);
+
+completedStep="Checking public profile";
 
 const publicSnapshot=await withTimeout(
 getDoc(publicProfileRef),
@@ -791,12 +886,18 @@ publicData.createdAt=serverTimestamp();
 
 completedStep="Saving public profile";
 
+$("message").textContent="Saving your public profile...";
+
 await withTimeout(
 setDoc(publicProfileRef,publicData,{merge:true}),
 "Saving public profile"
 );
 
+// STEP 3: Save private user profile.
+
 completedStep="Saving private user profile";
+
+$("message").textContent="Updating your account details...";
 
 await withTimeout(
 setDoc(doc(db,"users",uid),{
@@ -808,12 +909,19 @@ updatedAt:serverTimestamp()
 "Saving private user profile"
 );
 
-completedStep="Updating account display name";
+// STEP 4: Update Firebase Authentication.
+
+completedStep="Updating account profile";
 
 await withTimeout(
-updateProfile(currentUser,{displayName:name}),
-"Updating account display name"
+updateProfile(currentUser,{
+displayName:name,
+photoURL:photoURL||null
+}),
+"Updating account profile"
 );
+
+// STEP 5: Update page.
 
 profileCache.delete(uid);
 
@@ -822,13 +930,11 @@ $("bioDisplay").textContent=bio||"Welcome to my PENIBON profile!";
 $("avatar").src=photoURL||placeholder;
 
 originalPhotoURL=photoURL;
-
-$("message").textContent=
-"Your PENIBON profile has been saved successfully!";
-
-selectedPhoto=null;
+selectedPhotoFile=null;
 $("photoInput").value="";
 $("editBox").style.display="none";
+
+$("message").textContent="Your PENIBON profile and profile picture have been saved successfully!";
 
 }catch(error){
 
