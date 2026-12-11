@@ -111,7 +111,7 @@ footer{text-align:center;color:#7890a8;font-size:12px;padding:20px}
     </div>
     <div>
      <label for="location">Location</label>
-     <input id="location" maxlength="120" required>
+     <input id="location" maxlength="150" required>
     </div>
    </div>
 
@@ -122,7 +122,7 @@ footer{text-align:center;color:#7890a8;font-size:12px;padding:20px}
    <textarea id="description" maxlength="1000" required></textarea>
 
    <label for="website">Website or social link (optional)</label>
-   <input id="website" type="url" maxlength="300" placeholder="https://">
+   <input id="website" type="url" maxlength="200" placeholder="https://">
 
    <button type="submit" id="saveProfileBtn">Save business information</button>
   </form>
@@ -133,7 +133,7 @@ footer{text-align:center;color:#7890a8;font-size:12px;padding:20px}
 
   <form id="productForm">
    <label for="productName">Product name</label>
-   <input id="productName" maxlength="100" required>
+   <input id="productName" maxlength="120" required>
 
    <label for="productDescription">Description</label>
    <textarea id="productDescription" maxlength="1000" required></textarea>
@@ -142,7 +142,7 @@ footer{text-align:center;color:#7890a8;font-size:12px;padding:20px}
    <input id="productPrice" type="number" min="0" step="0.01" required>
 
    <label for="productImage">Product image URL (optional)</label>
-   <input id="productImage" type="url" maxlength="1000" placeholder="https://…">
+   <input id="productImage" type="url" maxlength="2000" placeholder="https://…">
 
    <button type="submit" id="addProductBtn">Submit product for review</button>
   </form>
@@ -157,16 +157,16 @@ footer{text-align:center;color:#7890a8;font-size:12px;padding:20px}
 
   <form id="promotionForm">
    <label for="promotionTitle">Promotion title</label>
-   <input id="promotionTitle" maxlength="100" required>
+   <input id="promotionTitle" maxlength="120" required>
 
    <label for="promotionDescription">Promotion details</label>
    <textarea id="promotionDescription" maxlength="1000" required></textarea>
 
    <label for="promotionImage">Image URL (optional)</label>
-   <input id="promotionImage" type="url" maxlength="1000" placeholder="https://…">
+   <input id="promotionImage" type="url" maxlength="2000" placeholder="https://…">
 
    <label for="targetUrl">Link customers should visit (optional)</label>
-   <input id="targetUrl" type="url" maxlength="1000" placeholder="https://…">
+   <input id="targetUrl" type="url" maxlength="2000" placeholder="https://…">
 
    <label for="promotionBudget">Promotion budget (KES, optional)</label>
    <input id="promotionBudget" type="number" min="0" step="1" placeholder="0">
@@ -218,11 +218,7 @@ function message(text,type=""){
 
 function safeText(value){
  return String(value??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#39;"
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
 }
 
@@ -230,9 +226,7 @@ function safeUrl(value){
  try{
   const u=new URL(value);
   return ["http:","https:"].includes(u.protocol)?u.href:"";
- }catch(e){
-  return "";
- }
+ }catch(e){return "";}
 }
 
 function setBusy(id,busy,label){
@@ -290,7 +284,7 @@ async function loadBusiness(user){
 
  if(business.status!=="approved" && user.uid!==ADMIN_UID){
   $("notApproved").classList.remove("hidden");
-  $("notApproved").textContent="Your business status is "+(business.status||"pending")+". You can open the dashboard after your business is approved. If you believe this is an error, contact PENIBON support.";
+  $("notApproved").textContent="Your business status is "+(business.status||"pending")+". Your dashboard will be available again after PENIBON approves your business.";
   return;
  }
 
@@ -344,7 +338,6 @@ function renderProducts(){
 
  $("productsList").innerHTML=products.map(p=>{
   const img=safeUrl(p.imageUrl||"");
-
   return '<article class="item">'+
    '<div class="itemtop"><div><h3>'+safeText(p.name||"Untitled product")+
    '</h3><div class="small">KES '+safeText(p.price??"")+
@@ -365,7 +358,6 @@ function renderPromotions(){
  $("promotionsList").innerHTML=promotions.map(p=>{
   const img=safeUrl(p.imageUrl||"");
   const link=safeUrl(p.targetUrl||"");
-
   return '<article class="item">'+
    '<div class="itemtop"><h3>'+safeText(p.title||"Untitled promotion")+
    '</h3>'+renderStatus(p.status)+'</div>'+
@@ -391,6 +383,10 @@ function updateStats(){
  $("approvedPromotions").textContent=promotions.filter(x=>x.status==="approved").length;
 }
 
+// =====================================================
+// SAVE BUSINESS INFORMATION
+// =====================================================
+
 $("profileForm").addEventListener("submit",async e=>{
  e.preventDefault();
  if(!currentUser||!business)return;
@@ -398,38 +394,51 @@ $("profileForm").addEventListener("submit",async e=>{
  try{
   const website=validateWebUrl($("website").value.trim());
 
-  setBusy("saveProfileBtn",true,"Saving…");
-
   const updates={
    businessName:$("businessName").value.trim(),
    category:$("category").value.trim(),
    location:$("location").value.trim(),
    phone:$("phone").value.trim(),
    description:$("description").value.trim(),
-   website,
+   website:website,
+   status:"pending",
    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
   };
 
-  await db.collection("businessProfiles").doc(currentUser.uid).update(updates);
+  setBusy("saveProfileBtn",true,"Saving…");
+
+  await db.collection("businessProfiles")
+   .doc(currentUser.uid)
+   .update(updates);
 
   business={...business,...updates};
+
   $("businessTitle").textContent=updates.businessName;
   $("businessMeta").textContent=updates.category+" · "+updates.location;
+  $("businessStatus").textContent="pending";
+  $("businessStatus").className="status pending";
 
-  message("Business information saved successfully.","success");
+  message("Business information saved. Your changes have been sent for administrative review. Your business must be approved again before using business features.","success");
 
  }catch(err){
-  console.error(err);
+  console.error("Business profile save error:",err);
   message("Could not save business information: "+(err.message||"Please try again."),"error");
  }finally{
   setBusy("saveProfileBtn",false);
  }
 });
 
+// =====================================================
+// ADD PRODUCT
+// =====================================================
+
 $("productForm").addEventListener("submit",async e=>{
  e.preventDefault();
 
- if(!currentUser||!business||business.status!=="approved")return;
+ if(!currentUser||!business||business.status!=="approved"){
+  message("Your business must be approved before submitting products.","error");
+  return;
+ }
 
  try{
   const imageUrl=validateWebUrl($("productImage").value.trim());
@@ -469,10 +478,17 @@ $("productForm").addEventListener("submit",async e=>{
  }
 });
 
+// =====================================================
+// ADD PROMOTION
+// =====================================================
+
 $("promotionForm").addEventListener("submit",async e=>{
  e.preventDefault();
 
- if(!currentUser||!business||business.status!=="approved")return;
+ if(!currentUser||!business||business.status!=="approved"){
+  message("Your business must be approved before submitting promotions.","error");
+  return;
+ }
 
  try{
   const title=$("promotionTitle").value.trim();
@@ -525,6 +541,10 @@ $("promotionForm").addEventListener("submit",async e=>{
   setBusy("addPromotionBtn",false);
  }
 });
+
+// =====================================================
+// AUTHENTICATION
+// =====================================================
 
 auth.onAuthStateChanged(async user=>{
  currentUser=user;
