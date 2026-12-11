@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#07111f">
 <title>PENIBON | Business Admin</title>
 
@@ -11,85 +11,142 @@
 *{box-sizing:border-box}
 body{
  margin:0;
- padding:16px;
+ padding:15px;
  background:#07111f;
- color:white;
+ color:#fff;
  font-family:Arial,sans-serif;
 }
 header{
- padding:18px;
- background:#101e31;
- border:1px solid #20364c;
- border-radius:15px;
- margin-bottom:18px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:12px;
+ margin-bottom:22px;
 }
-h1{margin:0;color:#42e8c5;font-size:23px}
-.subtitle{color:#aab8c8;font-size:13px}
-.card{
- background:#101e31;
- border:1px solid #20364c;
- border-radius:14px;
- padding:16px;
- margin-bottom:14px;
-}
-h3{margin-top:0}
-p{color:#c5d1df;line-height:1.5;overflow-wrap:anywhere}
-small{color:#9eafc2}
+h1{font-size:23px;margin:0;color:#42e8c5}
+h2{font-size:19px;margin:25px 0 12px}
+p{line-height:1.5}
 button{
  border:0;
- padding:12px 16px;
- border-radius:9px;
+ border-radius:8px;
+ padding:11px 15px;
  font-weight:bold;
- margin:5px 5px 0 0;
  cursor:pointer;
+ margin:4px;
 }
+.refresh{background:#42e8c5;color:#07111f}
+.logout{background:#26384c;color:white}
 .approve{background:#42e8c5;color:#07111f}
-.reject{background:#ff6577;color:white}
-.refresh{background:#20364c;color:white}
+.reject{background:#ff5b70;color:white}
+.pause{background:#f0b94b;color:#111}
+.complete{background:#55a6ff;color:#07111f}
+.remove{background:#4b2630;color:#fff}
+.stats{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+ gap:10px;
+}
+.stat,.card,.section{
+ background:#101e30;
+ border:1px solid #20364c;
+ border-radius:12px;
+ padding:15px;
+}
+.stat small{color:#a9bacb}
+.stat strong{
+ display:block;
+ font-size:25px;
+ margin-top:8px;
+ color:#42e8c5;
+}
+.card{margin-bottom:12px}
+.card h3{margin:0 0 10px;color:#42e8c5}
+.card p{margin:7px 0;color:#d5e0ea;overflow-wrap:anywhere}
+.muted{color:#91a5b8;font-size:13px}
 .status{
  display:inline-block;
  padding:6px 10px;
  border-radius:20px;
- background:#344052;
  font-size:12px;
  font-weight:bold;
+ background:#26384c;
+ margin:5px 0;
 }
-.pending{color:#ffd166}
-.approved{color:#42e8c5}
-.rejected{color:#ff8290}
-#message{color:#42e8c5;margin:12px 0}
-input{
+.status.pending{color:#ffd36b}
+.status.approved{color:#42e8c5}
+.status.rejected{color:#ff8190}
+.status.paused{color:#ffc66d}
+.status.completed{color:#75baff}
+.status.removed{color:#ff8190}
+.actions{margin-top:12px}
+.actions button{margin:4px 5px 4px 0}
+.preview{
  width:100%;
- padding:12px;
+ max-width:280px;
+ max-height:180px;
+ object-fit:cover;
  border-radius:9px;
- border:1px solid #29445c;
- background:#07111f;
- color:white;
- margin:8px 0;
+ display:block;
+ margin:10px 0;
 }
+a{color:#42d6ff;overflow-wrap:anywhere}
+.empty,.message{
+ background:#101e30;
+ padding:15px;
+ border-radius:10px;
+ color:#a9bacb;
+}
+.error{color:#ff8190}
+.success{color:#42e8c5}
+hr{border:0;border-top:1px solid #26384c;margin:22px 0}
+#loading{padding:20px;text-align:center;color:#42e8c5}
 </style>
 </head>
 
 <body>
 
 <header>
- <h1>PENIBON ADMIN</h1>
- <p class="subtitle">Business Application Approval Centre</p>
- <p id="adminEmail">Checking administrator...</p>
- <button class="refresh" onclick="loadBusinesses()">Refresh Applications</button>
+ <div>
+  <h1>PENIBON</h1>
+  <p class="muted">Business Administration Centre</p>
+ </div>
+ <div>
+  <button class="refresh" id="refreshBtn">Refresh</button>
+  <button class="logout" id="logoutBtn">Sign out</button>
+ </div>
 </header>
 
-<div id="message">Loading...</div>
+<div id="message" class="message">Checking administrator access...</div>
 
-<div class="card">
- <h3>Application Summary</h3>
- <p>Total: <strong id="total">0</strong></p>
- <p>Pending: <strong id="pendingCount">0</strong></p>
- <p>Approved: <strong id="approvedCount">0</strong></p>
- <p>Rejected: <strong id="rejectedCount">0</strong></p>
+<div id="adminContent" style="display:none">
+
+ <h2>Business Applications</h2>
+ <div class="stats">
+  <div class="stat"><small>Total Applications</small><strong id="businessTotal">0</strong></div>
+  <div class="stat"><small>Pending</small><strong id="businessPending">0</strong></div>
+  <div class="stat"><small>Approved</small><strong id="businessApproved">0</strong></div>
+  <div class="stat"><small>Rejected</small><strong id="businessRejected">0</strong></div>
+ </div>
+
+ <h2>Business Applications Review</h2>
+ <div id="businessList"></div>
+
+ <hr>
+
+ <h2>Promotion Centre</h2>
+ <div class="stats">
+  <div class="stat"><small>Total Promotions</small><strong id="promotionTotal">0</strong></div>
+  <div class="stat"><small>Pending</small><strong id="promotionPending">0</strong></div>
+  <div class="stat"><small>Approved</small><strong id="promotionApproved">0</strong></div>
+  <div class="stat"><small>Rejected</small><strong id="promotionRejected">0</strong></div>
+ </div>
+
+ <h2>Promotion Review</h2>
+ <p class="muted">Review submitted business promotions before they appear to PENIBON members.</p>
+ <div id="promotionList"></div>
+
 </div>
-
-<div id="applications"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -97,189 +154,361 @@ input{
 
 <script>
 const firebaseConfig = {
- apiKey:"AIzaSyBjN2BDH1ol2ziowFQegJRnyZINCZhijHU",
- authDomain:"penibon-b9f0f.firebaseapp.com",
- projectId:"penibon-b9f0f",
- storageBucket:"penibon-b9f0f.firebasestorage.app",
- messagingSenderId:"770060676311",
- appId:"1:770060676311:web:7b8ef4506e64465d1e1492"
+ apiKey: "AIzaSyBjN2BDH1ol2ziowFQegJRnyZINCZhijHU",
+ authDomain: "penibon-b9f0f.firebaseapp.com",
+ projectId: "penibon-b9f0f",
+ storageBucket: "penibon-b9f0f.firebasestorage.app",
+ messagingSenderId: "770060676311",
+ appId: "1:770060676311:web:7b8ef4506e64465d1e1492"
 };
+
+const ADMIN_UID = "gqv9QYEqhKSpKgXYaBLXLyYUgqq2";
 
 firebase.initializeApp(firebaseConfig);
 
 const auth = firebase.auth();
 const db = firebase.firestore();
 
-const ADMIN_UID = "gqv9QYEqhKSpKgXYaBLXLyYUgqq2";
+const messageBox = document.getElementById("message");
+const adminContent = document.getElementById("adminContent");
+const businessList = document.getElementById("businessList");
+const promotionList = document.getElementById("promotionList");
 
+let currentAdmin = null;
 let businesses = [];
+let promotions = [];
 
-function message(text){
- document.getElementById("message").textContent = text;
+function showMessage(message, type="normal"){
+ messageBox.textContent = message;
+ messageBox.className = "message " + type;
+}
+
+function makeElement(tag, text, className){
+ const element = document.createElement(tag);
+ if(text !== undefined && text !== null){
+  element.textContent = String(text);
+ }
+ if(className) element.className = className;
+ return element;
+}
+
+function addText(parent, label, value){
+ const p = document.createElement("p");
+ const strong = document.createElement("strong");
+ strong.textContent = label + ": ";
+ p.appendChild(strong);
+ p.appendChild(document.createTextNode(
+  value === undefined || value === null || value === ""
+   ? "Not provided"
+   : String(value)
+ ));
+ parent.appendChild(p);
+}
+
+function safeUrl(value){
+ try{
+  const url = new URL(String(value));
+  if(url.protocol === "https:" || url.protocol === "http:"){
+   return url.href;
+  }
+ }catch(error){}
+ return "";
+}
+
+function statusBadge(status){
+ const value = String(status || "pending").toLowerCase();
+ return makeElement("span", value.toUpperCase(), "status " + value);
+}
+
+function addLink(parent, value, label){
+ const url = safeUrl(value);
+ if(!url) return;
+
+ const p = document.createElement("p");
+ const a = document.createElement("a");
+ a.href = url;
+ a.target = "_blank";
+ a.rel = "noopener noreferrer";
+ a.textContent = label;
+ p.appendChild(a);
+ parent.appendChild(p);
+}
+
+function addAction(parent, label, className, callback){
+ const button = makeElement("button", label, className);
+ button.addEventListener("click", callback);
+ parent.appendChild(button);
+}
+
+function formatDate(value){
+ if(!value) return "Not available";
+ if(value.toDate){
+  return value.toDate().toLocaleString();
+ }
+ return "Not available";
+}
+
+function setStat(id, value){
+ document.getElementById(id).textContent = value;
+}
+
+function countStatuses(items, prefix){
+ setStat(prefix + "Total", items.length);
+ setStat(prefix + "Pending",
+  items.filter(x => x.status === "pending").length);
+ setStat(prefix + "Approved",
+  items.filter(x => x.status === "approved").length);
+ setStat(prefix + "Rejected",
+  items.filter(x => x.status === "rejected").length);
+}
+
+async function loadAll(){
+ if(!currentAdmin) return;
+
+ showMessage("Loading business applications and promotions...");
+ businessList.replaceChildren();
+ promotionList.replaceChildren();
+
+ try{
+  const results = await Promise.all([
+   db.collection("businessProfiles").get(),
+   db.collection("businessPromotions").get()
+  ]);
+
+  businesses = results[0].docs.map(doc => ({
+   id: doc.id,
+   ...doc.data()
+  }));
+
+  promotions = results[1].docs.map(doc => ({
+   id: doc.id,
+   ...doc.data()
+  }));
+
+  businesses.sort((a,b) =>
+   (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)
+  );
+
+  promotions.sort((a,b) =>
+   (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)
+  );
+
+  countStatuses(businesses, "business");
+  countStatuses(promotions, "promotion");
+
+  renderBusinesses();
+  renderPromotions();
+
+  showMessage("Business applications and promotions loaded successfully.", "success");
+
+ }catch(error){
+  console.error(error);
+  showMessage("Could not load records: " + error.message, "error");
+ }
+}
+
+function renderBusinesses(){
+ businessList.replaceChildren();
+
+ if(businesses.length === 0){
+  businessList.appendChild(makeElement("div","No business applications found.","empty"));
+  return;
+ }
+
+ businesses.forEach(business => {
+  const card = makeElement("div",undefined,"card");
+
+  card.appendChild(makeElement("h3",business.businessName || "Unnamed Business"));
+  card.appendChild(statusBadge(business.status));
+
+  addText(card,"Category",business.category);
+  addText(card,"Location",business.location);
+  addText(card,"Phone",business.phone);
+  addText(card,"Website",business.website);
+  addText(card,"Description",business.description);
+  addText(card,"Owner UID",business.ownerId || business.id);
+  addText(card,"Submitted",formatDate(business.createdAt));
+
+  const actions = makeElement("div",undefined,"actions");
+
+  if(business.status === "pending"){
+   addAction(actions,"Approve","approve",() =>
+    reviewBusiness(business.id,"approved")
+   );
+
+   addAction(actions,"Reject","reject",() =>
+    reviewBusiness(business.id,"rejected")
+   );
+  }
+
+  card.appendChild(actions);
+  businessList.appendChild(card);
+ });
+}
+
+function findBusinessName(promotion){
+ const business = businesses.find(item =>
+  item.id === promotion.businessId ||
+  item.ownerId === promotion.ownerId
+ );
+
+ return business?.businessName || "Business name unavailable";
+}
+
+function renderPromotions(){
+ promotionList.replaceChildren();
+
+ if(promotions.length === 0){
+  promotionList.appendChild(makeElement("div","No promotions have been submitted yet.","empty"));
+  return;
+ }
+
+ promotions.forEach(promotion => {
+  const card = makeElement("div",undefined,"card");
+
+  card.appendChild(makeElement("h3",promotion.title || "Untitled Promotion"));
+  card.appendChild(statusBadge(promotion.status));
+
+  addText(card,"Business",findBusinessName(promotion));
+  addText(card,"Description",promotion.description);
+  addText(card,"Budget","KES " + Number(promotion.budget || 0).toLocaleString());
+  addText(card,"Currency",promotion.currency || "KES");
+  addText(card,"Owner UID",promotion.ownerId);
+  addText(card,"Promotion ID",promotion.id);
+  addText(card,"Submitted",formatDate(promotion.createdAt));
+
+  const imageUrl = safeUrl(promotion.imageUrl);
+  if(imageUrl){
+   const img = document.createElement("img");
+   img.src = imageUrl;
+   img.alt = "Promotion image";
+   img.className = "preview";
+   img.loading = "lazy";
+   img.onerror = () => img.remove();
+   card.appendChild(img);
+  }
+
+  addLink(card,promotion.targetUrl,"Open promotion destination");
+
+  const actions = makeElement("div",undefined,"actions");
+
+  if(promotion.status === "pending"){
+   addAction(actions,"Approve Promotion","approve",() =>
+    reviewPromotion(promotion.id,"approved")
+   );
+
+   addAction(actions,"Reject Promotion","reject",() =>
+    reviewPromotion(promotion.id,"rejected")
+   );
+  }
+
+  if(promotion.status === "approved"){
+   addAction(actions,"Pause Promotion","pause",() =>
+    reviewPromotion(promotion.id,"paused")
+   );
+
+   addAction(actions,"Mark Completed","complete",() =>
+    reviewPromotion(promotion.id,"completed")
+   );
+
+   addAction(actions,"Remove Promotion","remove",() =>
+    reviewPromotion(promotion.id,"removed")
+   );
+  }
+
+  if(promotion.status === "paused"){
+   addAction(actions,"Resume Promotion","approve",() =>
+    reviewPromotion(promotion.id,"approved")
+   );
+
+   addAction(actions,"Remove Promotion","remove",() =>
+    reviewPromotion(promotion.id,"removed")
+   );
+  }
+
+  card.appendChild(actions);
+  promotionList.appendChild(card);
+ });
+}
+
+async function reviewBusiness(id,status){
+ if(!currentAdmin) return;
+
+ const action = status === "approved" ? "approve" : "reject";
+
+ if(!confirm("Are you sure you want to " + action + " this business?")){
+  return;
+ }
+
+ try{
+  await db.collection("businessProfiles").doc(id).update({
+   status: status,
+   reviewedAt: firebase.firestore.FieldValue.serverTimestamp(),
+   reviewedBy: currentAdmin.uid
+  });
+
+  alert("Business application " + status + " successfully.");
+  await loadAll();
+
+ }catch(error){
+  console.error(error);
+  alert("Could not update business application: " + error.message);
+ }
+}
+
+async function reviewPromotion(id,status){
+ if(!currentAdmin) return;
+
+ if(!confirm("Are you sure you want to change this promotion to " + status + "?")){
+  return;
+ }
+
+ try{
+  await db.collection("businessPromotions").doc(id).update({
+   status: status,
+   reviewedAt: firebase.firestore.FieldValue.serverTimestamp(),
+   reviewedBy: currentAdmin.uid
+  });
+
+  alert("Promotion status updated to " + status + ".");
+  await loadAll();
+
+ }catch(error){
+  console.error(error);
+  alert("Could not update promotion: " + error.message);
+ }
 }
 
 auth.onAuthStateChanged(async user => {
  if(!user){
-  message("Please sign in with your administrator account.");
+  adminContent.style.display = "none";
+  showMessage("Please sign in with your PENIBON administrator account.","error");
   return;
  }
+
+ await user.reload();
 
  if(user.uid !== ADMIN_UID || !user.emailVerified){
-  document.getElementById("adminEmail").textContent = "Access denied";
-  message("You are not authorized to access this page.");
+  adminContent.style.display = "none";
+  showMessage("Access denied. Verified PENIBON administrator account required.","error");
   return;
  }
 
- document.getElementById("adminEmail").textContent =
-  "Administrator: " + (user.email || "Verified admin");
-
- await loadBusinesses();
+ currentAdmin = user;
+ adminContent.style.display = "block";
+ await loadAll();
 });
 
-async function loadBusinesses(){
- const user = auth.currentUser;
+document.getElementById("refreshBtn").addEventListener("click",loadAll);
 
- if(!user || user.uid !== ADMIN_UID || !user.emailVerified){
-  message("Administrator access required.");
-  return;
- }
-
- message("Loading business applications...");
-
+document.getElementById("logoutBtn").addEventListener("click",async () => {
  try{
-  const snapshot = await db.collection("businessProfiles").get();
-
-  businesses = snapshot.docs.map(doc => ({
-   id:doc.id,
-   ...doc.data()
-  }));
-
-  businesses.sort((a,b)=>{
-   const aTime = a.createdAt?.toMillis?.() || 0;
-   const bTime = b.createdAt?.toMillis?.() || 0;
-   return bTime-aTime;
-  });
-
-  updateSummary();
-  displayBusinesses();
-
-  message(businesses.length
-   ? "Applications loaded successfully."
-   : "No business applications found.");
-
+  await auth.signOut();
+  window.location.href = "account.html";
  }catch(error){
-  console.error(error);
-  message("Could not load applications: " + error.message);
+  alert("Sign out failed: " + error.message);
  }
-}
-
-function updateSummary(){
- document.getElementById("total").textContent = businesses.length;
- document.getElementById("pendingCount").textContent =
-  businesses.filter(x=>x.status==="pending").length;
- document.getElementById("approvedCount").textContent =
-  businesses.filter(x=>x.status==="approved").length;
- document.getElementById("rejectedCount").textContent =
-  businesses.filter(x=>x.status==="rejected").length;
-}
-
-function displayBusinesses(){
- const container = document.getElementById("applications");
- container.innerHTML = "";
-
- if(!businesses.length){
-  container.innerHTML = '<div class="card">No applications yet.</div>';
-  return;
- }
-
- businesses.forEach(b=>{
-  const card = document.createElement("div");
-  card.className = "card";
-
-  const heading = document.createElement("h3");
-  heading.textContent = b.businessName || "Unnamed Business";
-
-  const status = document.createElement("span");
-  status.className = "status " + (b.status || "pending");
-  status.textContent = (b.status || "unknown").toUpperCase();
-
-  const details = document.createElement("div");
-
-  function addLine(label,value){
-   const p = document.createElement("p");
-   p.textContent = label + ": " + (value || "Not provided");
-   details.appendChild(p);
-  }
-
-  addLine("Category",b.category);
-  addLine("Location",b.location);
-  addLine("Phone",b.phone);
-  addLine("Website",b.website);
-  addLine("Description",b.description);
-  addLine("Owner UID",b.ownerId);
-  
-  card.appendChild(heading);
-  card.appendChild(status);
-  card.appendChild(details);
-
-  if(b.status === "pending"){
-   const approve = document.createElement("button");
-   approve.className = "approve";
-   approve.textContent = "Approve";
-   approve.onclick = ()=>reviewBusiness(b.id,"approved");
-
-   const reject = document.createElement("button");
-   reject.className = "reject";
-   reject.textContent = "Reject";
-   reject.onclick = ()=>reviewBusiness(b.id,"rejected");
-
-   card.appendChild(approve);
-   card.appendChild(reject);
-  }
-
-  container.appendChild(card);
- });
-}
-
-async function reviewBusiness(id,newStatus){
- const user = auth.currentUser;
-
- if(!user || user.uid !== ADMIN_UID || !user.emailVerified){
-  message("Administrator access required.");
-  return;
- }
-
- const business = businesses.find(b=>b.id===id);
-
- if(!business || business.status!=="pending"){
-  message("This application is no longer pending.");
-  return;
- }
-
- const confirmed = confirm(
-  "Are you sure you want to " + newStatus + " this business?"
- );
-
- if(!confirmed) return;
-
- try{
-  message("Updating application...");
-
-  await db.collection("businessProfiles").doc(id).update({
-   status:newStatus,
-   reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),
-   reviewedBy:user.uid
-  });
-
-  message("Business application " + newStatus + " successfully.");
-
-  await loadBusinesses();
-
- }catch(error){
-  console.error(error);
-  message("Update failed: " + error.message);
- }
-}
+});
 </script>
 
 </body>
