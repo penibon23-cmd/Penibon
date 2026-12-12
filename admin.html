@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -54,6 +55,8 @@ th{color:#42d6ff}td{color:#d0dce5}.money{color:#42e8c5;font-weight:bold}
 .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
 footer{color:#829bad;font-size:12px;text-align:center;padding:15px}
 .pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#18364b;color:#42d6ff;font-size:12px;font-weight:bold}
+.withdrawal-status{display:inline-block;padding:6px 10px;border-radius:8px;background:#18364b;font-size:12px;font-weight:bold}
+.withdrawal-status.pending{color:#ffd27a}.withdrawal-status.approved{color:#42e8c5}.withdrawal-status.rejected{color:#ff8294}.withdrawal-status.paid{color:#42e8c5}
 @media(max-width:450px){body{padding:10px}header{padding:16px}.stat{padding:12px}}
 </style>
 </head>
@@ -65,7 +68,7 @@ footer{color:#829bad;font-size:12px;text-align:center;padding:15px}
 <nav>
 <a href="#overview">Overview</a><a href="#businesses">Business Management</a><a href="#products">Products</a><a href="#promotions">Promotions</a>
 <a href="#analytics">Analytics</a><a href="#creatorReports">Creator Reports</a><a href="#revenue">Revenue & Earnings</a>
-<a href="#verification">Verification</a><a href="#members">Manage Members</a>
+<a href="#withdrawals">Creator Withdrawals</a><a href="#verification">Verification</a><a href="#members">Manage Members</a>
 <a href="./videos.html">Published Videos</a><a href="./creator.html">Publish Video</a><a href="./dashboard.html">Member Dashboard</a><a href="./index.html">PENIBON Home</a>
 </nav>
 </header>
@@ -81,27 +84,21 @@ footer{color:#829bad;font-size:12px;text-align:center;padding:15px}
 <div class="stat"><h3>Member Profiles</h3><strong id="totalMembers">—</strong><small>Public profiles</small></div>
 <div class="stat"><h3>Pending Verification</h3><strong id="pendingCount">—</strong></div><div class="stat"><h3>Approved Verification</h3><strong id="approvedCount">—</strong></div>
 <div class="stat"><h3>Rejected Verification</h3><strong id="rejectedCount">—</strong></div><div class="stat"><h3>Published Videos</h3><strong id="totalVideos">—</strong></div><div class="stat"><h3>Suspended Members</h3><strong id="suspendedCount">—</strong></div>
-<div class="stat"><h3>Businesses</h3><strong id="businessTotal">—</strong><small>Registered businesses</small></div><div class="stat"><h3>Pending Businesses</h3><strong id="businessPending">—</strong></div><div class="stat"><h3>Products</h3><strong id="productTotal">—</strong></div><div class="stat"><h3>Promotions</h3><strong id="promotionTotal">—</strong></div>
+<div class="stat"><h3>Businesses</h3><strong id="businessTotal">—</strong></div><div class="stat"><h3>Pending Businesses</h3><strong id="businessPending">—</strong></div><div class="stat"><h3>Products</h3><strong id="productTotal">—</strong></div><div class="stat"><h3>Promotions</h3><strong id="promotionTotal">—</strong></div>
+<div class="stat"><h3>Pending Withdrawals</h3><strong id="overviewWithdrawals">—</strong></div>
 </div><p id="statsMessage" class="muted">Waiting for admin access.</p></section>
 
-<section id="businesses" class="panel"><h2>🏪 Business Management Centre</h2><p class="muted">Review applications and manage PENIBON business accounts. Business status changes are controlled by the administrator.</p>
-<div class="stats">
-<div class="stat"><h3>Pending Applications</h3><strong id="bizPending">—</strong></div><div class="stat"><h3>Approved Businesses</h3><strong id="bizApproved">—</strong></div><div class="stat"><h3>Rejected Businesses</h3><strong id="bizRejected">—</strong></div><div class="stat"><h3>Suspended Businesses</h3><strong id="bizSuspended">—</strong></div>
-</div>
-<button class="refresh" id="refreshBusinessesBtn" disabled>Refresh Businesses</button>
-<p id="businessMessage" class="muted">Business applications have not loaded.</p>
-<div id="businessList"></div>
-</section>
+<section id="businesses" class="panel"><h2>🏪 Business Management Centre</h2><p class="muted">Review applications and manage PENIBON business accounts.</p>
+<div class="stats"><div class="stat"><h3>Pending Applications</h3><strong id="bizPending">—</strong></div><div class="stat"><h3>Approved Businesses</h3><strong id="bizApproved">—</strong></div><div class="stat"><h3>Rejected Businesses</h3><strong id="bizRejected">—</strong></div><div class="stat"><h3>Suspended Businesses</h3><strong id="bizSuspended">—</strong></div></div>
+<button class="refresh" id="refreshBusinessesBtn" disabled>Refresh Businesses</button><p id="businessMessage" class="muted">Business applications have not loaded.</p><div id="businessList"></div></section>
 
-<section id="products" class="panel"><h2>🛍️ Business Products</h2><p class="muted">Review products submitted by approved businesses. Approve, reject, remove or permanently delete a product.</p>
+<section id="products" class="panel"><h2>🛍️ Business Products</h2><p class="muted">Review products submitted by approved businesses.</p>
 <div class="stats"><div class="stat"><h3>Pending Products</h3><strong id="productPending">—</strong></div><div class="stat"><h3>Approved Products</h3><strong id="productApproved">—</strong></div><div class="stat"><h3>Removed / Rejected</h3><strong id="productRemoved">—</strong></div></div>
-<button class="refresh" id="refreshProductsBtn" disabled>Refresh Products</button><p id="productMessage" class="muted">Products have not loaded.</p><div id="productList"></div>
-</section>
+<button class="refresh" id="refreshProductsBtn" disabled>Refresh Products</button><p id="productMessage" class="muted">Products have not loaded.</p><div id="productList"></div></section>
 
-<section id="promotions" class="panel"><h2>📢 Business Promotions</h2><p class="muted">Review promotional campaigns submitted by approved businesses. Approval does not mean the business has paid; record actual payments separately in the financial centre.</p>
+<section id="promotions" class="panel"><h2>📢 Business Promotions</h2><p class="muted">Review promotional campaigns submitted by businesses.</p>
 <div class="stats"><div class="stat"><h3>Pending Promotions</h3><strong id="promotionPending">—</strong></div><div class="stat"><h3>Approved Promotions</h3><strong id="promotionApproved">—</strong></div><div class="stat"><h3>Paused / Rejected</h3><strong id="promotionOther">—</strong></div></div>
-<button class="refresh" id="refreshPromotionsBtn" disabled>Refresh Promotions</button><p id="promotionMessage" class="muted">Promotions have not loaded.</p><div id="promotionList"></div>
-</section>
+<button class="refresh" id="refreshPromotionsBtn" disabled>Refresh Promotions</button><p id="promotionMessage" class="muted">Promotions have not loaded.</p><div id="promotionList"></div></section>
 
 <section id="analytics" class="panel"><h2>📊 PENIBON Reports & Analytics</h2><p class="muted">Video activity, engagement, referrals and platform growth.</p>
 <div class="stats"><div class="stat"><h3>Total Video Views</h3><strong id="analyticsViews">—</strong></div><div class="stat"><h3>Total Likes</h3><strong id="analyticsLikes">—</strong></div><div class="stat"><h3>Total Comments</h3><strong id="analyticsComments">—</strong></div><div class="stat"><h3>Total Referrals</h3><strong id="analyticsReferrals">—</strong></div><div class="stat"><h3>Verified Referrals</h3><strong id="analyticsVerified">—</strong></div></div>
@@ -114,7 +111,7 @@ footer{color:#829bad;font-size:12px;text-align:center;padding:15px}
 </section>
 
 <section id="revenue" class="panel"><h2>💰 PENIBON Revenue & Earnings Centre</h2><p class="muted">Record actual financial transactions and monitor platform revenue, creator earnings, payouts and expenses.</p>
-<div class="notice"><strong>Financial accuracy:</strong> Figures are based only on records entered by the administrator. Expected advertising payments are not revenue received. Creator earnings are not payments until actually paid.</div>
+<div class="notice"><strong>Financial accuracy:</strong> Figures are based only on records entered by the administrator.</div>
 <div class="stats"><div class="stat"><h3>Total Revenue Received</h3><strong id="finRevenue">KSh —</strong></div><div class="stat"><h3>Creator Earnings</h3><strong id="finCreatorEarnings">KSh —</strong></div><div class="stat"><h3>Pending Creator Payouts</h3><strong id="finPending">KSh —</strong></div><div class="stat"><h3>Creator Payouts Paid</h3><strong id="finPaid">KSh —</strong></div><div class="stat"><h3>Platform Expenses</h3><strong id="finExpenses">KSh —</strong></div><div class="stat"><h3>Estimated Platform Profit</h3><strong id="finProfit">KSh —</strong></div></div>
 <p id="financialMessage" class="muted">Financial records have not loaded.</p><button class="refresh" id="refreshFinancialBtn" disabled>Refresh Financial Reports</button>
 <div class="report-section"><h3>➕ Record a Financial Transaction</h3><form id="financialForm"><div class="form-grid">
@@ -123,13 +120,29 @@ footer{color:#829bad;font-size:12px;text-align:center;padding:15px}
 <div><label for="financialAmount">Amount (KSh)</label><input class="field" id="financialAmount" type="number" min="0.01" step="0.01" required></div>
 <div><label for="financialCreator">Creator UID (required for creator transactions)</label><input class="field" id="financialCreator" type="text"></div>
 <div><label for="financialPayoutStatus">Payout status</label><select class="field" id="financialPayoutStatus"><option value="pending">Pending</option><option value="paid">Paid</option></select></div>
-</div><label for="financialDescription">Transaction description / reference</label><input class="field" id="financialDescription" type="text" maxlength="300" required><button class="approve" id="saveFinancialBtn" type="submit">Save Financial Record</button></form><p class="muted">Never enter passwords or payment PINs here.</p></div>
+</div><label for="financialDescription">Transaction description / reference</label><input class="field" id="financialDescription" type="text" maxlength="300" required><button class="approve" id="saveFinancialBtn" type="submit">Save Financial Record</button></form></div>
 <div class="report-section"><h3>🧾 Financial Records & Payout Management</h3><div id="financialRecordsList"><p class="empty-report">No financial records loaded.</p></div></div>
+</section>
+
+<!-- NEW WITHDRAWAL MANAGEMENT -->
+<section id="withdrawals" class="panel">
+<h2>💸 Creator Withdrawal Management</h2>
+<p class="muted">Review member withdrawal requests. Approve or reject pending requests. Mark a request as paid only after the M-PESA payment has genuinely been completed.</p>
+<div class="stats">
+<div class="stat"><h3>Pending Requests</h3><strong id="withdrawPending">—</strong></div>
+<div class="stat"><h3>Approved</h3><strong id="withdrawApproved">—</strong></div>
+<div class="stat"><h3>Rejected</h3><strong id="withdrawRejected">—</strong></div>
+<div class="stat"><h3>Paid</h3><strong id="withdrawPaid">—</strong></div>
+<div class="stat"><h3>Pending Amount</h3><strong id="withdrawPendingAmount">KSh —</strong></div>
+</div>
+<button class="refresh" id="refreshWithdrawalsBtn" disabled>Refresh Withdrawal Requests</button>
+<p id="withdrawalAdminMessage" class="muted">Withdrawal requests have not loaded.</p>
+<div id="withdrawalAdminList"></div>
 </section>
 
 <section id="verification" class="panel"><h2>Member Verification Management</h2><p class="muted">Review pending member verification requests.</p><div id="message" class="muted">Please wait...</div><div id="requests"></div></section>
 <section id="members" class="panel"><h2>Manage Members 👥</h2><p class="muted">Search members, open profiles and manage account status.</p><input type="search" id="memberSearch" class="search" placeholder="Search by member name or UID..." autocomplete="off"><button class="refresh" id="refreshMembersBtn" disabled>Refresh Members</button><p id="membersMessage" class="muted">Waiting for admin access...</p><div id="membersList"></div></section>
-<div class="panel"><div class="notice"><strong>Security notice:</strong><br>Admin access covers platform operations and business moderation. Private messages and passwords are not exposed in this dashboard. Verify members only after genuine checks. Suspension enforcement also depends on the security checks in the rest of the application.</div></div>
+<div class="panel"><div class="notice"><strong>Security notice:</strong><br>Admin access covers platform operations and business moderation. Private messages and passwords are not exposed in this dashboard.</div></div>
 <p class="muted"><a href="./dashboard.html">Back to Dashboard</a> · <a href="./account.html">Account</a></p><footer>PENIBON Administration · Watch • Play • Discover</footer>
 </div>
 <div id="accessDenied"><h1>🔒 Access Denied</h1><p>This area is restricted to authorized PENIBON administrators.</p><a href="./account.html" class="login-link">Go to Login</a><br><br><a href="./index.html">Return to PENIBON Home</a></div>
@@ -166,15 +179,18 @@ async function statusCount(name,status){try{return (await db.collection(name).wh
 
 // PLATFORM OVERVIEW
 async function loadOverview(){
- if(!requireAdmin())return;$("statsMessage").textContent="Loading platform statistics...";
- const r=await Promise.all([count("publicProfiles"),statusCount("verificationRequests","pending"),statusCount("verificationRequests","approved"),statusCount("verificationRequests","rejected"),count("videos"),statusCount("memberStatus","suspended"),count("businessProfiles"),statusCount("businessProfiles","pending"),count("businessProducts"),count("businessPromotions")]);
  if(!requireAdmin())return;
- ["totalMembers","pendingCount","approvedCount","rejectedCount","totalVideos","suspendedCount","businessTotal","businessPending","productTotal","promotionTotal"].forEach((id,i)=>displayCount(id,r[i]));
+ $("statsMessage").textContent="Loading platform statistics...";
+ const r=await Promise.all([count("publicProfiles"),statusCount("verificationRequests","pending"),statusCount("verificationRequests","approved"),statusCount("verificationRequests","rejected"),count("videos"),statusCount("memberStatus","suspended"),count("businessProfiles"),statusCount("businessProfiles","pending"),count("businessProducts"),count("businessPromotions"),statusCount("withdrawalRequests","pending")]);
+ if(!requireAdmin())return;
+ ["totalMembers","pendingCount","approvedCount","rejectedCount","totalVideos","suspendedCount","businessTotal","businessPending","productTotal","promotionTotal","overviewWithdrawals"].forEach((id,i)=>displayCount(id,r[i]));
  $("statsMessage").textContent=r.some(x=>x===null)?"Some statistics could not be loaded. Check Firestore permissions.":"Platform statistics updated.";
 }
 
-// BUSINESS MANAGEMENT
+// SHARED ACTION HELPERS
 function addAction(parent,label,cls,fn){const b=makeText("button",label);b.className=cls;b.addEventListener("click",fn);parent.appendChild(b);return b;}
+
+// BUSINESS MANAGEMENT
 function businessCard(doc){
  const x=doc.data(),id=doc.id,card=document.createElement("div");card.className="business-card";
  card.append(makeText("h3",x.businessName||"Unnamed business"),makeText("p","Business ID / Owner UID: "+(x.ownerId||id),"member-uid"),makeText("p","Category: "+(x.category||"—")),makeText("p","Location: "+(x.location||"—")),makeText("p","Phone: "+(x.phone||"—")),makeText("p","Description: "+(x.description||"—")),makeText("p","Website: "+(x.website||"—")),makeText("p","Applied: "+formatDate(x.createdAt)),makeText("p","Status: "+String(x.status||"unknown").toUpperCase(),"status"));
@@ -193,8 +209,7 @@ async function loadBusinesses(){
   snap.forEach(d=>{const s=d.data().status;if(counts[s]!==undefined)counts[s]++;});
   displayCount("bizPending",counts.pending);displayCount("bizApproved",counts.approved);displayCount("bizRejected",counts.rejected);displayCount("bizSuspended",counts.suspended);
   if(snap.empty){$("businessMessage").textContent="No business applications have been submitted yet.";return;}
-  const docs=snap.docs.sort((a,b)=>(b.data().createdAt?.toMillis?.()||0)-(a.data().createdAt?.toMillis?.()||0));
-  docs.forEach(d=>$("businessList").appendChild(businessCard(d)));
+  snap.docs.sort((a,b)=>(b.data().createdAt?.toMillis?.()||0)-(a.data().createdAt?.toMillis?.()||0)).forEach(d=>$("businessList").appendChild(businessCard(d)));
   $("businessMessage").textContent=snap.size+" business account(s) loaded.";
  }catch(e){$("businessMessage").textContent="Could not load businesses: "+e.message;$("businessMessage").className="error";}
  finally{$("refreshBusinessesBtn").disabled=!requireAdmin();}
@@ -203,21 +218,17 @@ async function changeBusinessStatus(id,status){
  if(!requireAdmin())return;
  const verb=status==="approved"?"approve":status==="rejected"?"reject":"suspend";
  if(!confirm("Are you sure you want to "+verb+" this business?"))return;
- try{
-  await db.collection("businessProfiles").doc(id).update({status,reviewedAt:serverTime(),reviewedBy:currentAdmin.uid});
-  alert("Business status updated: "+status.toUpperCase());
-  await Promise.all([loadBusinesses(),loadOverview()]);
- }catch(e){alert("Could not update business: "+e.message);}
+ try{await db.collection("businessProfiles").doc(id).update({status,reviewedAt:serverTime(),reviewedBy:currentAdmin.uid});alert("Business status updated: "+status.toUpperCase());await Promise.all([loadBusinesses(),loadOverview()]);}
+ catch(e){alert("Could not update business: "+e.message);}
 }
 
-// BUSINESS PRODUCT MODERATION
+// BUSINESS PRODUCT AND PROMOTION MODERATION
 function renderModerationCard(doc,type){
  const x=doc.data(),isProduct=type==="product",card=document.createElement("div");card.className="business-card";
- const title=isProduct?(x.name||"Unnamed product"):(x.title||"Untitled promotion");
- card.append(makeText("h3",title),makeText("p","Business / Owner UID: "+(x.ownerId||x.businessId||"—"),"member-uid"));
+ card.append(makeText("h3",isProduct?(x.name||"Unnamed product"):(x.title||"Untitled promotion")),makeText("p","Business / Owner UID: "+(x.ownerId||x.businessId||"—"),"member-uid"));
  if(x.description)card.appendChild(makeText("p",x.description));
  if(isProduct)card.append(makeText("p","Price: "+money(x.price)+" "+(x.currency||"KES")),makeText("p","Product image: "+(x.imageUrl||"Not supplied")));
- else card.append(makeText("p","Budget: "+money(x.budget)+" "+(x.currency||"KES")),makeText("p","Target link: "+(x.targetUrl||"Not supplied")),makeText("p","Promotion image: "+(x.imageUrl||"Not supplied")));
+ else card.append(makeText("p","Budget: "+money(x.budget)+" "+(x.currency||"KES")),makeText("p","Target link: "+(x.targetUrl||"Not supplied")));
  card.append(makeText("p","Submitted: "+formatDate(x.createdAt)),makeText("p","Status: "+String(x.status||"unknown").toUpperCase(),"status"));
  const actions=document.createElement("div");actions.className="actions";
  if(x.status==="pending"){addAction(actions,"Approve","approve",()=>moderateItem(type,doc.id,"approved"));addAction(actions,"Reject","reject",()=>moderateItem(type,doc.id,"rejected"));}
@@ -229,16 +240,15 @@ function renderModerationCard(doc,type){
  card.appendChild(actions);return card;
 }
 async function moderateItem(type,id,status){
- if(!requireAdmin())return;
- if(!confirm("Change "+type+" status to "+status+"?"))return;
- const collection=type==="product"?"businessProducts":"businessPromotions";
- try{await db.collection(collection).doc(id).update({status,reviewedAt:serverTime(),reviewedBy:currentAdmin.uid});alert(type+" status updated.");if(type==="product")await loadProducts();else await loadPromotions();await loadOverview();}
+ if(!requireAdmin()||!confirm("Change "+type+" status to "+status+"?"))return;
+ const col=type==="product"?"businessProducts":"businessPromotions";
+ try{await db.collection(col).doc(id).update({status,reviewedAt:serverTime(),reviewedBy:currentAdmin.uid});alert(type+" status updated.");if(type==="product")await loadProducts();else await loadPromotions();await loadOverview();}
  catch(e){alert("Could not update "+type+": "+e.message);}
 }
 async function deleteBusinessItem(type,id){
  if(!requireAdmin()||!confirm("Permanently delete this "+type+"? This cannot be undone."))return;
- const collection=type==="product"?"businessProducts":"businessPromotions";
- try{await db.collection(collection).doc(id).delete();alert(type+" permanently deleted.");if(type==="product")await loadProducts();else await loadPromotions();await loadOverview();}
+ const col=type==="product"?"businessProducts":"businessPromotions";
+ try{await db.collection(col).doc(id).delete();alert(type+" deleted.");if(type==="product")await loadProducts();else await loadPromotions();await loadOverview();}
  catch(e){alert("Could not delete "+type+": "+e.message);}
 }
 async function loadProducts(){
@@ -271,8 +281,9 @@ function renderGrowthChart(snapshot){
 async function loadAnalytics(){
  if(!requireAdmin())return;$("analyticsMessage").textContent="Loading analytics...";
  const [views,likes,comments,referrals,requests,profiles]=await Promise.all(["videoViews","likes","comments","referrals","verificationRequests","publicProfiles"].map(readAll));
- if(!requireAdmin())return;displayCount("analyticsViews",views?.size??null);displayCount("analyticsLikes",likes?.size??null);displayCount("analyticsComments",comments?.size??null);displayCount("analyticsReferrals",referrals?.size??null);
- if(referrals&&requests){const approved=new Set();requests.forEach(d=>{const x=d.data();if(x.status==="approved"&&x.userId)approved.add(x.userId);});const verified=new Set();referrals.forEach(d=>{const uid=d.data().referredUserId||d.id;if(approved.has(uid))verified.add(uid);});displayCount("analyticsVerified",verified.size);}else displayCount("analyticsVerified",null);
+ if(!requireAdmin())return;
+ displayCount("analyticsViews",views?.size??null);displayCount("analyticsLikes",likes?.size??null);displayCount("analyticsComments",comments?.size??null);displayCount("analyticsReferrals",referrals?.size??null);
+ if(referrals&&requests){const approved=new Set();requests.forEach(d=>{const x=d.data();if(["approved","verified"].includes(x.status)&&x.userId)approved.add(x.userId);});const verified=new Set();referrals.forEach(d=>{const uid=d.data().referredUserId||d.id;if(approved.has(uid))verified.add(uid);});displayCount("analyticsVerified",verified.size);}else displayCount("analyticsVerified",null);
  renderGrowthChart(profiles);$("analyticsMessage").textContent=[views,likes,comments,referrals,requests,profiles].some(x=>x===null)?"Some analytics could not be loaded.":"Analytics updated successfully.";
 }
 
@@ -289,7 +300,7 @@ async function loadCreatorReports(){
  if(!requireAdmin())return;$("creatorReportMessage").textContent="Loading creator reports...";$("refreshCreatorReportsBtn").disabled=true;
  const [vs,ws,ls,cs,ps]=await Promise.all(["videos","videoViews","likes","comments","publicProfiles"].map(readAll));
  if(!requireAdmin())return;
- if([vs,ws,ls,cs,ps].some(x=>x===null)){$("creatorReportMessage").textContent="Creator reports unavailable. Check admin read permissions.";["topViewedVideos","topLikedVideos","topCommentedVideos","topCreators","creatorPerformanceList"].forEach(id=>emptyReport(id,"Report unavailable."));["reportCreators","reportVideos","reportTopViews","reportEngagement"].forEach(id=>displayCount(id,null));$("refreshCreatorReportsBtn").disabled=false;return;}
+ if([vs,ws,ls,cs,ps].some(x=>x===null)){$("creatorReportMessage").textContent="Creator reports unavailable. Check admin read permissions.";["topViewedVideos","topLikedVideos","topCommentedVideos","topCreators","creatorPerformanceList"].forEach(id=>emptyReport(id,"Report unavailable."));return;}
  const profiles=new Map();ps.forEach(d=>profiles.set(d.id,{name:d.data().displayName||"PENIBON Member"}));
  const videos=new Map();vs.forEach(d=>{const x=d.data();videos.set(d.id,{id:d.id,title:x.title||"Untitled video",creatorId:x.creatorId||"",videoUrl:x.videoUrl||"",views:0,likes:0,comments:0});});
  ws.forEach(d=>{const v=videos.get(d.data().videoId);if(v)v.views++;});ls.forEach(d=>{const v=videos.get(d.data().videoId);if(v)v.likes++;});cs.forEach(d=>{const v=videos.get(d.data().videoId);if(v)v.comments++;});
@@ -299,7 +310,8 @@ async function loadCreatorReports(){
  const render=(id,sorted)=>{clearReport(id);if(!sorted.length){emptyReport(id,"No published videos found yet.");return;}sorted.slice(0,10).forEach((v,i)=>{const c=creators.get(v.creatorId);$(id).appendChild(reportCard(i+1,v.title,[{label:"Creator",value:c?.name||"Unknown"},{label:"Views",value:v.views.toLocaleString()},{label:"Likes",value:v.likes.toLocaleString()},{label:"Comments",value:v.comments.toLocaleString()},{label:"Engagement",value:engagementRate(v.likes,v.comments,v.views).toFixed(2)+"%"}],v.videoUrl));});};
  render("topViewedVideos",[...list].sort((a,b)=>b.views-a.views));render("topLikedVideos",[...list].sort((a,b)=>b.likes-a.likes));render("topCommentedVideos",[...list].sort((a,b)=>b.comments-a.comments));
  clearReport("topCreators");[...cl].sort((a,b)=>b.views-a.views).slice(0,10).forEach((c,i)=>$("topCreators").appendChild(reportCard(i+1,c.name,[{label:"Videos",value:c.videos},{label:"Views",value:c.views},{label:"Likes",value:c.likes},{label:"Comments",value:c.comments},{label:"Engagement",value:engagementRate(c.likes,c.comments,c.views).toFixed(2)+"%"}])));
- if(!cl.length)emptyReport("topCreators","No creators with published videos yet.");clearReport("creatorPerformanceList");const sorted=[...cl].sort((a,b)=>b.views-a.views);if(!sorted.length)emptyReport("creatorPerformanceList","No creator data yet.");
+ if(!cl.length)emptyReport("topCreators","No creators with published videos yet.");clearReport("creatorPerformanceList");
+ const sorted=[...cl].sort((a,b)=>b.views-a.views);if(!sorted.length)emptyReport("creatorPerformanceList","No creator data yet.");
  sorted.forEach((c,i)=>{const card=document.createElement("div");card.className="report-card";card.append(makeText("h3","#"+(i+1)+" "+c.name),makeText("p","Creator UID: "+c.id,"member-uid"));addMetric(card,"Videos",c.videos);addMetric(card,"Views",c.views);addMetric(card,"Likes",c.likes);addMetric(card,"Comments",c.comments);addMetric(card,"Engagement",engagementRate(c.likes,c.comments,c.views).toFixed(2)+"%");const a=document.createElement("a");a.href="./profile.html?uid="+encodeURIComponent(c.id);a.textContent="Open Creator Profile";card.appendChild(a);$("creatorPerformanceList").appendChild(card);});
  $("creatorReportMessage").textContent="Creator reports updated successfully.";$("refreshCreatorReportsBtn").disabled=false;
 }
@@ -311,7 +323,7 @@ async function loadFinancialReports(){
  if(!requireAdmin())return;$("financialMessage").textContent="Loading financial records...";$("refreshFinancialBtn").disabled=true;
  try{const snap=await db.collection("financialRecords").orderBy("createdAt","desc").limit(300).get();if(!requireAdmin())return;
  let revenue=0,earnings=0,paid=0,expenses=0;const paidBy=new Map(),earnedBy=new Map();
- snap.forEach(doc=>{const x=doc.data(),a=Number(x.amount)||0;if(x.type==="revenue")revenue+=a;if(x.type==="creator_earning"){earnings+=a;if(x.creatorId)earnedBy.set(x.creatorId,(earnedBy.get(x.creatorId)||0)+a);}if(x.type==="payout"&&x.payoutStatus==="paid"){paid+=a;if(x.creatorId)paidBy.set(x.creatorId,(paidBy.get(x.creatorId)||0)+a);}if(x.type==="expense")expenses+=a;});
+ snap.forEach(d=>{const x=d.data(),a=Number(x.amount)||0;if(x.type==="revenue")revenue+=a;if(x.type==="creator_earning"){earnings+=a;if(x.creatorId)earnedBy.set(x.creatorId,(earnedBy.get(x.creatorId)||0)+a);}if(x.type==="payout"&&x.payoutStatus==="paid"){paid+=a;if(x.creatorId)paidBy.set(x.creatorId,(paidBy.get(x.creatorId)||0)+a);}if(x.type==="expense")expenses+=a;});
  let pending=0;earnedBy.forEach((a,uid)=>pending+=Math.max(0,a-(paidBy.get(uid)||0)));
  $("finRevenue").textContent=money(revenue);$("finCreatorEarnings").textContent=money(earnings);$("finPending").textContent=money(pending);$("finPaid").textContent=money(paid);$("finExpenses").textContent=money(expenses);$("finProfit").textContent=money(revenue-earnings-expenses);renderFinancialRecords(snap);$("financialMessage").textContent="Financial reports updated. "+snap.size+" record(s) loaded.";
  }catch(e){$("financialMessage").textContent="Could not load financial records: "+e.message;$("financialRecordsList").replaceChildren(makeText("p","Financial records could not be read.","empty-report"));}
@@ -321,52 +333,251 @@ function renderFinancialRecords(snap){
  const box=$("financialRecordsList");box.replaceChildren();if(snap.empty){box.appendChild(makeText("p","No financial records have been entered yet.","empty-report"));return;}
  const wrap=document.createElement("div");wrap.className="table-wrap";const table=document.createElement("table"),thead=document.createElement("thead"),tr=document.createElement("tr");
  ["Date","Type","Category","Amount","Creator UID","Status","Description","Action"].forEach(t=>tr.appendChild(makeText("th",t)));thead.appendChild(tr);table.appendChild(thead);const tbody=document.createElement("tbody");
- snap.docs.forEach(doc=>{const x=doc.data(),row=document.createElement("tr");[formatDate(x.createdAt),recordTypeLabel(x.type),categoryLabel(x.category),money(x.amount),x.creatorId||"—",x.type==="payout"?(x.payoutStatus||"pending"):"recorded",x.description||""].forEach(v=>row.appendChild(makeText("td",String(v))));const cell=document.createElement("td");if(x.type==="payout"&&x.payoutStatus==="pending")addAction(cell,"Mark as Paid","approve",()=>markPayoutPaid(doc.id));else cell.textContent=x.type==="payout"?"✓ PAID":"—";row.appendChild(cell);tbody.appendChild(row);});
+ snap.docs.forEach(d=>{const x=d.data(),row=document.createElement("tr");[formatDate(x.createdAt),recordTypeLabel(x.type),categoryLabel(x.category),money(x.amount),x.creatorId||"—",x.type==="payout"?(x.payoutStatus||"pending"):"recorded",x.description||""].forEach(v=>row.appendChild(makeText("td",String(v))));const cell=document.createElement("td");if(x.type==="payout"&&x.payoutStatus==="pending")addAction(cell,"Mark as Paid","approve",()=>markPayoutPaid(d.id));else cell.textContent=x.type==="payout"?"✓ PAID":"—";row.appendChild(cell);tbody.appendChild(row);});
  table.appendChild(tbody);wrap.appendChild(table);box.appendChild(wrap);
 }
-async function markPayoutPaid(id){if(!requireAdmin()||!confirm("Have you genuinely paid this creator? Confirm only after the creator received the money."))return;try{const ref=db.collection("financialRecords").doc(id),d=await ref.get();if(!d.exists||d.data().type!=="payout"||d.data().payoutStatus!=="pending")throw new Error("Payout is not pending.");await ref.update({payoutStatus:"paid"});alert("Payout marked as paid.");await loadFinancialReports();}catch(e){alert("Could not update payout: "+e.message);}}
-function updateFinancialForm(){const t=$("financialType").value,c=$("financialCategory"),creator=$("financialCreator"),p=$("financialPayoutStatus");if(t==="revenue"){c.value="advertising";creator.required=false;p.disabled=true;}else if(t==="creator_earning"){c.value="creator_share";creator.required=true;p.disabled=true;}else if(t==="payout"){c.value="creator_payout";creator.required=true;p.disabled=false;}else{c.value="hosting";creator.required=false;p.disabled=true;}}
+async function markPayoutPaid(id){
+ if(!requireAdmin()||!confirm("Have you genuinely paid this creator?"))return;
+ try{const ref=db.collection("financialRecords").doc(id),d=await ref.get();if(!d.exists||d.data().type!=="payout"||d.data().payoutStatus!=="pending")throw new Error("Payout is not pending.");await ref.update({payoutStatus:"paid"});alert("Payout marked as paid.");await loadFinancialReports();}
+ catch(e){alert("Could not update payout: "+e.message);}
+}
+function updateFinancialForm(){
+ const t=$("financialType").value,c=$("financialCategory"),creator=$("financialCreator"),p=$("financialPayoutStatus");
+ if(t==="revenue"){c.value="advertising";creator.required=false;p.disabled=true;}
+ else if(t==="creator_earning"){c.value="creator_share";creator.required=true;p.disabled=true;}
+ else if(t==="payout"){c.value="creator_payout";creator.required=true;p.disabled=false;}
+ else{c.value="hosting";creator.required=false;p.disabled=true;}
+}
 $("financialType").addEventListener("change",updateFinancialForm);
-$("financialForm").addEventListener("submit",async e=>{e.preventDefault();if(!requireAdmin())return alert("Admin access required.");const type=$("financialType").value,amount=Number($("financialAmount").value),creatorId=$("financialCreator").value.trim(),description=$("financialDescription").value.trim(),category=$("financialCategory").value,payoutStatus=type==="payout"?$("financialPayoutStatus").value:"";if(!Number.isFinite(amount)||amount<=0)return alert("Enter a valid amount.");if(description.length<2)return alert("Enter a description.");if(["creator_earning","payout"].includes(type)&&!creatorId)return alert("Enter creator UID.");if(type==="payout"&&payoutStatus==="paid"&&!confirm("Confirm this payout has genuinely been paid?"))return;if(!confirm("Save financial record for "+money(amount)+"?"))return;const b=$("saveFinancialBtn");b.disabled=true;try{await db.collection("financialRecords").add({type,category,amount,description,creatorId,payoutStatus,createdAt:serverTime(),createdBy:currentAdmin.uid});$("financialForm").reset();updateFinancialForm();alert("Financial record saved.");await loadFinancialReports();}catch(e){alert("Could not save: "+e.message);}finally{b.disabled=false;}});
+$("financialForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!requireAdmin())return alert("Admin access required.");
+ const type=$("financialType").value,amount=Number($("financialAmount").value),creatorId=$("financialCreator").value.trim(),description=$("financialDescription").value.trim(),category=$("financialCategory").value,payoutStatus=type==="payout"?$("financialPayoutStatus").value:"";
+ if(!Number.isFinite(amount)||amount<=0)return alert("Enter a valid amount.");
+ if(description.length<2)return alert("Enter a description.");
+ if(["creator_earning","payout"].includes(type)&&!creatorId)return alert("Enter creator UID.");
+ if(type==="payout"&&payoutStatus==="paid"&&!confirm("Confirm this payout has genuinely been paid?"))return;
+ if(!confirm("Save financial record for "+money(amount)+"?"))return;
+ const b=$("saveFinancialBtn");b.disabled=true;
+ try{await db.collection("financialRecords").add({type,category,amount,description,creatorId,payoutStatus,createdAt:serverTime(),createdBy:currentAdmin.uid});$("financialForm").reset();updateFinancialForm();alert("Financial record saved.");await loadFinancialReports();}
+ catch(e){alert("Could not save: "+e.message);}finally{b.disabled=false;}
+});
+
+// NEW: CREATOR WITHDRAWAL MANAGEMENT
+function withdrawalStatusClass(s){return ["pending","approved","rejected","paid"].includes(s)?s:"";}
+async function loadWithdrawalRequests(){
+ if(!requireAdmin())return;
+ $("refreshWithdrawalsBtn").disabled=true;
+ $("withdrawalAdminMessage").textContent="Loading withdrawal requests...";
+ $("withdrawalAdminList").replaceChildren();
+ try{
+  const snap=await db.collection("withdrawalRequests").get();
+  if(!requireAdmin())return;
+  const list=snap.docs.map(d=>({id:d.id,...d.data()}));
+  list.sort((a,b)=>(b.requestedAt?.toMillis?.()||0)-(a.requestedAt?.toMillis?.()||0));
+  const counts={pending:0,approved:0,rejected:0,paid:0};
+  let pendingAmount=0;
+  list.forEach(x=>{const s=String(x.status||"pending").toLowerCase();if(counts[s]!==undefined)counts[s]++;if(s==="pending")pendingAmount+=Number(x.amount||0);});
+  displayCount("withdrawPending",counts.pending);
+  displayCount("withdrawApproved",counts.approved);
+  displayCount("withdrawRejected",counts.rejected);
+  displayCount("withdrawPaid",counts.paid);
+  $("withdrawPendingAmount").textContent=money(pendingAmount);
+  if(!list.length){$("withdrawalAdminMessage").textContent="No withdrawal requests have been submitted.";return;}
+  list.forEach(x=>{
+   const card=document.createElement("div");card.className="request";
+   card.append(
+    makeText("h3","Withdrawal request"),
+    makeText("p","Member name: "+(x.displayName||"Member")),
+    makeText("p","Member UID: "+(x.userId||"—"),"member-uid"),
+    makeText("p","Amount requested: "+money(x.amount)),
+    makeText("p","M-PESA number: "+(x.mpesaNumber||"Not provided")),
+    makeText("p","Requested: "+formatDate(x.requestedAt))
+   );
+   const status=makeText("span",String(x.status||"pending").toUpperCase(),"withdrawal-status "+withdrawalStatusClass(x.status));
+   card.appendChild(status);
+   if(x.adminNote)card.appendChild(makeText("p","Admin note: "+x.adminNote));
+   if(x.paymentReference)card.appendChild(makeText("p","Payment reference: "+x.paymentReference));
+   if(x.paidAt)card.appendChild(makeText("p","Paid date: "+formatDate(x.paidAt)));
+   const actions=document.createElement("div");actions.className="actions";
+   if(x.status==="pending"){
+    addAction(actions,"Approve Request","approve",()=>reviewWithdrawal(x.id,"approved"));
+    addAction(actions,"Reject Request","reject",()=>reviewWithdrawal(x.id,"rejected"));
+   }
+   if(x.status==="approved"){
+    addAction(actions,"Mark as Paid","approve",()=>payWithdrawal(x.id));
+    addAction(actions,"Reject Request","reject",()=>reviewWithdrawal(x.id,"rejected"));
+   }
+   card.appendChild(actions);$("withdrawalAdminList").appendChild(card);
+  });
+  $("withdrawalAdminMessage").textContent=list.length+" withdrawal request(s) loaded.";
+ }catch(e){
+  $("withdrawalAdminMessage").textContent="Could not load withdrawal requests: "+e.message;
+  $("withdrawalAdminMessage").className="error";
+ }finally{$("refreshWithdrawalsBtn").disabled=!requireAdmin();}
+}
+async function reviewWithdrawal(id,decision){
+ if(!requireAdmin())return;
+ const note=prompt("Optional admin note (leave blank if none):");
+ if(note===null)return;
+ if(note.length>300)return alert("Admin note must be 300 characters or fewer.");
+ if(!confirm("Are you sure you want to "+decision+" this withdrawal?"))return;
+ try{
+  const ref=db.collection("withdrawalRequests").doc(id);
+  const snap=await ref.get();
+  if(!snap.exists||snap.data().status!=="pending")throw new Error("This request is no longer pending.");
+  await ref.update({status:decision,reviewedAt:serverTime(),reviewedBy:currentAdmin.uid,adminNote:note.trim()});
+  alert("Withdrawal request "+decision+".");
+  await Promise.all([loadWithdrawalRequests(),loadOverview()]);
+ }catch(e){alert("Could not update withdrawal: "+e.message);}
+}
+async function payWithdrawal(id){
+ if(!requireAdmin())return;
+ const paymentReference=prompt("Enter the M-PESA transaction reference. Do this only after payment has been sent:");
+ if(paymentReference===null)return;
+ const reference=paymentReference.trim();
+ if(!reference||reference.length>100)return alert("Enter a valid payment reference (maximum 100 characters).");
+ if(!confirm("Confirm that the member has actually received this M-PESA payment?"))return;
+ try{
+  const requestRef=db.collection("withdrawalRequests").doc(id);
+  const payoutRef=db.collection("creatorEarnings").doc("withdrawal_"+id);
+  const financialRef=db.collection("financialRecords").doc("withdrawal_"+id);
+  const snap=await requestRef.get();
+  if(!snap.exists)throw new Error("Withdrawal request not found.");
+  const x=snap.data();
+  if(x.status!=="approved")throw new Error("Only approved withdrawals can be marked paid.");
+  const amount=Number(x.amount);
+  if(!Number.isFinite(amount)||amount<=0)throw new Error("Invalid withdrawal amount.");
+  const existing=await payoutRef.get();
+  if(existing.exists)throw new Error("A payout record already exists for this withdrawal. Please check the wallet before continuing.");
+  const batch=db.batch();
+  batch.set(payoutRef,{
+   creatorId:x.userId,
+   amount:amount,
+   type:"payout",
+   note:"Withdrawal payment. M-PESA reference: "+reference,
+   paymentReference:reference,
+   withdrawalRequestId:id,
+   createdAt:serverTime(),
+   createdBy:currentAdmin.uid
+  });
+  batch.set(financialRef,{
+   type:"payout",
+   category:"creator_payout",
+   amount:amount,
+   creatorId:x.userId,
+   payoutStatus:"paid",
+   description:"Creator withdrawal paid. M-PESA reference: "+reference,
+   paymentReference:reference,
+   withdrawalRequestId:id,
+   createdAt:serverTime(),
+   createdBy:currentAdmin.uid
+  });
+  batch.update(requestRef,{
+   status:"paid",
+   paymentReference:reference,
+   paidAt:serverTime(),
+   reviewedAt:serverTime(),
+   reviewedBy:currentAdmin.uid
+  });
+  await batch.commit();
+  alert("Withdrawal marked as paid. The creator wallet payout and financial record have both been saved.");
+  await Promise.all([loadWithdrawalRequests(),loadFinancialReports(),loadOverview()]);
+ }catch(e){
+  console.error(e);
+  alert("Could not complete the payout record: "+e.message);
+ }
+}
 
 // VERIFICATION
 async function loadRequests(){
  if(!requireAdmin())return;requestsBox.replaceChildren();showMessage("Loading pending requests...");
- try{const snap=await db.collection("verificationRequests").where("status","==","pending").get();if(!requireAdmin())return;if(snap.empty){showMessage("There are no pending verification requests.");return;}const docs=snap.docs.sort((a,b)=>(a.data().createdAt?.toMillis?.()||0)-(b.data().createdAt?.toMillis?.()||0));showMessage("Pending requests: "+docs.length);
- docs.forEach(doc=>{const x=doc.data(),card=document.createElement("div");card.className="request";card.append(makeText("h3","Member verification request"),makeText("p","Member UID: "+(x.userId||doc.id)),makeText("p","Phone: "+(x.phoneNumber||"Not provided")),makeText("p","Submitted: "+formatDate(x.createdAt)),makeText("p","Status: PENDING","status"));const a=addAction(card,"Approve","approve",()=>reviewRequest(doc.id,"approved",a,r));const r=addAction(card,"Reject","reject",()=>reviewRequest(doc.id,"rejected",a,r));requestsBox.appendChild(card);});
+ try{
+  const snap=await db.collection("verificationRequests").where("status","==","pending").get();
+  if(!requireAdmin())return;
+  if(snap.empty){showMessage("There are no pending verification requests.");return;}
+  const docs=snap.docs.sort((a,b)=>(a.data().createdAt?.toMillis?.()||0)-(b.data().createdAt?.toMillis?.()||0));
+  showMessage("Pending requests: "+docs.length);
+  docs.forEach(d=>{
+   const x=d.data(),card=document.createElement("div");card.className="request";
+   card.append(makeText("h3","Member verification request"),makeText("p","Member UID: "+(x.userId||d.id)),makeText("p","Phone: "+(x.phoneNumber||"Not provided")),makeText("p","Submitted: "+formatDate(x.createdAt)),makeText("p","Status: PENDING","status"));
+   const a=addAction(card,"Approve","approve",()=>reviewRequest(d.id,"approved",a,r));
+   const r=addAction(card,"Reject","reject",()=>reviewRequest(d.id,"rejected",a,r));
+   requestsBox.appendChild(card);
+  });
  }catch(e){showMessage("Could not load requests: "+e.message,true);}
 }
-async function reviewRequest(id,decision,a,r){if(!requireAdmin()||!confirm("Are you sure you want to "+decision+" this request?"))return;a.disabled=r.disabled=true;try{await db.collection("verificationRequests").doc(id).update({status:decision,reviewedAt:serverTime(),reviewedBy:currentAdmin.uid});alert("Request "+decision+".");await Promise.all([loadRequests(),loadOverview(),loadAnalytics()]);}catch(e){alert("Could not update: "+e.message);a.disabled=r.disabled=false;}}
+async function reviewRequest(id,decision,a,r){
+ if(!requireAdmin()||!confirm("Are you sure you want to "+decision+" this request?"))return;
+ a.disabled=r.disabled=true;
+ try{await db.collection("verificationRequests").doc(id).update({status:decision,reviewedAt:serverTime(),reviewedBy:currentAdmin.uid});alert("Request "+decision+".");await Promise.all([loadRequests(),loadOverview(),loadAnalytics()]);}
+ catch(e){alert("Could not update: "+e.message);a.disabled=r.disabled=false;}
+}
 
 // MEMBER MANAGEMENT
 async function loadMembers(){
  if(!requireAdmin())return;$("refreshMembersBtn").disabled=true;$("membersList").replaceChildren();$("membersMessage").textContent="Loading members...";
- try{const [profiles,statuses]=await Promise.all([db.collection("publicProfiles").get(),db.collection("memberStatus").get()]);if(!requireAdmin())return;allMembers=profiles.docs.map(d=>({id:d.id,...d.data()}));memberStatusMap=new Map(statuses.docs.map(d=>[d.id,d.data()]));allMembers.sort((a,b)=>(a.displayName||"").toLowerCase().localeCompare((b.displayName||"").toLowerCase()));renderMembers();}
- catch(e){$("membersMessage").textContent="Could not load members: "+e.message;$("membersMessage").className="error";}
+ try{
+  const [profiles,statuses]=await Promise.all([db.collection("publicProfiles").get(),db.collection("memberStatus").get()]);
+  if(!requireAdmin())return;
+  allMembers=profiles.docs.map(d=>({id:d.id,...d.data()}));memberStatusMap=new Map(statuses.docs.map(d=>[d.id,d.data()]));
+  allMembers.sort((a,b)=>(a.displayName||"").toLowerCase().localeCompare((b.displayName||"").toLowerCase()));renderMembers();
+ }catch(e){$("membersMessage").textContent="Could not load members: "+e.message;$("membersMessage").className="error";}
  finally{$("refreshMembersBtn").disabled=!requireAdmin();}
 }
 function renderMembers(){
- if(!requireAdmin())return;const box=$("membersList");box.replaceChildren();const term=$("memberSearch").value.trim().toLowerCase();const filtered=allMembers.filter(m=>(m.displayName||"").toLowerCase().includes(term)||m.id.toLowerCase().includes(term));$("membersMessage").textContent=filtered.length+" member profile(s) found.";if(!filtered.length){box.appendChild(makeText("p","No matching members found.","muted"));return;}
- filtered.forEach(m=>{const s=memberStatusMap.get(m.id),suspended=s?.status==="suspended",card=document.createElement("div");card.className="member-card";card.append(makeText("div",m.displayName||"PENIBON Member","member-name"),makeText("p","Member UID: "+m.id,"member-uid"),makeText("p","Bio: "+(m.bio||"No bio added.")),makeText("p","Joined: "+formatDate(m.createdAt),"muted"),makeText("span",suspended?"SUSPENDED":"ACTIVE","member-status "+(suspended?"suspended-status":"active-status")));if(suspended&&s.reason)card.appendChild(makeText("p","Suspension reason: "+s.reason,"status-reason"));const actions=document.createElement("div");actions.className="actions";const link=document.createElement("a");link.className="action-link";link.href="./profile.html?uid="+encodeURIComponent(m.id);link.textContent="Open Member Profile";actions.appendChild(link);if(m.id===ADMIN_UID)actions.appendChild(makeText("span","Administrator account protected.","success"));else addAction(actions,suspended?"Reactivate Member":"Suspend Member",suspended?"reactivate":"suspend",()=>changeMemberStatus(m.id,suspended?"active":"suspended"));card.appendChild(actions);box.appendChild(card);});
+ if(!requireAdmin())return;const box=$("membersList");box.replaceChildren();const term=$("memberSearch").value.trim().toLowerCase();
+ const filtered=allMembers.filter(m=>(m.displayName||"").toLowerCase().includes(term)||m.id.toLowerCase().includes(term));
+ $("membersMessage").textContent=filtered.length+" member profile(s) found.";
+ if(!filtered.length){box.appendChild(makeText("p","No matching members found.","muted"));return;}
+ filtered.forEach(m=>{
+  const s=memberStatusMap.get(m.id),suspended=s?.status==="suspended",card=document.createElement("div");card.className="member-card";
+  card.append(makeText("div",m.displayName||"PENIBON Member","member-name"),makeText("p","Member UID: "+m.id,"member-uid"),makeText("p","Bio: "+(m.bio||"No bio added.")),makeText("p","Joined: "+formatDate(m.createdAt),"muted"),makeText("span",suspended?"SUSPENDED":"ACTIVE","member-status "+(suspended?"suspended-status":"active-status")));
+  if(suspended&&s.reason)card.appendChild(makeText("p","Suspension reason: "+s.reason,"status-reason"));
+  const actions=document.createElement("div");actions.className="actions";const link=document.createElement("a");link.className="action-link";link.href="./profile.html?uid="+encodeURIComponent(m.id);link.textContent="Open Member Profile";actions.appendChild(link);
+  if(m.id===ADMIN_UID)actions.appendChild(makeText("span","Administrator account protected.","success"));
+  else addAction(actions,suspended?"Reactivate Member":"Suspend Member",suspended?"reactivate":"suspend",()=>changeMemberStatus(m.id,suspended?"active":"suspended"));
+  card.appendChild(actions);box.appendChild(card);
+ });
 }
-async function changeMemberStatus(uid,status){if(!requireAdmin()||uid===ADMIN_UID)return alert("This account cannot be suspended.");let reason=status==="suspended"?prompt("Enter reason for suspension:"):"Account reactivated by PENIBON administrator.";if(reason===null)return;reason=reason.trim();if(!reason||reason.length>500)return alert("Enter a reason of 1–500 characters.");if(!confirm(status==="suspended"?"Suspend this member?":"Reactivate this member?"))return;try{await db.collection("memberStatus").doc(uid).set({status,reason,updatedAt:serverTime(),updatedBy:currentAdmin.uid});alert("Member status updated.");await Promise.all([loadMembers(),loadOverview()]);}catch(e){alert("Could not update member: "+e.message);}}
+async function changeMemberStatus(uid,status){
+ if(!requireAdmin()||uid===ADMIN_UID)return alert("This account cannot be suspended.");
+ let reason=status==="suspended"?prompt("Enter reason for suspension:"):"Account reactivated by PENIBON administrator.";
+ if(reason===null)return;reason=reason.trim();if(!reason||reason.length>500)return alert("Enter a reason of 1–500 characters.");
+ if(!confirm(status==="suspended"?"Suspend this member?":"Reactivate this member?"))return;
+ try{await db.collection("memberStatus").doc(uid).set({status,reason,updatedAt:serverTime(),updatedBy:currentAdmin.uid});alert("Member status updated.");await Promise.all([loadMembers(),loadOverview()]);}
+ catch(e){alert("Could not update member: "+e.message);}
+}
 
 // REFRESH AND AUTH
 async function refreshDashboard(){
- if(!requireAdmin())return;[refreshBtn,$("refreshAnalyticsBtn"),$("refreshCreatorReportsBtn"),$("refreshFinancialBtn"),$("refreshBusinessesBtn"),$("refreshProductsBtn"),$("refreshPromotionsBtn")].forEach(b=>b.disabled=true);
- try{await Promise.all([loadOverview(),loadRequests(),loadMembers(),loadAnalytics(),loadCreatorReports(),loadFinancialReports(),loadBusinesses(),loadProducts(),loadPromotions()]);}
- finally{[refreshBtn,logoutBtn,$("refreshMembersBtn"),$("refreshAnalyticsBtn"),$("refreshCreatorReportsBtn"),$("refreshFinancialBtn"),$("refreshBusinessesBtn"),$("refreshProductsBtn"),$("refreshPromotionsBtn")].forEach(b=>b.disabled=!requireAdmin());}
+ if(!requireAdmin())return;
+ [refreshBtn,logoutBtn,$("refreshAnalyticsBtn"),$("refreshCreatorReportsBtn"),$("refreshFinancialBtn"),$("refreshBusinessesBtn"),$("refreshProductsBtn"),$("refreshPromotionsBtn"),$("refreshWithdrawalsBtn"),$("refreshMembersBtn")].forEach(b=>b.disabled=true);
+ try{
+  await Promise.all([loadOverview(),loadRequests(),loadMembers(),loadAnalytics(),loadCreatorReports(),loadFinancialReports(),loadBusinesses(),loadProducts(),loadPromotions(),loadWithdrawalRequests()]);
+ }finally{
+  [refreshBtn,logoutBtn,$("refreshMembersBtn"),$("refreshAnalyticsBtn"),$("refreshCreatorReportsBtn"),$("refreshFinancialBtn"),$("refreshBusinessesBtn"),$("refreshProductsBtn"),$("refreshPromotionsBtn"),$("refreshWithdrawalsBtn")].forEach(b=>b.disabled=!requireAdmin());
+ }
 }
 refreshBtn.addEventListener("click",refreshDashboard);
-$("refreshAnalyticsBtn").addEventListener("click",loadAnalytics);$("refreshCreatorReportsBtn").addEventListener("click",loadCreatorReports);$("refreshFinancialBtn").addEventListener("click",loadFinancialReports);$("refreshMembersBtn").addEventListener("click",loadMembers);
-$("refreshBusinessesBtn").addEventListener("click",loadBusinesses);$("refreshProductsBtn").addEventListener("click",loadProducts);$("refreshPromotionsBtn").addEventListener("click",loadPromotions);
+$("refreshAnalyticsBtn").addEventListener("click",loadAnalytics);
+$("refreshCreatorReportsBtn").addEventListener("click",loadCreatorReports);
+$("refreshFinancialBtn").addEventListener("click",loadFinancialReports);
+$("refreshMembersBtn").addEventListener("click",loadMembers);
+$("refreshBusinessesBtn").addEventListener("click",loadBusinesses);
+$("refreshProductsBtn").addEventListener("click",loadProducts);
+$("refreshPromotionsBtn").addEventListener("click",loadPromotions);
+$("refreshWithdrawalsBtn").addEventListener("click",loadWithdrawalRequests);
 $("memberSearch").addEventListener("input",renderMembers);
-logoutBtn.addEventListener("click",async()=>{if(!requireAdmin()||!confirm("Sign out?"))return;try{await auth.signOut();location.href="./account.html";}catch(e){alert("Sign out failed: "+e.message);}});
+logoutBtn.addEventListener("click",async()=>{
+ if(!requireAdmin()||!confirm("Sign out?"))return;
+ try{await auth.signOut();location.href="./account.html";}catch(e){alert("Sign out failed: "+e.message);}
+});
 auth.onAuthStateChanged(async user=>{
  $("adminApp").style.display="none";$("accessDenied").style.display="none";currentAdmin=null;
- [refreshBtn,logoutBtn,$("refreshMembersBtn"),$("refreshAnalyticsBtn"),$("refreshCreatorReportsBtn"),$("refreshFinancialBtn"),$("refreshBusinessesBtn"),$("refreshProductsBtn"),$("refreshPromotionsBtn")].forEach(b=>b.disabled=true);
+ [refreshBtn,logoutBtn,$("refreshMembersBtn"),$("refreshAnalyticsBtn"),$("refreshCreatorReportsBtn"),$("refreshFinancialBtn"),$("refreshBusinessesBtn"),$("refreshProductsBtn"),$("refreshPromotionsBtn"),$("refreshWithdrawalsBtn")].forEach(b=>b.disabled=true);
  if(!user||user.uid!==ADMIN_UID||!user.emailVerified){$("accessDenied").style.display="block";return;}
- currentAdmin=user;$("adminApp").style.display="block";$("accountStatus").textContent="Admin account recognized. Access granted.";$("accountStatus").className="success";$("adminEmail").textContent=user.email||"";updateFinancialForm();await refreshDashboard();
+ currentAdmin=user;$("adminApp").style.display="block";$("accountStatus").textContent="Admin account recognized. Access granted.";$("accountStatus").className="success";$("adminEmail").textContent=user.email||"";
+ updateFinancialForm();await refreshDashboard();
 });
 </script>
 </body>
