@@ -34,12 +34,17 @@ label{display:block;color:#b9ccdc;font-size:14px}
 .nav a:hover{border-color:#42e8c5}
 .notice{padding:12px;border-radius:9px;background:#0b1929;color:#b9ccdc;margin:10px 0;overflow-wrap:anywhere}
 .hidden{display:none!important}
-#message{font-size:14px;color:#42e8c5}
+#message,#withdrawMessage{font-size:14px;color:#42e8c5}
 .transaction{background:#0b1929;border:1px solid #20364d;padding:12px;border-radius:9px;margin:9px 0}
 .transaction strong{color:#42e8c5}
 .transaction small{display:block;color:#8fa8bf;margin-top:5px}
 .positive{color:#42e8c5!important}
 .negative{color:#ff8292!important}
+.status{display:inline-block;padding:5px 9px;border-radius:7px;background:#20364d;color:#eef7ff;font-size:12px;font-weight:bold}
+.status.pending{color:#ffd27a}
+.status.approved{color:#42e8c5}
+.status.rejected{color:#ff8292}
+.status.paid{color:#42e8c5}
 footer{text-align:center;color:#7890a8;font-size:12px;padding:20px}
 @media(max-width:350px){.profile{align-items:flex-start}.profile img{width:65px;height:65px}}
 </style>
@@ -144,6 +149,46 @@ Referral rewards are not yet included in your wallet balance.
 
 <p id="walletStatus">Loading wallet information...</p>
 
+<!-- WITHDRAWAL FORM -->
+<div class="notice">
+<h2>Request a Withdrawal</h2>
+<p>
+You can request a withdrawal when you have at least KSh 650 in eligible available creator earnings.
+Your request will be reviewed by PENIBON administration.
+</p>
+
+<p><strong>Balance available to request:</strong></p>
+<strong id="withdrawableBalance">KSh 0</strong>
+
+<div id="withdrawForm" class="hidden">
+<label for="withdrawAmount">Withdrawal Amount (KES)</label>
+<input
+ type="number"
+ id="withdrawAmount"
+ min="650"
+ step="0.01"
+ placeholder="Enter amount, minimum 650"
+>
+
+<label for="mpesaNumber">M-PESA Phone Number</label>
+<input
+ type="tel"
+ id="mpesaNumber"
+ maxlength="13"
+ placeholder="07XXXXXXXX or 2547XXXXXXXX"
+>
+
+<button id="withdrawButton">Submit Withdrawal Request</button>
+</div>
+
+<p id="withdrawMessage"></p>
+</div>
+
+<h2 style="margin-top:22px">My Withdrawal Requests</h2>
+<div id="withdrawalHistory">
+<p>Loading withdrawal requests...</p>
+</div>
+
 <h2 style="margin-top:22px">Wallet Transactions</h2>
 <div id="walletHistory">
 <p>Loading transaction history...</p>
@@ -226,6 +271,7 @@ import {
  query,
  where,
  getDocs,
+ addDoc,
  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
@@ -249,6 +295,7 @@ const CLOUDINARY_PROFILE_PRESET = "penibon_profile_images";
 const CLOUDINARY_PROFILE_FOLDER = "penibon/profile";
 
 const ADMIN_UID = "gqv9QYEqhKSpKgXYaBLXLyYUgqq2";
+const MINIMUM_WITHDRAWAL = 650;
 const placeholder = "https://placehold.co/150x150/101e30/42e8c5?text=P";
 
 const $ = id => document.getElementById(id);
@@ -257,6 +304,9 @@ let currentUser = null;
 let selectedPhotoFile = null;
 let savedBio = "";
 let savedUserData = {};
+let currentAvailableBalance = 0;
+let currentReservedAmount = 0;
+let withdrawalSubmitting = false;
 
 /* FORMAT KENYAN SHILLINGS */
 function formatMoney(amount){
@@ -417,6 +467,213 @@ async function loadCreatorStats(){
  $("viewCount").textContent = totalViews.toLocaleString();
 }
 
+/* WITHDRAWAL STATUS DISPLAY */
+function statusClass(status){
+ const value = String(status || "").toLowerCase();
+
+ if(value === "pending") return "pending";
+ if(value === "approved") return "approved";
+ if(value === "rejected") return "rejected";
+ if(value === "paid") return "paid";
+
+ return "";
+}
+
+function readableStatus(status){
+ const value = String(status || "pending").toLowerCase();
+
+ return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+/* LOAD WITHDRAWAL REQUESTS */
+async function loadWithdrawalRequests(){
+ const requestsQuery = query(
+  collection(db,"withdrawalRequests"),
+  where("userId","==",currentUser.uid)
+ );
+
+ const snapshot = await getDocs(requestsQuery);
+
+ const requests = [];
+ let reserved = 0;
+
+ snapshot.forEach(item=>{
+  const data = item.data();
+  const amount = Number(data.amount || 0);
+  const status = String(data.status || "").toLowerCase();
+
+  if(status === "pending" || status === "approved"){
+   reserved += amount;
+  }
+
+  requests.push({
+   id:item.id,
+   amount:amount,
+   mpesaNumber:data.mpesaNumber || "",
+   status:status,
+   requestedAt:data.requestedAt,
+   adminNote:data.adminNote || "",
+   paymentReference:data.paymentReference || ""
+  });
+ });
+
+ requests.sort((a,b)=>{
+  const dateA = a.requestedAt?.toMillis ? a.requestedAt.toMillis() : 0;
+  const dateB = b.requestedAt?.toMillis ? b.requestedAt.toMillis() : 0;
+  return dateB-dateA;
+ });
+
+ currentReservedAmount = reserved;
+
+ $("withdrawalHistory").innerHTML = "";
+
+ if(requests.length === 0){
+  $("withdrawalHistory").innerHTML =
+   '<div class="notice">You have not submitted any withdrawal requests yet.</div>';
+ }else{
+  requests.forEach(request=>{
+   const row = document.createElement("div");
+   row.className = "transaction";
+
+   const title = document.createElement("strong");
+   title.textContent = "Withdrawal request";
+
+   const amount = document.createElement("p");
+   amount.textContent = formatMoney(request.amount);
+   amount.className = "negative";
+
+   const phone = document.createElement("p");
+   phone.textContent = "M-PESA: " + request.mpesaNumber;
+
+   const status = document.createElement("span");
+   status.className = "status " + statusClass(request.status);
+   status.textContent = readableStatus(request.status);
+
+   const date = document.createElement("small");
+   date.textContent = "Requested: " + formatDate(request.requestedAt);
+
+   row.append(title,amount,phone,status,date);
+
+   if(request.adminNote){
+    const note = document.createElement("p");
+    note.textContent = "Admin note: " + request.adminNote;
+    row.appendChild(note);
+   }
+
+   if(request.paymentReference){
+    const reference = document.createElement("p");
+    reference.textContent = "Payment reference: " + request.paymentReference;
+    row.appendChild(reference);
+   }
+
+   $("withdrawalHistory").appendChild(row);
+  });
+ }
+
+ updateWithdrawalAvailability();
+}
+
+/* UPDATE WITHDRAWAL FORM */
+function updateWithdrawalAvailability(){
+ const withdrawable = Math.max(
+  0,
+  currentAvailableBalance - currentReservedAmount
+ );
+
+ $("withdrawableBalance").textContent = formatMoney(withdrawable);
+
+ if(withdrawable >= MINIMUM_WITHDRAWAL && currentUser.emailVerified){
+  $("withdrawForm").classList.remove("hidden");
+  $("withdrawMessage").textContent =
+   "You can submit a withdrawal request.";
+ }else{
+  $("withdrawForm").classList.add("hidden");
+
+  if(!currentUser.emailVerified){
+   $("withdrawMessage").textContent =
+    "Please verify your email address before requesting a withdrawal.";
+  }else{
+   $("withdrawMessage").textContent =
+    "You need at least KSh 650 in unreserved available balance to request a withdrawal.";
+  }
+ }
+}
+
+/* SUBMIT WITHDRAWAL */
+$("withdrawButton").addEventListener("click",async()=>{
+ if(withdrawalSubmitting) return;
+
+ if(!currentUser || !currentUser.emailVerified){
+  $("withdrawMessage").textContent =
+   "Please verify your email address before requesting a withdrawal.";
+  return;
+ }
+
+ const amount = Number($("withdrawAmount").value);
+ const mpesaNumber = $("mpesaNumber").value.trim().replace(/\s+/g,"");
+
+ const availableToRequest = Math.max(
+  0,
+  currentAvailableBalance - currentReservedAmount
+ );
+
+ if(!Number.isFinite(amount) || amount < MINIMUM_WITHDRAWAL){
+  $("withdrawMessage").textContent =
+   "The minimum withdrawal amount is KSh 650.";
+  return;
+ }
+
+ if(amount > availableToRequest){
+  $("withdrawMessage").textContent =
+   "You cannot request more than your available unreserved balance of " +
+   formatMoney(availableToRequest) + ".";
+  return;
+ }
+
+ const validPhone = /^(\+254|254|0)(7|1)[0-9]{8}$/;
+
+ if(!validPhone.test(mpesaNumber)){
+  $("withdrawMessage").textContent =
+   "Enter a valid Kenyan M-PESA number, for example 07XXXXXXXX or 2547XXXXXXXX.";
+  return;
+ }
+
+ const button = $("withdrawButton");
+ withdrawalSubmitting = true;
+ button.disabled = true;
+ button.textContent = "Submitting...";
+
+ try{
+  await addDoc(collection(db,"withdrawalRequests"),{
+   userId:currentUser.uid,
+   amount:amount,
+   currency:"KES",
+   mpesaNumber:mpesaNumber,
+   status:"pending",
+   requestedAt:serverTimestamp()
+  });
+
+  $("withdrawAmount").value = "";
+  $("mpesaNumber").value = "";
+
+  $("withdrawMessage").textContent =
+   "Your withdrawal request has been submitted successfully. It is now awaiting administrative review.";
+
+  await loadWithdrawalRequests();
+
+ }catch(error){
+  console.error("Withdrawal request error:",error);
+
+  $("withdrawMessage").textContent =
+   "Could not submit your request: " + error.message;
+
+ }finally{
+  withdrawalSubmitting = false;
+  button.disabled = false;
+  button.textContent = "Submit Withdrawal Request";
+ }
+});
+
 /* WALLET */
 async function loadWallet(){
  $("walletStatus").textContent = "Loading your wallet...";
@@ -457,18 +714,21 @@ async function loadWallet(){
   });
  });
 
- const availableBalance = Math.max(0,totalEarnings-totalPayouts);
+ currentAvailableBalance = Math.max(
+  0,
+  totalEarnings-totalPayouts
+ );
 
  $("walletEarnings").textContent = formatMoney(totalEarnings);
  $("walletPayouts").textContent = formatMoney(totalPayouts);
- $("walletBalance").textContent = formatMoney(availableBalance);
+ $("walletBalance").textContent = formatMoney(currentAvailableBalance);
 
- if(availableBalance >= 650){
+ if(currentAvailableBalance >= MINIMUM_WITHDRAWAL){
   $("walletStatus").textContent =
-   "Your recorded creator balance has reached the minimum withdrawal threshold. Withdrawal requests are not yet available.";
+   "Your recorded creator balance has reached the minimum withdrawal threshold.";
  }else{
   $("walletStatus").textContent =
-   "You need " + formatMoney(650-availableBalance) +
+   "You need " + formatMoney(MINIMUM_WITHDRAWAL-currentAvailableBalance) +
    " more in eligible creator earnings to reach the minimum withdrawal threshold.";
  }
 
@@ -511,6 +771,8 @@ async function loadWallet(){
    $("walletHistory").appendChild(row);
   });
  }
+
+ await loadWithdrawalRequests();
 
  $("walletStatus").textContent +=
   " Only admin-recorded transactions are included.";
@@ -614,6 +876,8 @@ async function loadProfile(){
    if(index === 4){
     $("walletStatus").textContent = messages[index];
     $("walletHistory").textContent = "Wallet history is unavailable.";
+    $("withdrawalHistory").textContent = "Withdrawal requests are unavailable.";
+    $("withdrawForm").classList.add("hidden");
    }
   }
  });
