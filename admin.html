@@ -124,7 +124,6 @@ footer{color:#829bad;font-size:12px;text-align:center;padding:15px}
 <div class="report-section"><h3>🧾 Financial Records & Payout Management</h3><div id="financialRecordsList"><p class="empty-report">No financial records loaded.</p></div></div>
 </section>
 
-<!-- NEW WITHDRAWAL MANAGEMENT -->
 <section id="withdrawals" class="panel">
 <h2>💸 Creator Withdrawal Management</h2>
 <p class="muted">Review member withdrawal requests. Approve or reject pending requests. Mark a request as paid only after the M-PESA payment has genuinely been completed.</p>
@@ -362,7 +361,7 @@ $("financialForm").addEventListener("submit",async e=>{
  catch(e){alert("Could not save: "+e.message);}finally{b.disabled=false;}
 });
 
-// NEW: CREATOR WITHDRAWAL MANAGEMENT
+// CREATOR WITHDRAWAL MANAGEMENT
 function withdrawalStatusClass(s){return ["pending","approved","rejected","paid"].includes(s)?s:"";}
 async function loadWithdrawalRequests(){
  if(!requireAdmin())return;
@@ -405,7 +404,6 @@ async function loadWithdrawalRequests(){
    }
    if(x.status==="approved"){
     addAction(actions,"Mark as Paid","approve",()=>payWithdrawal(x.id));
-    addAction(actions,"Reject Request","reject",()=>reviewWithdrawal(x.id,"rejected"));
    }
    card.appendChild(actions);$("withdrawalAdminList").appendChild(card);
   });
@@ -430,61 +428,114 @@ async function reviewWithdrawal(id,decision){
   await Promise.all([loadWithdrawalRequests(),loadOverview()]);
  }catch(e){alert("Could not update withdrawal: "+e.message);}
 }
+
+// UPDATED: ATOMIC WITHDRAWAL PAYMENT
 async function payWithdrawal(id){
  if(!requireAdmin())return;
- const paymentReference=prompt("Enter the M-PESA transaction reference. Do this only after payment has been sent:");
+
+ const paymentReference=prompt(
+  "Enter the M-PESA transaction reference. Only continue after sending the payment:"
+ );
+
  if(paymentReference===null)return;
+
  const reference=paymentReference.trim();
- if(!reference||reference.length>100)return alert("Enter a valid payment reference (maximum 100 characters).");
- if(!confirm("Confirm that the member has actually received this M-PESA payment?"))return;
+
+ if(!reference||reference.length>100){
+  return alert("Enter a valid payment reference (maximum 100 characters).");
+ }
+
+ if(!confirm(
+  "Confirm that the member has genuinely received this M-PESA payment?"
+ ))return;
+
  try{
   const requestRef=db.collection("withdrawalRequests").doc(id);
   const payoutRef=db.collection("creatorEarnings").doc("withdrawal_"+id);
   const financialRef=db.collection("financialRecords").doc("withdrawal_"+id);
-  const snap=await requestRef.get();
-  if(!snap.exists)throw new Error("Withdrawal request not found.");
-  const x=snap.data();
-  if(x.status!=="approved")throw new Error("Only approved withdrawals can be marked paid.");
-  const amount=Number(x.amount);
-  if(!Number.isFinite(amount)||amount<=0)throw new Error("Invalid withdrawal amount.");
-  const existing=await payoutRef.get();
-  if(existing.exists)throw new Error("A payout record already exists for this withdrawal. Please check the wallet before continuing.");
-  const batch=db.batch();
-  batch.set(payoutRef,{
-   creatorId:x.userId,
-   amount:amount,
-   type:"payout",
-   note:"Withdrawal payment. M-PESA reference: "+reference,
-   paymentReference:reference,
-   withdrawalRequestId:id,
-   createdAt:serverTime(),
-   createdBy:currentAdmin.uid
+
+  await db.runTransaction(async transaction=>{
+
+   // Read all documents before writing anything.
+   const requestSnap=await transaction.get(requestRef);
+   const payoutSnap=await transaction.get(payoutRef);
+   const financialSnap=await transaction.get(financialRef);
+
+   if(!requestSnap.exists){
+    throw new Error("Withdrawal request not found.");
+   }
+
+   const x=requestSnap.data();
+
+   if(x.status!=="approved"){
+    throw new Error("Only approved withdrawals can be marked as paid.");
+   }
+
+   if(!x.userId){
+    throw new Error("This withdrawal has no member UID.");
+   }
+
+   const amount=Number(x.amount);
+
+   if(!Number.isFinite(amount)||amount<650||amount>1000000){
+    throw new Error("Invalid withdrawal amount.");
+   }
+
+   if(payoutSnap.exists||financialSnap.exists){
+    throw new Error(
+     "A payout record already exists. Check the creator wallet and financial records before continuing."
+    );
+   }
+
+   // Record the payout in the creator's wallet.
+   transaction.set(payoutRef,{
+    creatorId:x.userId,
+    amount:amount,
+    type:"payout",
+    note:"Withdrawal payment. M-PESA reference: "+reference,
+    paymentReference:reference,
+    withdrawalRequestId:id,
+    createdAt:serverTime(),
+    createdBy:currentAdmin.uid
+   });
+
+   // Record the payment in the financial centre.
+   transaction.set(financialRef,{
+    type:"payout",
+    category:"creator_payout",
+    amount:amount,
+    creatorId:x.userId,
+    payoutStatus:"paid",
+    description:"Creator withdrawal paid. M-PESA reference: "+reference,
+    paymentReference:reference,
+    withdrawalRequestId:id,
+    createdAt:serverTime(),
+    createdBy:currentAdmin.uid
+   });
+
+   // Mark the request as paid.
+   transaction.update(requestRef,{
+    status:"paid",
+    paymentReference:reference,
+    paidAt:serverTime(),
+    reviewedAt:serverTime(),
+    reviewedBy:currentAdmin.uid
+   });
   });
-  batch.set(financialRef,{
-   type:"payout",
-   category:"creator_payout",
-   amount:amount,
-   creatorId:x.userId,
-   payoutStatus:"paid",
-   description:"Creator withdrawal paid. M-PESA reference: "+reference,
-   paymentReference:reference,
-   withdrawalRequestId:id,
-   createdAt:serverTime(),
-   createdBy:currentAdmin.uid
-  });
-  batch.update(requestRef,{
-   status:"paid",
-   paymentReference:reference,
-   paidAt:serverTime(),
-   reviewedAt:serverTime(),
-   reviewedBy:currentAdmin.uid
-  });
-  await batch.commit();
-  alert("Withdrawal marked as paid. The creator wallet payout and financial record have both been saved.");
-  await Promise.all([loadWithdrawalRequests(),loadFinancialReports(),loadOverview()]);
+
+  alert(
+   "Withdrawal marked as paid. The creator wallet and financial records have been updated."
+  );
+
+  await Promise.all([
+   loadWithdrawalRequests(),
+   loadFinancialReports(),
+   loadOverview()
+  ]);
+
  }catch(e){
-  console.error(e);
-  alert("Could not complete the payout record: "+e.message);
+  console.error("Withdrawal payment error:",e);
+  alert("Could not complete withdrawal: "+e.message);
  }
 }
 
