@@ -1,0 +1,419 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07111f">
+<title>PENIBON | Business Marketplace</title>
+
+<style>
+:root{
+  --bg:#07111f;
+  --panel:#101e30;
+  --panel2:#0c1929;
+  --line:#20364d;
+  --text:#eef7ff;
+  --muted:#9db0c4;
+  --cyan:#42d6ff;
+  --aqua:#42e8c5;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+header{
+  padding:22px 16px;
+  background:linear-gradient(135deg,#102a42,#07111f);
+  border-bottom:1px solid var(--line);
+}
+.header-inner,.container{
+  width:min(1100px,94%);
+  margin:auto;
+}
+.brand{
+  color:var(--aqua);
+  font-weight:bold;
+  letter-spacing:2px;
+  font-size:13px;
+}
+h1{margin:9px 0;font-size:27px}
+.subtitle{color:var(--muted);line-height:1.5}
+.container{padding:20px 0 45px}
+.search-area{
+  display:flex;
+  gap:10px;
+  margin-bottom:20px;
+}
+input{
+  width:100%;
+  padding:14px;
+  border-radius:10px;
+  border:1px solid var(--line);
+  background:var(--panel);
+  color:white;
+  outline:none;
+  font-size:15px;
+}
+input:focus{border-color:var(--cyan)}
+.section-title{
+  margin:25px 0 13px;
+  font-size:19px;
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:14px;
+}
+.card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:15px;
+  min-width:0;
+}
+.card h3{margin:0 0 8px;font-size:17px}
+.card p{
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+.category{
+  display:inline-block;
+  padding:5px 9px;
+  border-radius:20px;
+  background:#12394a;
+  color:var(--aqua);
+  font-size:11px;
+  margin-bottom:10px;
+}
+.product-image{
+  width:100%;
+  height:165px;
+  object-fit:cover;
+  border-radius:10px;
+  background:var(--panel2);
+  margin-bottom:12px;
+}
+.price{
+  color:var(--aqua);
+  font-weight:bold;
+  font-size:19px;
+  margin:12px 0;
+}
+.actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:13px;
+}
+.btn{
+  display:inline-block;
+  padding:10px 13px;
+  border-radius:9px;
+  background:linear-gradient(135deg,var(--aqua),var(--cyan));
+  color:#07111f;
+  text-decoration:none;
+  font-weight:bold;
+  font-size:13px;
+  border:0;
+  cursor:pointer;
+}
+.btn.secondary{
+  background:#172b40;
+  color:var(--text);
+  border:1px solid var(--line);
+}
+.message{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:18px;
+  color:var(--muted);
+  line-height:1.6;
+}
+.hidden{display:none}
+.business-name{
+  color:var(--aqua);
+  font-size:13px;
+  margin-top:5px;
+}
+footer{
+  text-align:center;
+  color:var(--muted);
+  padding:25px 12px;
+  border-top:1px solid var(--line);
+  font-size:12px;
+  letter-spacing:2px;
+}
+@media(max-width:520px){
+  h1{font-size:23px}
+  .search-area{flex-direction:column}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">PENIBON BUSINESS</div>
+    <h1>Business Marketplace</h1>
+    <div class="subtitle">
+      Discover businesses, explore products and connect with business owners.
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <div class="search-area">
+    <input id="searchInput"
+      type="search"
+      placeholder="Search businesses or products...">
+  </div>
+
+  <h2 class="section-title">Discover Businesses</h2>
+  <div id="businessList" class="grid">
+    <div class="message">Loading businesses...</div>
+  </div>
+
+  <h2 class="section-title">Explore Products</h2>
+  <div id="productList" class="grid">
+    <div class="message">Loading products...</div>
+  </div>
+
+  <div id="emptyState" class="message hidden">
+    No matching businesses or products were found.
+    Try another search.
+  </div>
+
+  <div class="actions" style="margin-top:25px">
+    <a class="btn secondary" href="dashboard.html">Back to Dashboard</a>
+    <a class="btn secondary" href="business-dashboard.html">Business Dashboard</a>
+  </div>
+
+</main>
+
+<footer>
+  WATCH • PLAY • DISCOVER
+  <br><br>
+  Your entertainment. Your community. Your world.
+</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBjN2BDH1ol2ziowFQegJRnyZINCZhijHU",
+  authDomain: "penibon-b9f0f.firebaseapp.com",
+  projectId: "penibon-b9f0f",
+  storageBucket: "penibon-b9f0f.firebasestorage.app",
+  messagingSenderId: "770060676311",
+  appId: "1:770060676311:web:7b8ef4506e64465d1e1492"
+};
+
+if (!firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
+}
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+const businessList = document.getElementById("businessList");
+const productList = document.getElementById("productList");
+const searchInput = document.getElementById("searchInput");
+const emptyState = document.getElementById("emptyState");
+
+let businesses = [];
+let products = [];
+let businessMap = {};
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[char]);
+}
+
+function cleanPhone(phone) {
+  return String(phone || "").replace(/\D/g, "");
+}
+
+function contactLinks(phone) {
+  const number = cleanPhone(phone);
+  if (!number) {
+    return '<span class="business-name">Contact details unavailable</span>';
+  }
+
+  return `
+    <a class="btn" href="tel:${number}">Call Business</a>
+    <a class="btn secondary"
+       href="https://wa.me/${number}"
+       target="_blank" rel="noopener">WhatsApp</a>
+  `;
+}
+
+function renderBusinesses(list) {
+  if (!list.length) {
+    businessList.innerHTML =
+      '<div class="message">No approved businesses to display yet.</div>';
+    return;
+  }
+
+  businessList.innerHTML = list.map(b => {
+    const id = escapeHTML(b.id);
+    const name = escapeHTML(b.businessName || "Business");
+    const category = escapeHTML(b.category || "Business");
+    const location = escapeHTML(b.location || "Location unavailable");
+    const description = escapeHTML(b.description || "No description provided.");
+    const phone = b.phone || "";
+
+    return `
+      <article class="card">
+        <span class="category">${category}</span>
+        <h3>${name}</h3>
+        <p>📍 ${location}</p>
+        <p>${description}</p>
+        <div class="actions">${contactLinks(phone)}</div>
+      </article>
+    `;
+  }).join("");
+}
+
+function renderProducts(list) {
+  if (!list.length) {
+    productList.innerHTML =
+      '<div class="message">No approved products to display yet.</div>';
+    return;
+  }
+
+  productList.innerHTML = list.map(p => {
+    const name = escapeHTML(p.name || "Product");
+    const description = escapeHTML(p.description || "No description provided.");
+    const image = escapeHTML(p.imageUrl || "");
+    const price = Number(p.price || 0).toLocaleString("en-KE");
+    const business = businessMap[p.businessId];
+
+    if (!business) return "";
+
+    const businessName = escapeHTML(business.businessName || "Business");
+    const phone = business.phone || "";
+
+    const imageHTML = image
+      ? `<img class="product-image" src="${image}" alt="${name}" loading="lazy" onerror="this.style.display='none'">`
+      : "";
+
+    return `
+      <article class="card">
+        ${imageHTML}
+        <h3>${name}</h3>
+        <div class="business-name">Sold by ${businessName}</div>
+        <p>${description}</p>
+        <div class="price">KES ${price}</div>
+        <div class="actions">${contactLinks(phone)}</div>
+      </article>
+    `;
+  }).join("");
+}
+
+function applySearch() {
+  const term = searchInput.value.trim().toLowerCase();
+
+  const filteredBusinesses = businesses.filter(b => {
+    return [
+      b.businessName,
+      b.category,
+      b.location,
+      b.description
+    ].some(value => String(value || "").toLowerCase().includes(term));
+  });
+
+  const filteredProducts = products.filter(p => {
+    const business = businessMap[p.businessId] || {};
+    return [
+      p.name,
+      p.description,
+      business.businessName,
+      business.category
+    ].some(value => String(value || "").toLowerCase().includes(term));
+  });
+
+  renderBusinesses(filteredBusinesses);
+  renderProducts(filteredProducts);
+
+  emptyState.classList.toggle(
+    "hidden",
+    filteredBusinesses.length > 0 || filteredProducts.length > 0
+  );
+}
+
+async function loadMarketplace() {
+  businessList.innerHTML =
+    '<div class="message">Loading businesses...</div>';
+
+  productList.innerHTML =
+    '<div class="message">Loading products...</div>';
+
+  try {
+    const businessSnapshot = await db.collection("businessProfiles")
+      .where("status", "==", "approved")
+      .get();
+
+    businesses = businessSnapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    }));
+
+    businessMap = {};
+    businesses.forEach(b => {
+      businessMap[b.id] = b;
+    });
+
+    const productSnapshot = await db.collection("businessProducts")
+      .where("status", "==", "approved")
+      .get();
+
+    products = productSnapshot.docs
+      .map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      }))
+      .filter(p => Boolean(businessMap[p.businessId]));
+
+    applySearch();
+
+  } catch (error) {
+    console.error("Marketplace error:", error);
+
+    businessList.innerHTML =
+      '<div class="message">Could not load businesses. Please check your internet connection and Firestore permissions.</div>';
+
+    productList.innerHTML =
+      '<div class="message">Could not load products.</div>';
+  }
+}
+
+searchInput.addEventListener("input", applySearch);
+
+auth.onAuthStateChanged(user => {
+  if (!user) {
+    window.location.href = "account.html";
+    return;
+  }
+
+  loadMarketplace();
+});
+</script>
+
+</body>
+</html>
