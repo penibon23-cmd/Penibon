@@ -9,742 +9,620 @@
 
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;
-  padding:15px;
-  font-family:Arial,sans-serif;
-  background:#07111f;
-  color:#eef7ff;
-}
-header{
-  background:#101e30;
-  border:1px solid #20364d;
-  border-radius:15px;
-  padding:20px;
-  text-align:center;
-  margin-bottom:15px;
-}
+body{margin:0;padding:15px;font-family:Arial,sans-serif;background:#07111f;color:#eef7ff}
+header{background:#101e30;border:1px solid #20364d;border-radius:15px;padding:20px;text-align:center;margin-bottom:15px}
 header h1{margin:0;color:#42e8c5}
 header p{color:#a9bdd0;margin-bottom:0}
-.card{
-  background:#101e30;
-  border:1px solid #20364d;
-  border-radius:15px;
-  padding:17px;
-  margin-bottom:15px;
-}
+.card{background:#101e30;border:1px solid #20364d;border-radius:15px;padding:17px;margin-bottom:15px}
 h2{font-size:18px;margin-top:0;color:#42e8c5}
 p{line-height:1.5;color:#c5d5e5}
-button,.link{
-  display:inline-block;
-  border:0;
-  border-radius:9px;
-  padding:12px 15px;
-  background:#42e8c5;
-  color:#07111f;
-  font-weight:bold;
-  text-decoration:none;
-  cursor:pointer;
-  margin:5px 3px 5px 0;
-}
+button,.link{display:inline-block;border:0;border-radius:9px;padding:12px 15px;background:#42e8c5;color:#07111f;font-weight:bold;text-decoration:none;cursor:pointer;margin:5px 3px 5px 0}
 button:disabled{opacity:.6;cursor:not-allowed}
-.secondary{
-  background:#20364d;
-  color:#eef7ff;
-}
+.secondary{background:#20364d;color:#eef7ff}
 .danger{background:#d94b62;color:white}
-input,textarea{
-  width:100%;
-  padding:12px;
-  margin:7px 0 12px;
-  border-radius:9px;
-  border:1px solid #34516c;
-  background:#07111f;
-  color:white;
-  font-size:15px;
-}
+input,textarea{width:100%;padding:12px;margin:7px 0 12px;border-radius:9px;border:1px solid #34516c;background:#07111f;color:white;font-size:15px}
 textarea{min-height:90px;resize:vertical}
 label{display:block;color:#b9ccdc;font-size:14px}
-.profile{
-  display:flex;
-  align-items:center;
-  gap:15px;
-}
-.profile img{
-  width:85px;
-  height:85px;
-  border-radius:50%;
-  object-fit:cover;
-  border:3px solid #42e8c5;
-  background:#20364d;
-}
+.profile{display:flex;align-items:center;gap:15px}
+.profile img{width:85px;height:85px;border-radius:50%;object-fit:cover;border:3px solid #42e8c5;background:#20364d}
 .profile h2{margin:0 0 5px}
-.stats{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:10px;
-}
-.stat{
-  background:#0b1929;
-  padding:14px;
-  border-radius:10px;
-  border:1px solid #20364d;
-}
-.stat strong{
-  display:block;
-  font-size:21px;
-  color:#42e8c5;
-  margin-top:7px;
-}
-.nav{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:8px;
-}
-.nav a{
-  display:block;
-  text-decoration:none;
-  background:#0b1929;
-  border:1px solid #29445e;
-  padding:13px 9px;
-  border-radius:9px;
-  color:#eaf7ff;
-  text-align:center;
-  font-size:14px;
-}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:#0b1929;padding:14px;border-radius:10px;border:1px solid #20364d}
+.stat strong{display:block;font-size:21px;color:#42e8c5;margin-top:7px}
+.nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.nav a{display:block;text-decoration:none;background:#0b1929;border:1px solid #29445e;padding:13px 9px;border-radius:9px;color:#eaf7ff;text-align:center;font-size:14px}
 .nav a:hover{border-color:#42e8c5}
-.notice{
-  padding:12px;
-  border-radius:9px;
-  background:#0b1929;
-  color:#b9ccdc;
-  margin:10px 0;
-  overflow-wrap:anywhere;
-}
+.notice{padding:12px;border-radius:9px;background:#0b1929;color:#b9ccdc;margin:10px 0;overflow-wrap:anywhere}
 .hidden{display:none!important}
 #message{font-size:14px;color:#42e8c5}
 footer{text-align:center;color:#7890a8;font-size:12px;padding:20px}
-@media(max-width:350px){
-  .profile{align-items:flex-start}
-  .profile img{width:65px;height:65px}
-}
+@media(max-width:350px){.profile{align-items:flex-start}.profile img{width:65px;height:65px}}
 </style>
 </head>
 
 <body>
 
 <header>
-  <h1>PENIBON</h1>
-  <p>Your entertainment. Your community. Your world.</p>
+<h1>PENIBON</h1>
+<p>Your entertainment. Your community. Your world.</p>
 </header>
 
-<div id="loading" class="card">
-  Loading your dashboard...
-</div>
+<div id="loading" class="card">Loading your dashboard...</div>
 
 <main id="dashboard" class="hidden">
 
-  <section class="card" id="verificationCard">
-    <h2>Account Verification</h2>
-    <p id="verificationText">Checking your verification status...</p>
-  </section>
+<section class="card">
+<h2>Account Verification</h2>
+<p id="verificationText">Checking verification status...</p>
+</section>
 
-  <section class="card hidden" id="adminCard">
-    <h2>Admin Control Centre</h2>
-    <p>Manage PENIBON and monitor platform activities.</p>
-    <a class="link" href="./admin.html">Open Admin Centre</a>
-  </section>
+<section class="card hidden" id="adminCard">
+<h2>Admin Control Centre</h2>
+<p>Manage PENIBON and monitor platform activities.</p>
+<a class="link" href="./admin.html">Open Admin Centre</a>
+</section>
 
-  <section class="card">
-    <div class="profile">
-      <img id="profilePicture"
-           src="https://placehold.co/150x150/101e30/42e8c5?text=P"
-           alt="Profile picture">
-      <div>
-        <h2 id="profileName">PENIBON Member</h2>
-        <p id="profileEmail"></p>
-        <p id="profileBio">Welcome to PENIBON.</p>
-      </div>
-    </div>
+<section class="card">
+<div class="profile">
+<img id="profilePicture" src="https://placehold.co/150x150/101e30/42e8c5?text=P" alt="Profile picture">
+<div>
+<h2 id="profileName">PENIBON Member</h2>
+<p id="profileEmail"></p>
+<p id="profileBio">Welcome to PENIBON.</p>
+</div>
+</div>
 
-    <div style="margin-top:15px">
-      <button id="editButton">Edit Profile</button>
-    </div>
+<button id="editButton">Edit Profile</button>
 
-    <div id="editForm" class="hidden">
-      <div class="divider"></div>
+<div id="editForm" class="hidden">
+<label for="photoInput">Profile Picture</label>
+<input type="file" id="photoInput" accept="image/*">
+<p>Choose a picture up to 5 MB.</p>
 
-      <label for="photoInput">Profile Picture</label>
-      <input type="file" id="photoInput" accept="image/*">
-      <p>Choose a clear picture. Maximum size: 5 MB.</p>
+<label for="nameInput">Display Name</label>
+<input id="nameInput" maxlength="50" placeholder="Your name">
 
-      <label for="nameInput">Display Name</label>
-      <input id="nameInput" maxlength="50" placeholder="Your name">
+<label for="bioInput">Bio</label>
+<textarea id="bioInput" maxlength="300" placeholder="Tell people about yourself"></textarea>
 
-      <label for="bioInput">Bio</label>
-      <textarea id="bioInput" maxlength="300"
-                placeholder="Tell people about yourself"></textarea>
+<button id="saveButton">Save Profile</button>
+<button id="cancelButton" class="secondary">Cancel</button>
+<p id="message"></p>
+</div>
+</section>
 
-      <button id="saveButton">Save Profile</button>
-      <button id="cancelButton" class="secondary">Cancel</button>
-      <p id="message"></p>
-    </div>
-  </section>
+<section class="card">
+<h2>My Connections</h2>
+<div class="stats">
+<div class="stat">Followers<strong id="followersCount">0</strong></div>
+<div class="stat">Following<strong id="followingCount">0</strong></div>
+</div>
+</section>
 
-  <section class="card">
-    <h2>My Connections</h2>
-    <div class="stats">
-      <div class="stat">
-        Followers
-        <strong id="followersCount">0</strong>
-      </div>
-      <div class="stat">
-        Following
-        <strong id="followingCount">0</strong>
-      </div>
-    </div>
-  </section>
+<section class="card">
+<h2>My Wallet</h2>
+<div class="stats">
+<div class="stat">Welcome Bonus<strong>KSh 0</strong></div>
+<div class="stat">Creator Earnings<strong id="walletEarnings">KSh 0</strong></div>
+<div class="stat">Available Balance<strong id="walletBalance">KSh 0</strong></div>
+<div class="stat">Minimum Withdrawal<strong>KSh 650</strong></div>
+</div>
+<p>Your wallet displays eligible PENIBON rewards and earnings.</p>
+</section>
 
-  <section class="card">
-    <h2>My Wallet</h2>
-    <div class="stats">
-      <div class="stat">
-        Welcome Bonus
-        <strong>KSh 0</strong>
-      </div>
-      <div class="stat">
-        Creator Earnings
-        <strong id="walletEarnings">KSh 0</strong>
-      </div>
-      <div class="stat">
-        Available Balance
-        <strong id="walletBalance">KSh 0</strong>
-      </div>
-      <div class="stat">
-        Minimum Withdrawal
-        <strong>KSh 650</strong>
-      </div>
-    </div>
-    <p>Your wallet information will reflect eligible PENIBON rewards and earnings.</p>
-  </section>
+<section class="card">
+<h2>Creator Studio</h2>
+<div class="stats">
+<div class="stat">My Videos<strong id="videoCount">0</strong></div>
+<div class="stat">Total Views<strong id="viewCount">0</strong></div>
+</div>
+<a class="link" href="./creator.html">Open Creator Studio</a>
+</section>
 
-  <section class="card">
-    <h2>Creator Studio</h2>
-    <div class="stats">
-      <div class="stat">
-        My Videos
-        <strong id="videoCount">0</strong>
-      </div>
-      <div class="stat">
-        Total Views
-        <strong id="viewCount">0</strong>
-      </div>
-    </div>
-    <a class="link" href="./creator.html">Open Creator Studio</a>
-  </section>
+<section class="card">
+<h2>Invite Friends</h2>
+<p>Share your referral link with friends.</p>
+<div class="notice">
+<strong>Your Referral Link</strong>
+<p id="referralLink"></p>
+</div>
+<button id="copyReferral">Copy Referral Link</button>
+<div class="stats">
+<div class="stat">Referrals<strong id="referralCount">0</strong></div>
+<div class="stat">Verified Referrals<strong id="verifiedReferralCount">0</strong></div>
+</div>
+</section>
 
-  <section class="card">
-    <h2>Invite Friends</h2>
-    <p>Share your referral link with friends and invite them to PENIBON.</p>
-    <div class="notice">
-      <strong>Your Referral Link</strong>
-      <p id="referralLink" style="overflow-wrap:anywhere"></p>
-    </div>
-    <button id="copyReferral">Copy Referral Link</button>
-    <div class="stats">
-      <div class="stat">
-        Referrals
-        <strong id="referralCount">0</strong>
-      </div>
-      <div class="stat">
-        Verified Referrals
-        <strong id="verifiedReferralCount">0</strong>
-      </div>
-    </div>
-  </section>
+<section class="card">
+<h2>Explore PENIBON</h2>
+<div class="nav">
+<a href="./index.html">🏠 Home</a>
+<a href="./videos.html">🎬 Videos</a>
+<a href="./games.html">🎮 Games</a>
+<a href="./discover.html">🌍 Discover</a>
+<a href="./people.html">👥 Find People</a>
+<a href="./creator.html">🎥 Creator Studio</a>
+<a href="./connections.html">🤝 My Connections</a>
+<a href="./notifications.html">🔔 Notifications</a>
+<a href="./business-marketplace.html">🛍️ Business Marketplace</a>
+<a href="./business-dashboard.html">🏪 Business Dashboard</a>
+</div>
+</section>
 
-  <section class="card">
-    <h2>Explore PENIBON</h2>
-    <div class="nav">
-      <a href="./index.html">🏠 Home</a>
-      <a href="./videos.html">🎬 Videos</a>
-      <a href="./games.html">🎮 Games</a>
-      <a href="./discover.html">🌍 Discover</a>
-      <a href="./people.html">👥 Find People</a>
-      <a href="./creator.html">🎥 Creator Studio</a>
-      <a href="./connections.html">🤝 My Connections</a>
-      <a href="./notifications.html">🔔 Notifications</a>
-      <a href="./business-marketplace.html">🛍️ Business Marketplace</a>
-      <a href="./business-dashboard.html">🏪 Business Dashboard</a>
-    </div>
-  </section>
-
-  <section class="card">
-    <h2>My Account</h2>
-    <p id="accountStatus">Signed in</p>
-    <button id="logoutButton" class="danger">Log Out</button>
-  </section>
+<section class="card">
+<h2>My Account</h2>
+<p id="accountStatus">Signed in</p>
+<button id="logoutButton" class="danger">Log Out</button>
+</section>
 
 </main>
 
 <footer>
-  PENIBON<br>
-  WATCH • PLAY • DISCOVER
+PENIBON<br>
+WATCH • PLAY • DISCOVER
 </footer>
 
 <script type="module">
-import { initializeApp } from
-  "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
 import {
-  getAuth,
-  onAuthStateChanged,
-  updateProfile,
-  signOut
-} from
-  "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+ getAuth,
+ onAuthStateChanged,
+ updateProfile,
+ signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 import {
-  getFirestore,
-  doc,
-  getDoc,
-  setDoc,
-  collection,
-  query,
-  where,
-  getDocs,
-  serverTimestamp
-} from
-  "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+ getFirestore,
+ doc,
+ getDoc,
+ setDoc,
+ updateDoc,
+ collection,
+ query,
+ where,
+ getDocs,
+ serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-/* FIREBASE CONFIGURATION */
+/* FIREBASE */
 const firebaseConfig = {
-  apiKey: "AIzaSyBjN2BDH1ol2ziowFQegJRnyZINCZhijHU",
-  authDomain: "penibon-b9f0f.firebaseapp.com",
-  projectId: "penibon-b9f0f",
-  storageBucket: "penibon-b9f0f.firebasestorage.app",
-  messagingSenderId: "770060676311",
-  appId: "1:770060676311:web:7b8ef4506e64465d1e1492"
+ apiKey:"AIzaSyBjN2BDH1ol2ziowFQegJRnyZINCZhijHU",
+ authDomain:"penibon-b9f0f.firebaseapp.com",
+ projectId:"penibon-b9f0f",
+ storageBucket:"penibon-b9f0f.firebasestorage.app",
+ messagingSenderId:"770060676311",
+ appId:"1:770060676311:web:7b8ef4506e64465d1e1492"
 };
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-/* CLOUDINARY PROFILE IMAGE SETTINGS */
+/* CLOUDINARY */
 const CLOUDINARY_CLOUD_NAME = "wmv3quyi";
 const CLOUDINARY_PROFILE_PRESET = "penibon_profile_images";
 const CLOUDINARY_PROFILE_FOLDER = "penibon/profile";
 
 const ADMIN_UID = "gqv9QYEqhKSpKgXYaBLXLyYUgqq2";
+const placeholder = "https://placehold.co/150x150/101e30/42e8c5?text=P";
 
 let currentUser = null;
 let selectedPhotoFile = null;
 let savedBio = "";
+let savedUserData = {};
 
 const $ = id => document.getElementById(id);
 
-const placeholder =
-  "https://placehold.co/150x150/101e30/42e8c5?text=P";
-
-/* UPLOAD PROFILE PHOTO TO CLOUDINARY */
+/* UPLOAD IMAGE */
 async function uploadProfilePhoto(file) {
-  const formData = new FormData();
+ const formData = new FormData();
 
-  formData.append("file", file);
-  formData.append("upload_preset", CLOUDINARY_PROFILE_PRESET);
-  formData.append("folder", CLOUDINARY_PROFILE_FOLDER);
+ formData.append("file",file);
+ formData.append("upload_preset",CLOUDINARY_PROFILE_PRESET);
+ formData.append("folder",CLOUDINARY_PROFILE_FOLDER);
 
-  const response = await fetch(
-    `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
-    {
-      method: "POST",
-      body: formData
-    }
-  );
+ const response = await fetch(
+  `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
+  {method:"POST",body:formData}
+ );
 
-  const result = await response.json();
+ const result = await response.json();
 
-  if (!response.ok) {
-    throw new Error(
-      result.error?.message || "Could not upload your picture."
-    );
-  }
+ if(!response.ok){
+  throw new Error(result.error?.message || "Cloudinary upload failed.");
+ }
 
-  if (!result.secure_url) {
-    throw new Error("Cloudinary did not return a picture URL.");
-  }
+ if(!result.secure_url){
+  throw new Error("Cloudinary did not return an image URL.");
+ }
 
-  return result.secure_url;
+ return result.secure_url;
 }
 
-/* KEEP PUBLIC PROFILE UPDATED */
+/* SAVE PUBLIC PROFILE USING YOUR FIRESTORE RULES */
 async function syncPublicProfile() {
-  if (!currentUser) return;
+ const profileRef = doc(db,"publicProfiles",currentUser.uid);
+ const snapshot = await getDoc(profileRef);
 
-  await setDoc(
-    doc(db, "publicProfiles", currentUser.uid),
-    {
-      uid: currentUser.uid,
-      displayName: currentUser.displayName || "PENIBON Member",
-      photoURL: currentUser.photoURL || "",
-      bio: savedBio || "",
-      updatedAt: serverTimestamp()
-    },
-    { merge: true }
-  );
+ const profileData = {
+  displayName:currentUser.displayName || "PENIBON Member",
+  bio:savedBio || "",
+  photoURL:currentUser.photoURL || "",
+  updatedAt:serverTimestamp()
+ };
+
+ if(snapshot.exists()){
+  /* Preserve original createdAt and replace only allowed fields */
+  profileData.createdAt = snapshot.data().createdAt;
+
+  await setDoc(profileRef,profileData);
+
+ }else{
+  /* New public profile must include createdAt */
+  profileData.createdAt = serverTimestamp();
+
+  await setDoc(profileRef,profileData);
+ }
 }
 
-/* DISPLAY PROFILE INFORMATION */
-function displayProfile() {
-  $("profileName").textContent =
-    currentUser.displayName || "PENIBON Member";
+/* DISPLAY PROFILE */
+function displayProfile(){
+ $("profileName").textContent =
+  currentUser.displayName || "PENIBON Member";
 
-  $("profileEmail").textContent =
-    currentUser.email || "";
+ $("profileEmail").textContent =
+  currentUser.email || "";
 
-  $("profileBio").textContent =
-    savedBio || "Welcome to PENIBON.";
+ $("profileBio").textContent =
+  savedBio || "Welcome to PENIBON.";
 
-  $("profilePicture").src =
-    currentUser.photoURL || placeholder;
+ $("profilePicture").src =
+  currentUser.photoURL || placeholder;
 
-  $("nameInput").value =
-    currentUser.displayName || "";
+ $("nameInput").value =
+  currentUser.displayName || "";
 
-  $("bioInput").value =
-    savedBio || "";
+ $("bioInput").value =
+  savedBio || "";
 }
 
-/* LOAD VERIFICATION STATUS */
-async function loadVerification() {
-  const verificationRef =
-    doc(db, "verificationRequests", currentUser.uid);
+/* LOAD VERIFICATION */
+async function loadVerification(){
+ const ref = doc(db,"verificationRequests",currentUser.uid);
+ const snapshot = await getDoc(ref);
 
-  const snapshot = await getDoc(verificationRef);
-
-  if (!snapshot.exists()) {
-    $("verificationText").textContent =
-      "Your account has not yet submitted a verification request.";
-    return;
-  }
-
-  const data = snapshot.data();
-
-  const messages = {
-    approved: "Your account is verified. Thank you!",
-    verified: "Your account is verified. Thank you!",
-    pending: "Your verification request is awaiting administrative review.",
-    rejected: "Your verification request was rejected. Please review your details and try again."
-  };
-
+ if(!snapshot.exists()){
   $("verificationText").textContent =
-    messages[data.status] ||
-    "Verification status: " + (data.status || "Not available");
+   "You have not submitted a verification request.";
+  return;
+ }
+
+ const status = snapshot.data().status;
+
+ const messages = {
+  approved:"Your account is verified. Thank you!",
+  verified:"Your account is verified. Thank you!",
+  pending:"Your verification request is awaiting administrative review.",
+  rejected:"Your verification request was rejected. Please review your details and try again."
+ };
+
+ $("verificationText").textContent =
+  messages[status] || "Verification status: " + (status || "Unknown");
 }
 
-/* LOAD FOLLOWER AND FOLLOWING COUNTS */
-async function loadFollowCounts() {
-  const followersQuery = query(
-    collection(db, "follows"),
-    where("followingId", "==", currentUser.uid)
-  );
+/* FOLLOW COUNTS */
+async function loadFollowCounts(){
+ const followersQuery = query(
+  collection(db,"follows"),
+  where("followingId","==",currentUser.uid)
+ );
 
-  const followingQuery = query(
-    collection(db, "follows"),
-    where("followerId", "==", currentUser.uid)
-  );
+ const followingQuery = query(
+  collection(db,"follows"),
+  where("followerId","==",currentUser.uid)
+ );
 
-  const [followers, following] = await Promise.all([
-    getDocs(followersQuery),
-    getDocs(followingQuery)
-  ]);
+ const [followers,following] = await Promise.all([
+  getDocs(followersQuery),
+  getDocs(followingQuery)
+ ]);
 
-  $("followersCount").textContent = followers.size;
-  $("followingCount").textContent = following.size;
+ $("followersCount").textContent = followers.size;
+ $("followingCount").textContent = following.size;
 }
 
-/* LOAD CREATOR VIDEO COUNT */
-async function loadCreatorStats() {
-  const videosQuery = query(
-    collection(db, "videos"),
-    where("creatorId", "==", currentUser.uid)
-  );
+/* CREATOR STATISTICS */
+async function loadCreatorStats(){
+ const videosQuery = query(
+  collection(db,"videos"),
+  where("creatorId","==",currentUser.uid)
+ );
 
-  const snapshot = await getDocs(videosQuery);
+ const snapshot = await getDocs(videosQuery);
 
-  $("videoCount").textContent = snapshot.size;
+ $("videoCount").textContent = snapshot.size;
 
-  let totalViews = 0;
+ let totalViews = 0;
 
-  snapshot.forEach(video => {
-    const data = video.data();
-    totalViews += Number(data.views || 0);
-  });
+ snapshot.forEach(item=>{
+  totalViews += Number(item.data().views || 0);
+ });
 
-  $("viewCount").textContent =
-    totalViews.toLocaleString();
+ $("viewCount").textContent = totalViews.toLocaleString();
 }
 
-/* LOAD REFERRAL INFORMATION */
-async function loadReferralStats() {
-  const referralLink =
-    window.location.origin +
-    window.location.pathname.replace(/[^/]*$/, "") +
-    "account.html?ref=" +
-    encodeURIComponent(currentUser.uid);
+/* REFERRAL STATISTICS */
+async function loadReferralStats(){
+ const link =
+  window.location.origin +
+  window.location.pathname.replace(/[^/]*$/,"") +
+  "account.html?ref=" +
+  encodeURIComponent(currentUser.uid);
 
-  $("referralLink").textContent = referralLink;
+ $("referralLink").textContent = link;
 
-  const referralsQuery = query(
-    collection(db, "referrals"),
-    where("referrerId", "==", currentUser.uid)
-  );
+ const referralsQuery = query(
+  collection(db,"referrals"),
+  where("referrerId","==",currentUser.uid)
+ );
 
-  const snapshot = await getDocs(referralsQuery);
+ const snapshot = await getDocs(referralsQuery);
 
-  $("referralCount").textContent = snapshot.size;
+ $("referralCount").textContent = snapshot.size;
 
-  let verified = 0;
+ let verified = 0;
 
-  snapshot.forEach(item => {
-    const data = item.data();
+ snapshot.forEach(item=>{
+  const status = item.data().status;
 
-    if (
-      data.status === "verified" ||
-      data.status === "completed" ||
-      data.status === "approved"
-    ) {
-      verified++;
-    }
-  });
+  if(["verified","completed","approved"].includes(status)){
+   verified++;
+  }
+ });
 
-  $("verifiedReferralCount").textContent = verified;
+ $("verifiedReferralCount").textContent = verified;
 }
 
-/* LOAD USER PROFILE AND DASHBOARD */
-async function loadProfile() {
-  const userRef = doc(db, "users", currentUser.uid);
-  const snapshot = await getDoc(userRef);
+/* LOAD PROFILE */
+async function loadProfile(){
+ const userRef = doc(db,"users",currentUser.uid);
+ const userSnapshot = await getDoc(userRef);
 
-  if (snapshot.exists()) {
-    const data = snapshot.data();
-    savedBio = data.bio || "";
+ if(userSnapshot.exists()){
+  savedUserData = userSnapshot.data();
+  savedBio = savedUserData.bio || "";
 
-    /* Restore saved profile picture if Auth has none */
-    if (!currentUser.photoURL && data.photoURL) {
-      await updateProfile(currentUser, {
-        photoURL: data.photoURL
-      });
-      currentUser = auth.currentUser;
-    }
-  } else {
-    savedBio = "";
+  /* Restore photo from Firestore if Auth has no photo */
+  if(!currentUser.photoURL && savedUserData.photoURL){
+   await updateProfile(currentUser,{
+    photoURL:savedUserData.photoURL
+   });
+
+   currentUser = auth.currentUser;
   }
 
-  await setDoc(
-    userRef,
-    {
-      displayName: currentUser.displayName || "PENIBON Member",
-      email: currentUser.email || "",
-      photoURL: currentUser.photoURL || "",
-      bio: savedBio,
-      updatedAt: serverTimestamp()
-    },
-    { merge: true }
-  );
+  /* Update existing user without changing email or createdAt */
+  await updateDoc(userRef,{
+   displayName:currentUser.displayName || "PENIBON Member",
+   bio:savedBio,
+   photoURL:currentUser.photoURL || "",
+   updatedAt:serverTimestamp()
+  });
 
-  await syncPublicProfile();
-  displayProfile();
+ }else{
+  /* Create new user with exactly the required fields */
+  savedBio = "";
 
-  $("loading").classList.add("hidden");
-  $("dashboard").classList.remove("hidden");
+  await setDoc(userRef,{
+   displayName:currentUser.displayName || "PENIBON Member",
+   email:currentUser.email || "",
+   bio:"",
+   photoURL:currentUser.photoURL || "",
+   createdAt:serverTimestamp()
+  });
+ }
 
-  await Promise.allSettled([
-    loadVerification(),
-    loadFollowCounts(),
-    loadCreatorStats(),
-    loadReferralStats()
-  ]);
+ /* Create or update public profile */
+ await syncPublicProfile();
 
-  if (
-    currentUser.uid === ADMIN_UID &&
-    currentUser.emailVerified
-  ) {
-    $("adminCard").classList.remove("hidden");
+ displayProfile();
+
+ $("loading").classList.add("hidden");
+ $("dashboard").classList.remove("hidden");
+
+ const results = await Promise.allSettled([
+  loadVerification(),
+  loadFollowCounts(),
+  loadCreatorStats(),
+  loadReferralStats()
+ ]);
+
+ results.forEach((result,index)=>{
+  if(result.status === "rejected"){
+   console.error("Dashboard section error:",index,result.reason);
   }
+ });
+
+ if(currentUser.uid === ADMIN_UID && currentUser.emailVerified){
+  $("adminCard").classList.remove("hidden");
+ }
+
+ $("accountStatus").textContent =
+  currentUser.emailVerified ? "Email verified" : "Email not yet verified";
 }
 
-/* OPEN EDIT PROFILE */
-$("editButton").addEventListener("click", () => {
-  $("editForm").classList.remove("hidden");
-  $("message").textContent = "";
-  displayProfile();
+/* EDIT PROFILE */
+$("editButton").addEventListener("click",()=>{
+ $("editForm").classList.remove("hidden");
+ $("message").textContent = "";
+ displayProfile();
 });
 
-/* SELECT AND PREVIEW PHOTO */
-$("photoInput").addEventListener("change", event => {
-  const file = event.target.files[0];
+/* PHOTO SELECTION */
+$("photoInput").addEventListener("change",event=>{
+ const file = event.target.files[0];
 
-  if (!file) return;
+ if(!file) return;
 
-  if (!file.type.startsWith("image/")) {
-    alert("Please select an image.");
-    event.target.value = "";
-    selectedPhotoFile = null;
-    return;
-  }
+ if(!file.type.startsWith("image/")){
+  alert("Please select an image.");
+  event.target.value = "";
+  selectedPhotoFile = null;
+  return;
+ }
 
-  if (file.size > 5 * 1024 * 1024) {
-    alert("Your picture must be 5 MB or smaller.");
-    event.target.value = "";
-    selectedPhotoFile = null;
-    return;
-  }
+ if(file.size > 5*1024*1024){
+  alert("Your picture must be 5 MB or smaller.");
+  event.target.value = "";
+  selectedPhotoFile = null;
+  return;
+ }
 
-  selectedPhotoFile = file;
+ selectedPhotoFile = file;
 
-  const reader = new FileReader();
+ const reader = new FileReader();
 
-  reader.onload = () => {
-    $("profilePicture").src = reader.result;
-  };
+ reader.onload = ()=>{
+  $("profilePicture").src = reader.result;
+ };
 
-  reader.readAsDataURL(file);
+ reader.readAsDataURL(file);
 });
 
 /* SAVE PROFILE */
-$("saveButton").addEventListener("click", async () => {
-  const name = $("nameInput").value.trim();
-  const bio = $("bioInput").value.trim();
+$("saveButton").addEventListener("click",async()=>{
+ const name = $("nameInput").value.trim();
+ const bio = $("bioInput").value.trim();
 
-  if (!name) {
-    alert("Please enter your display name.");
-    return;
+ if(!name){
+  alert("Please enter your display name.");
+  return;
+ }
+
+ if(name.length > 50 || bio.length > 300){
+  alert("Please check your name and bio lengths.");
+  return;
+ }
+
+ const button = $("saveButton");
+ button.disabled = true;
+
+ try{
+  let photoURL = currentUser.photoURL || "";
+
+  if(selectedPhotoFile){
+   $("message").textContent =
+    "Uploading your picture to Cloudinary...";
+
+   photoURL = await uploadProfilePhoto(selectedPhotoFile);
   }
 
-  if (name.length > 50 || bio.length > 300) {
-    alert("Please check the maximum name and bio lengths.");
-    return;
-  }
-
-  const button = $("saveButton");
-  button.disabled = true;
   $("message").textContent = "Saving your profile...";
 
-  try {
-    let photoURL = currentUser.photoURL || "";
+  await updateProfile(currentUser,{
+   displayName:name,
+   photoURL:photoURL
+  });
 
-    /* Upload selected photo first */
-    if (selectedPhotoFile) {
-      $("message").textContent =
-        "Uploading your picture to Cloudinary...";
+  currentUser = auth.currentUser;
 
-      photoURL = await uploadProfilePhoto(selectedPhotoFile);
-    }
+  const userRef = doc(db,"users",currentUser.uid);
+  const userSnapshot = await getDoc(userRef);
 
-    $("message").textContent =
-      "Updating your PENIBON profile...";
-
-    /* Update Firebase Authentication profile */
-    await updateProfile(currentUser, {
-      displayName: name,
-      photoURL: photoURL
-    });
-
-    currentUser = auth.currentUser;
-
-    /* Save profile information in Firestore */
-    await setDoc(
-      doc(db, "users", currentUser.uid),
-      {
-        displayName: name,
-        email: currentUser.email || "",
-        photoURL: photoURL,
-        bio: bio,
-        updatedAt: serverTimestamp()
-      },
-      { merge: true }
-    );
-
-    savedBio = bio;
-
-    /* Update public profile for other members */
-    await syncPublicProfile();
-
-    selectedPhotoFile = null;
-    $("photoInput").value = "";
-
-    displayProfile();
-
-    $("editForm").classList.add("hidden");
-
-    $("message").textContent =
-      "Your profile has been saved successfully!";
-
-  } catch (error) {
-    console.error("Profile save error:", error);
-
-    $("message").textContent =
-      "Could not save profile: " + error.message;
-
-  } finally {
-    button.disabled = false;
+  if(userSnapshot.exists()){
+   await updateDoc(userRef,{
+    displayName:name,
+    bio:bio,
+    photoURL:photoURL,
+    updatedAt:serverTimestamp()
+   });
+  }else{
+   await setDoc(userRef,{
+    displayName:name,
+    email:currentUser.email || "",
+    bio:bio,
+    photoURL:photoURL,
+    createdAt:serverTimestamp()
+   });
   }
-});
 
-/* CANCEL PROFILE EDITING */
-$("cancelButton").addEventListener("click", () => {
+  savedBio = bio;
+
+  await syncPublicProfile();
+
   selectedPhotoFile = null;
   $("photoInput").value = "";
-  $("editForm").classList.add("hidden");
-  $("message").textContent = "";
+
   displayProfile();
+
+  $("editForm").classList.add("hidden");
+
+  $("message").textContent =
+   "Your profile has been saved successfully!";
+
+ }catch(error){
+  console.error("Profile saving error:",error);
+
+  $("message").textContent =
+   "Could not save profile: " + error.message;
+
+ }finally{
+  button.disabled = false;
+ }
 });
 
-/* COPY REFERRAL LINK */
-$("copyReferral").addEventListener("click", async () => {
-  const link = $("referralLink").textContent;
-
-  try {
-    await navigator.clipboard.writeText(link);
-    alert("Referral link copied!");
-  } catch (error) {
-    alert("Please copy your referral link manually.");
-  }
+/* CANCEL */
+$("cancelButton").addEventListener("click",()=>{
+ selectedPhotoFile = null;
+ $("photoInput").value = "";
+ $("editForm").classList.add("hidden");
+ $("message").textContent = "";
+ displayProfile();
 });
 
-/* LOG OUT */
-$("logoutButton").addEventListener("click", async () => {
-  try {
-    await signOut(auth);
-    window.location.href = "./account.html";
-  } catch (error) {
-    alert("Could not log out: " + error.message);
-  }
+/* COPY REFERRAL */
+$("copyReferral").addEventListener("click",async()=>{
+ try{
+  await navigator.clipboard.writeText(
+   $("referralLink").textContent
+  );
+  alert("Referral link copied!");
+ }catch(error){
+  alert("Please copy your referral link manually.");
+ }
 });
 
-/* AUTHENTICATION CHECK */
-onAuthStateChanged(auth, async user => {
-  if (!user) {
-    window.location.href = "./account.html";
-    return;
-  }
+/* LOGOUT */
+$("logoutButton").addEventListener("click",async()=>{
+ try{
+  await signOut(auth);
+  window.location.href = "./account.html";
+ }catch(error){
+  alert("Could not log out: " + error.message);
+ }
+});
 
-  currentUser = user;
+/* AUTHENTICATION */
+onAuthStateChanged(auth,async user=>{
+ if(!user){
+  window.location.href = "./account.html";
+  return;
+ }
 
-  $("accountStatus").textContent =
-    user.emailVerified
-      ? "Email verified"
-      : "Email not yet verified";
+ currentUser = user;
 
-  try {
-    await loadProfile();
-  } catch (error) {
-    console.error("Dashboard loading error:", error);
-    $("loading").textContent =
-      "Could not load dashboard: " + error.message;
-  }
+ $("accountStatus").textContent =
+  user.emailVerified ? "Email verified" : "Email not yet verified";
+
+ try{
+  await loadProfile();
+ }catch(error){
+  console.error("Dashboard loading error:",error);
+
+  $("loading").textContent =
+   "Could not load dashboard: " + error.message;
+ }
 });
 </script>
 
