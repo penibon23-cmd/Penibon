@@ -28,13 +28,18 @@ label{display:block;color:#b9ccdc;font-size:14px}
 .profile h2{margin:0 0 5px}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .stat{background:#0b1929;padding:14px;border-radius:10px;border:1px solid #20364d}
-.stat strong{display:block;font-size:21px;color:#42e8c5;margin-top:7px}
+.stat strong{display:block;font-size:21px;color:#42e8c5;margin-top:7px;overflow-wrap:anywhere}
 .nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .nav a{display:block;text-decoration:none;background:#0b1929;border:1px solid #29445e;padding:13px 9px;border-radius:9px;color:#eaf7ff;text-align:center;font-size:14px}
 .nav a:hover{border-color:#42e8c5}
 .notice{padding:12px;border-radius:9px;background:#0b1929;color:#b9ccdc;margin:10px 0;overflow-wrap:anywhere}
 .hidden{display:none!important}
 #message{font-size:14px;color:#42e8c5}
+.transaction{background:#0b1929;border:1px solid #20364d;padding:12px;border-radius:9px;margin:9px 0}
+.transaction strong{color:#42e8c5}
+.transaction small{display:block;color:#8fa8bf;margin-top:5px}
+.positive{color:#42e8c5!important}
+.negative{color:#ff8292!important}
 footer{text-align:center;color:#7890a8;font-size:12px;padding:20px}
 @media(max-width:350px){.profile{align-items:flex-start}.profile img{width:65px;height:65px}}
 </style>
@@ -99,15 +104,54 @@ footer{text-align:center;color:#7890a8;font-size:12px;padding:20px}
 </div>
 </section>
 
+<!-- WALLET -->
 <section class="card">
-<h2>My Wallet</h2>
+<h2>My PENIBON Wallet</h2>
+
 <div class="stats">
-<div class="stat">Welcome Bonus<strong>KSh 0</strong></div>
-<div class="stat">Creator Earnings<strong id="walletEarnings">KSh 0</strong></div>
-<div class="stat">Available Balance<strong id="walletBalance">KSh 0</strong></div>
-<div class="stat">Minimum Withdrawal<strong>KSh 650</strong></div>
+<div class="stat">
+Creator Earnings
+<strong id="walletEarnings">KSh 0</strong>
 </div>
-<p>Your wallet displays eligible PENIBON rewards and earnings.</p>
+
+<div class="stat">
+Recorded Payouts
+<strong id="walletPayouts">KSh 0</strong>
+</div>
+
+<div class="stat">
+Available Balance
+<strong id="walletBalance">KSh 0</strong>
+</div>
+
+<div class="stat">
+Minimum Withdrawal
+<strong>KSh 650</strong>
+</div>
+</div>
+
+<div class="notice">
+<strong>Welcome Bonus</strong>
+<p id="welcomeBonus">KSh 0 — No bonus has been credited.</p>
+</div>
+
+<div class="notice">
+<strong>Referral Rewards</strong>
+<p id="referralWalletNotice">
+Referral rewards are not yet included in your wallet balance.
+</p>
+</div>
+
+<p id="walletStatus">Loading wallet information...</p>
+
+<h2 style="margin-top:22px">Wallet Transactions</h2>
+<div id="walletHistory">
+<p>Loading transaction history...</p>
+</div>
+
+<p>
+Your wallet only displays earning and payout records authorized by PENIBON.
+</p>
 </section>
 
 <section class="card">
@@ -207,12 +251,38 @@ const CLOUDINARY_PROFILE_FOLDER = "penibon/profile";
 const ADMIN_UID = "gqv9QYEqhKSpKgXYaBLXLyYUgqq2";
 const placeholder = "https://placehold.co/150x150/101e30/42e8c5?text=P";
 
+const $ = id => document.getElementById(id);
+
 let currentUser = null;
 let selectedPhotoFile = null;
 let savedBio = "";
 let savedUserData = {};
 
-const $ = id => document.getElementById(id);
+/* FORMAT KENYAN SHILLINGS */
+function formatMoney(amount){
+ return "KSh " + Number(amount || 0).toLocaleString("en-KE",{
+  minimumFractionDigits:2,
+  maximumFractionDigits:2
+ });
+}
+
+/* FORMAT TRANSACTION DATE */
+function formatDate(value){
+ if(!value) return "Date unavailable";
+
+ try{
+  const date = value.toDate ? value.toDate() : new Date(value);
+
+  if(isNaN(date.getTime())) return "Date unavailable";
+
+  return date.toLocaleString("en-KE",{
+   dateStyle:"medium",
+   timeStyle:"short"
+  });
+ }catch(error){
+  return "Date unavailable";
+ }
+}
 
 /* UPLOAD IMAGE */
 async function uploadProfilePhoto(file) {
@@ -240,7 +310,7 @@ async function uploadProfilePhoto(file) {
  return result.secure_url;
 }
 
-/* SAVE PUBLIC PROFILE USING YOUR FIRESTORE RULES */
+/* SAVE PUBLIC PROFILE */
 async function syncPublicProfile() {
  const profileRef = doc(db,"publicProfiles",currentUser.uid);
  const snapshot = await getDoc(profileRef);
@@ -253,15 +323,10 @@ async function syncPublicProfile() {
  };
 
  if(snapshot.exists()){
-  /* Preserve original createdAt and replace only allowed fields */
   profileData.createdAt = snapshot.data().createdAt;
-
   await setDoc(profileRef,profileData);
-
  }else{
-  /* New public profile must include createdAt */
   profileData.createdAt = serverTimestamp();
-
   await setDoc(profileRef,profileData);
  }
 }
@@ -352,6 +417,105 @@ async function loadCreatorStats(){
  $("viewCount").textContent = totalViews.toLocaleString();
 }
 
+/* WALLET */
+async function loadWallet(){
+ $("walletStatus").textContent = "Loading your wallet...";
+ $("walletHistory").innerHTML = "<p>Loading transaction history...</p>";
+
+ const earningsQuery = query(
+  collection(db,"creatorEarnings"),
+  where("creatorId","==",currentUser.uid)
+ );
+
+ const snapshot = await getDocs(earningsQuery);
+
+ let totalEarnings = 0;
+ let totalPayouts = 0;
+
+ const transactions = [];
+
+ snapshot.forEach(item=>{
+  const data = item.data();
+  const amount = Number(data.amount || 0);
+
+  if(!Number.isFinite(amount) || amount <= 0) return;
+
+  if(data.type === "earning"){
+   totalEarnings += amount;
+  }else if(data.type === "payout"){
+   totalPayouts += amount;
+  }else{
+   return;
+  }
+
+  transactions.push({
+   id:item.id,
+   type:data.type,
+   amount:amount,
+   note:data.note || "",
+   createdAt:data.createdAt
+  });
+ });
+
+ const availableBalance = Math.max(0,totalEarnings-totalPayouts);
+
+ $("walletEarnings").textContent = formatMoney(totalEarnings);
+ $("walletPayouts").textContent = formatMoney(totalPayouts);
+ $("walletBalance").textContent = formatMoney(availableBalance);
+
+ if(availableBalance >= 650){
+  $("walletStatus").textContent =
+   "Your recorded creator balance has reached the minimum withdrawal threshold. Withdrawal requests are not yet available.";
+ }else{
+  $("walletStatus").textContent =
+   "You need " + formatMoney(650-availableBalance) +
+   " more in eligible creator earnings to reach the minimum withdrawal threshold.";
+ }
+
+ transactions.sort((a,b)=>{
+  const dateA = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
+  const dateB = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
+  return dateB-dateA;
+ });
+
+ $("walletHistory").innerHTML = "";
+
+ if(transactions.length === 0){
+  $("walletHistory").innerHTML =
+   '<div class="notice">No creator earnings or payout transactions have been recorded yet.</div>';
+ }else{
+  transactions.forEach(transaction=>{
+   const row = document.createElement("div");
+   row.className = "transaction";
+
+   const title = document.createElement("strong");
+   title.textContent =
+    transaction.type === "earning" ?
+    "Creator earning" : "Creator payout";
+
+   const amount = document.createElement("p");
+   amount.className =
+    transaction.type === "earning" ? "positive" : "negative";
+
+   amount.textContent =
+    (transaction.type === "earning" ? "+" : "-") +
+    formatMoney(transaction.amount);
+
+   const note = document.createElement("p");
+   note.textContent = transaction.note || "PENIBON wallet transaction";
+
+   const date = document.createElement("small");
+   date.textContent = formatDate(transaction.createdAt);
+
+   row.append(title,amount,note,date);
+   $("walletHistory").appendChild(row);
+  });
+ }
+
+ $("walletStatus").textContent +=
+  " Only admin-recorded transactions are included.";
+}
+
 /* REFERRAL STATISTICS */
 async function loadReferralStats(){
  const link =
@@ -393,7 +557,6 @@ async function loadProfile(){
   savedUserData = userSnapshot.data();
   savedBio = savedUserData.bio || "";
 
-  /* Restore photo from Firestore if Auth has no photo */
   if(!currentUser.photoURL && savedUserData.photoURL){
    await updateProfile(currentUser,{
     photoURL:savedUserData.photoURL
@@ -402,7 +565,6 @@ async function loadProfile(){
    currentUser = auth.currentUser;
   }
 
-  /* Update existing user without changing email or createdAt */
   await updateDoc(userRef,{
    displayName:currentUser.displayName || "PENIBON Member",
    bio:savedBio,
@@ -411,7 +573,6 @@ async function loadProfile(){
   });
 
  }else{
-  /* Create new user with exactly the required fields */
   savedBio = "";
 
   await setDoc(userRef,{
@@ -423,7 +584,6 @@ async function loadProfile(){
   });
  }
 
- /* Create or update public profile */
  await syncPublicProfile();
 
  displayProfile();
@@ -435,12 +595,26 @@ async function loadProfile(){
   loadVerification(),
   loadFollowCounts(),
   loadCreatorStats(),
-  loadReferralStats()
+  loadReferralStats(),
+  loadWallet()
  ]);
 
  results.forEach((result,index)=>{
   if(result.status === "rejected"){
    console.error("Dashboard section error:",index,result.reason);
+
+   const messages = {
+    0:"Could not load verification status.",
+    1:"Could not load connections.",
+    2:"Could not load creator statistics.",
+    3:"Could not load referral statistics.",
+    4:"Could not load wallet information. Please refresh and try again."
+   };
+
+   if(index === 4){
+    $("walletStatus").textContent = messages[index];
+    $("walletHistory").textContent = "Wallet history is unavailable.";
+   }
   }
  });
 
